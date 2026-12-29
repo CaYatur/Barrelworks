@@ -2,6 +2,8 @@ package com.cayadev.barrelworks.itest;
 
 import com.cayadev.barrelworks.entity.ModEntities;
 import com.cayadev.barrelworks.gun.TargetDummyEntity;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,14 +20,20 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 @Mod("barrelworks_itest")
 public final class ServerItest {
     public ServerItest() {
-        Map<String, Driver.Script> parts = Map.of(
+        Map<String, Driver.Script> parts = new HashMap<>(Map.of(
                 "silah", driver -> new GunRange(driver, new Bot(driver.server, "nisanci"), new Bot(driver.server, "hedef")).run(),
                 "tezgah", driver -> new BenchRange(driver, new Bot(driver.server, "usta")).run(),
                 "zirh", driver -> new ArmorRange(driver, new Bot(driver.server, "tetik"), new Bot(driver.server, "zirhli")).run(),
                 "eklenti", driver -> new PartRange(driver, new Bot(driver.server, "ustabasi")).run(),
                 "dunya", driver -> new WorldRange(driver, new Bot(driver.server, "gezgin")).run(),
                 "bomba", driver -> new BombRange(driver, new Bot(driver.server, "atici"), new Bot(driver.server, "komsu")).run(),
-                "istemci", ServerItest::client);
+                "istemci", ServerItest::client));
+        parts.put("hayatta", driver -> new SurvivalRun(driver, new Bot(driver.server, "sifirdan")).run());
+        parts.put("duello", driver -> new DuelRun(driver, new Bot(driver.server, "kirmizi"), new Bot(driver.server, "mavi")).run());
+        parts.put("uzun", driver -> new LongRun(driver, List.of(new Bot(driver.server, "bir"), new Bot(driver.server, "iki"), new Bot(driver.server, "uc"), new Bot(driver.server, "dort"))).run());
+        parts.put("yeniden1", driver -> new RestartRun(driver, new Bot(driver.server, "donen")).before());
+        parts.put("yeniden2", driver -> new RestartRun(driver, new Bot(driver.server, "donen")).after());
+        parts.put("ikisi", driver -> new TogetherRun(driver, new Bot(driver.server, "ikili")).run());
         Driver.Script script = parts.get(System.getProperty("barrelworks.itest", ""));
         if (script != null) {
             NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {

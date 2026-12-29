@@ -199,7 +199,8 @@ public final class ArmedPillagers {
             double run = Math.min(1, target.position().subtract(target.xOld, target.yOld, target.zOld).horizontalDistance() / 0.28);
             double spread = gun.pellets() > 1 ? 5 : steady * (1 + run);
             Vec3 muzzle = eye.add(look.scale(0.9)).add(0, -0.25, 0);
-            OtherShots.fire(level, mob, gun, eye, look, muzzle, spread, BarrelworksConfig.PILLAGER_DAMAGE.get(), entity -> mob.isAlliedTo(entity));
+            // Kafaya denk gelen mermi de gövde kadar vurur: görmediğin bir yerden tek taramada ölünmesin.
+            OtherShots.fire(level, mob, gun, eye, look, muzzle, spread, BarrelworksConfig.PILLAGER_DAMAGE.get(), false, entity -> mob.isAlliedTo(entity));
         }
     }
 }

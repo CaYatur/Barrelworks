@@ -28,7 +28,7 @@ public final class ModEntities {
 
     /** Atılan bomba ve yanan molotof. */
     public static final Supplier<EntityType<BombEntity>> BOMB = TYPES.registerEntityType("bomb", BombEntity::new, MobCategory.MISC,
-            builder -> builder.sized(0.25F, 0.25F).clientTrackingRange(96).updateInterval(2));
+            builder -> builder.sized(0.25F, 0.25F).clientTrackingRange(96).updateInterval(1));
 
     private ModEntities() {
     }

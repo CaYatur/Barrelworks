@@ -175,7 +175,7 @@ public final class TurretEntity extends BlockEntity {
         }
         Vec3 look = Vec3.directionFromRotation((float) pitch, (float) yaw);
         Vec3 muzzle = pivot.add(look.scale(Turret.MUZZLE));
-        OtherShots.fire(level, null, Turret.GUN, muzzle, look, muzzle, Turret.SPREAD, BarrelworksConfig.TURRET_DAMAGE.get(), entity -> entity instanceof LivingEntity living && !hostile(level, living));
+        OtherShots.fire(level, null, Turret.GUN, muzzle, look, muzzle, Turret.SPREAD, BarrelworksConfig.TURRET_DAMAGE.get(), true, entity -> entity instanceof LivingEntity living && !hostile(level, living));
         rounds--;
         stale = true;
         setChanged();

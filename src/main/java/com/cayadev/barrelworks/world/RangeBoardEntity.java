@@ -189,14 +189,19 @@ public final class RangeBoardEntity extends BlockEntity {
     }
 
     private void finish(ServerLevel level, ServerPlayer player) {
-        List<Entry> before = best;
-        best = RangeScore.add(best, player.getScoreboardName(), points);
-        setChanged();
-        int place = best == before ? 0 : best.stream().map(Entry::name).toList().indexOf(player.getScoreboardName()) + 1;
+        int place = !record(player.getScoreboardName(), points) ? 0 : best.stream().map(Entry::name).toList().indexOf(player.getScoreboardName()) + 1;
         player.sendSystemMessage(place > 0 ? Component.translatable("barrelworks.range.placed", points, place).withStyle(ChatFormatting.GOLD)
                 : Component.translatable("barrelworks.range.over", points));
         level.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1, 1);
         stop();
+    }
+
+    /** @return panoda yer değiştirdi mi */
+    public boolean record(String name, int won) {
+        List<Entry> before = best;
+        best = RangeScore.add(best, name, won);
+        setChanged();
+        return best != before;
     }
 
     private void share(int seconds) {

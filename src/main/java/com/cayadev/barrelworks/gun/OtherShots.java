@@ -1,5 +1,6 @@
 package com.cayadev.barrelworks.gun;
 
+import com.cayadev.barrelworks.core.BallisticsMath.HitZone;
 import com.cayadev.barrelworks.core.DamageTable;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.Round;
@@ -25,10 +26,11 @@ public final class OtherShots {
      * @param muzzle  alevin çıktığı yer
      * @param spread  sapmanın yarıçapı, derece
      * @param factor  silahın hasarının işleyen payı
+     * @param heads   kafa isabeti fazladan vurur mu
      * @param spares  merminin içinden geçtikleri
      * @return değen mermi sayısı
      */
-    public static int fire(ServerLevel level, LivingEntity shooter, Gun gun, Vec3 eye, Vec3 look, Vec3 muzzle, double spread, double factor, Predicate<Entity> spares) {
+    public static int fire(ServerLevel level, LivingEntity shooter, Gun gun, Vec3 eye, Vec3 look, Vec3 muzzle, double spread, double factor, boolean heads, Predicate<Entity> spares) {
         Vec3 right = look.cross(new Vec3(0, 1, 0));
         right = right.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : right.normalize();
         Vec3 up = right.cross(look);
@@ -46,7 +48,7 @@ public final class OtherShots {
             marks.forEach(mark -> Guns.mark(level, null, gun, mark));
             if (hit.target() != null) {
                 double protection = hit.target() instanceof LivingEntity living ? ArmorValues.protection(living, hit.zone()) : 0;
-                double damage = DamageTable.bullet(gun, hit.distance(), hit.zone()) * hit.penetration() * Round.BALL.passes(gun.ammo(), protection) * factor;
+                double damage = DamageTable.bullet(gun, hit.distance(), hit.zone() == HitZone.HEAD && !heads ? HitZone.BODY : hit.zone()) * hit.penetration() * Round.BALL.passes(gun.ammo(), protection) * factor;
                 strikes.computeIfAbsent(hit.target(), key -> new Strike()).add(damage, protection, hit.distance(), hit.zone(), dir);
             }
         }

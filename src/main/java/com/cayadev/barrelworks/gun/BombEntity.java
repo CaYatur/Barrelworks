@@ -120,7 +120,13 @@ public final class BombEntity extends Entity implements ItemSupplier {
             burn();
             return;
         }
-        spinO = spin;
+        if (level().isClientSide()) {
+            // Yolu sunucu yürütür; burada yalnız takla atar.
+            spinO = spin;
+            spin += (float) Math.min(38, new Vec3(getX() - xo, getY() - yo, getZ() - zo).length() * 46);
+            level().addParticle(bomb() == Bomb.MOLOTOV ? ParticleTypes.FLAME : ParticleTypes.SMOKE, getX(), getY() + 0.25, getZ(), 0, 0.01, 0);
+            return;
+        }
         Vec3 before = getDeltaMovement().add(0, -0.048, 0);
         setDeltaMovement(before);
         move(MoverType.SELF, before);
@@ -138,11 +144,6 @@ public final class BombEntity extends Entity implements ItemSupplier {
             setDeltaMovement(x, y, z);
         } else {
             setDeltaMovement(getDeltaMovement().scale(0.99));
-        }
-        if (level().isClientSide()) {
-            spin += (float) Math.min(38, getDeltaMovement().length() * 46);
-            level().addParticle(bomb() == Bomb.MOLOTOV ? ParticleTypes.FLAME : ParticleTypes.SMOKE, getX(), getY() + 0.25, getZ(), 0, 0.01, 0);
-            return;
         }
         ServerLevel level = (ServerLevel) level();
         if (bomb() == Bomb.MOLOTOV) {
