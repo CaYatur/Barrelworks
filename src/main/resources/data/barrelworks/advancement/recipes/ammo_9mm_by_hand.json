@@ -24,7 +24,9 @@
     "tarif": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "barrelworks:ammo_9mm_by_hand"
+        "recipes": [
+          "barrelworks:ammo_9mm_by_hand"
+        ]
       }
     }
   },

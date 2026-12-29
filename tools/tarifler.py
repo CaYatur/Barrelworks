@@ -13,7 +13,7 @@ def tarif(ad, veri, *acan):
     """acan: bu eşyalardan biri ele geçince tarif, kitapta açılır."""
     yaz(f'barrelworks/recipe/{ad}.json', veri)
     kosul = {f'esya{i}': {'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': a}]}} for i, a in enumerate(acan)}
-    kosul['tarif'] = {'trigger': 'minecraft:recipe_unlocked', 'conditions': {'recipe': f'barrelworks:{ad}'}}
+    kosul['tarif'] = {'trigger': 'minecraft:recipe_unlocked', 'conditions': {'recipes': [f'barrelworks:{ad}']}}
     yaz(f'barrelworks/advancement/recipes/{ad}.json', {'parent': 'minecraft:recipes/root', 'criteria': kosul, 'requirements': [list(kosul)], 'rewards': {'recipes': [f'barrelworks:{ad}']}})
 
 

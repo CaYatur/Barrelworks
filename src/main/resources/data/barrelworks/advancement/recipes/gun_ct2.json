@@ -14,7 +14,9 @@
     "tarif": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "barrelworks:gun_ct2"
+        "recipes": [
+          "barrelworks:gun_ct2"
+        ]
       }
     }
   },

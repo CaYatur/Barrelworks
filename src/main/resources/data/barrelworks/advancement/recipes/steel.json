@@ -24,7 +24,9 @@
     "tarif": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "barrelworks:steel"
+        "recipes": [
+          "barrelworks:steel"
+        ]
       }
     }
   },

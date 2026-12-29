@@ -14,7 +14,9 @@
     "tarif": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "barrelworks:target_dummy"
+        "recipes": [
+          "barrelworks:target_dummy"
+        ]
       }
     }
   },

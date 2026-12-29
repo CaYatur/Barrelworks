@@ -14,7 +14,9 @@
     "tarif": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "barrelworks:gun_bt1"
+        "recipes": [
+          "barrelworks:gun_bt1"
+        ]
       }
     }
   },
