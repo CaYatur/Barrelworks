@@ -33,6 +33,10 @@ public final class LongRun {
     private final List<Bot> bots;
     private BlockPos place;
     private int clock;
+    /** Gerçekten çıkan atış, atılan bomba ve gelen yağmacı. */
+    private int shots;
+    private int bombs;
+    private int pillagers;
     private final Random random = new Random(11);
 
     LongRun(Driver d, List<Bot> bots) {
@@ -93,6 +97,8 @@ public final class LongRun {
         int entities = d.get(() -> level().getEntities((Entity) null, new AABB(turret).inflate(100), entity -> !bots.stream().anyMatch(bot -> bot.player == entity)).size());
         d.note(String.format("ölçüm uzun oturum: %d tick, boşken %.2f ms, çatışmada ortalama %.2f ms, en yavaş %.0f ms, bellek %d MB -> %d MB, geride %d varlık",
                 LENGTH, quiet, average, slowest, first, last, entities));
+        d.note("ölçüm uzun oturum: " + shots + " atış, " + bombs + " bomba, " + pillagers + " yağmacı");
+        d.check("oturum boyunca ateş edildi", shots > 5000);
         d.check("çatışmada tick bütçenin beşte birini geçmez", average < 10);
         d.check("bir saatte bellek birikmez", last - first < 60);
         d.check("sis bulutları temizlenir", () -> Smoke.count() == 0);
@@ -117,6 +123,7 @@ public final class LongRun {
                 bot.respawn();
             }
             bot.player.setGameMode(GameType.CREATIVE);
+            shots += GunItem.of(bot.player.getMainHandItem()) == null ? 0 : GunItem.state(bot.player.getMainHandItem()).fired();
             // Her seferinde başka silah; rokete sıra az gelir.
             Gun gun = Gun.values()[random.nextInt(Gun.values().length)];
             bot.player.setItemInHand(InteractionHand.MAIN_HAND, GunItem.full(gun.isLauncher() && step % 10 != 0 ? Gun.LT60 : gun));
@@ -124,12 +131,14 @@ public final class LongRun {
             bot.player.setXRot(random.nextInt(20) - 8);
         }
         if (step % 5 == 0) {
+            bombs++;
             BombEntity.toss(level(), bots.get(step / 5 % bots.size()).player, Bomb.values()[step / 5 % 4]);
         }
         if (step % 4 == 0) {
             Pillager pillager = EntityTypes.PILLAGER.create(level(), EntitySpawnReason.COMMAND);
             pillager.setPos(12 + random.nextInt(25), Y, random.nextInt(12) - 6);
             level().addFreshEntity(pillager);
+            pillagers++;
             ArmedPillagers.arm(pillager, Gun.HM9);
             pillager.setTarget(bots.get(0).player);
         }
