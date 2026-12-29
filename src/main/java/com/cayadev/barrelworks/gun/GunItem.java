@@ -1,5 +1,6 @@
 package com.cayadev.barrelworks.gun;
 
+import com.cayadev.barrelworks.BarrelworksConfig;
 import com.cayadev.barrelworks.bench.Workbench;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.GunState;
@@ -11,6 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -59,6 +61,12 @@ public final class GunItem extends Item {
     public static int loaded(ItemStack stack) {
         GunState state = state(stack);
         return state == null ? 0 : state.totalRounds();
+    }
+
+    /** Sunucunun kapattığı silah hiçbir yerde üretilemez, yaratıcı sekmede de görünmez. */
+    @Override
+    public boolean isEnabled(FeatureFlagSet features) {
+        return super.isEnabled(features) && (!BarrelworksConfig.SERVER.isLoaded() || BarrelworksConfig.enabled(gun));
     }
 
     @Override

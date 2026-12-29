@@ -13,6 +13,11 @@
   },
   "result": {
     "id": "barrelworks:gun_bt1",
-    "count": 1
+    "count": 1,
+    "components": {
+      "barrelworks:gun_state": {
+        "loaded": 0
+      }
+    }
   }
 }

@@ -210,7 +210,7 @@ public final class BombEntity extends Entity implements ItemSupplier {
                 }
             }
         }
-        if (BarrelworksConfig.GRENADES_BREAK_BLOCKS.get()) {
+        if (BarrelworksConfig.GRENADES_BREAK_BLOCKS.get() && (thrower == null || thrower.mayBuild())) {
             level.explode(this, source, RocketEntity.BLOCKS_ONLY, at.x, at.y, at.z, 2.4F, false, Level.ExplosionInteraction.TNT);
         }
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 4, 1.05F);

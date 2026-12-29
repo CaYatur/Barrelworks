@@ -141,7 +141,7 @@ public final class RocketEntity extends Entity implements ItemSupplier {
             }
         }
         level.explode(this, Guns.rocket(level, this, shooter), BLOCKS_ONLY, at.x, at.y, at.z, BLAST, false,
-                BarrelworksConfig.ROCKET_BREAKS_BLOCKS.get() ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
+                BarrelworksConfig.ROCKET_BREAKS_BLOCKS.get() && (shooter == null || shooter.mayBuild()) ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 5.0F, 0.72F);
         level.sendParticles(new DustParticleOptions(0xFF6A1A, 1.8F), at.x, at.y + 0.4, at.z, 30, 1.8, 1.2, 1.8, 0.08);
     }

@@ -43,7 +43,7 @@ public final class ClientSetup {
         bus.addListener(SmokePipelines::register);
     }
 
-    public <E extends Entity> void entity(DeferredHolder<EntityType<?>, EntityType<E>> type, EntityRendererProvider<E> renderer) {
+    public <E extends Entity> void entity(DeferredHolder<EntityType<?>, ? extends EntityType<? extends E>> type, EntityRendererProvider<E> renderer) {
         renderers.add(event -> event.registerEntityRenderer(type.get(), renderer));
     }
 

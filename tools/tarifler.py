@@ -17,8 +17,15 @@ def tarif(ad, veri, *acan):
     yaz(f'barrelworks/advancement/recipes/{ad}.json', {'parent': 'minecraft:recipes/root', 'criteria': kosul, 'requirements': [list(kosul)], 'rewards': {'recipes': [f'barrelworks:{ad}']}})
 
 
+def cikan(sonuc, adet):
+    """Silah masadan da boş çıkar."""
+    c = {'id': sonuc, 'count': adet}
+    if sonuc.startswith('barrelworks:gun_') and sonuc != 'barrelworks:gun_bench': c['components'] = {'barrelworks:gun_state': {'loaded': 0}}
+    return c
+
+
 def sekilli(ad, sekil, harf, sonuc, adet, *acan, tur='equipment'):
-    tarif(ad, {'type': 'minecraft:crafting_shaped', 'category': tur, 'pattern': sekil, 'key': harf, 'result': {'id': sonuc, 'count': adet}}, *acan)
+    tarif(ad, {'type': 'minecraft:crafting_shaped', 'category': tur, 'pattern': sekil, 'key': harf, 'result': cikan(sonuc, adet)}, *acan)
 
 
 def sekilsiz(ad, malzeme, sonuc, adet, *acan, tur='misc'):
