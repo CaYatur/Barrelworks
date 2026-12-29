@@ -2,7 +2,8 @@
 
 Bu dosya, işi başkası devralınca nereden sürdüreceğini bilsin diye tutulur. Her adımda güncellenir.
 
-- Sürüm: 0.1.0, adım 1 (yaratıcı modda 11 silah, mermiler, hedef kuklası).
+- Biten: 0.1.0, adım 1 (yaratıcı modda 11 silah, mermiler, hedef kuklası, gerçek siper).
+- Sırada: adım 2, tezgâh ve tarifler.
 - Kaynak: silahların modeli, sesi, animasyonu ve atış motoru Kule Savaşı 0.10.2'den alındı. O depoya bağlılık yoktur.
 
 ## Çalışma düzeni
@@ -21,4 +22,6 @@ Bu dosya, işi başkası devralınca nereden sürdüreceğini bilsin diye tutulu
 
 ## Denemeler
 
-GitHub Actions `Derle ve dene`: kural testleri ve derleme, sonra sahte oyuncularla sunucu denemesi, mod dosyasının gerçek sunucuda açılması ve ekran görüntülü istemci denemesi.
+GitHub Actions `Derle ve dene`: kural testleri ve derleme, sonra sahte oyuncularla sunucu denemesi, mod dosyasının gerçek sunucuda açılması ve ekran görüntülü istemci denemesi. Çıktılar `deneme-ciktilari` dalına yazılır. Sonuçlar: [DENEMELER.md](DENEMELER.md).
+
+README iki dildedir (`README.md`, `README.en.md`) ve birlikte güncellenir. Resimler yalnız istemci denemesinden, dokunulmadan alınır.
