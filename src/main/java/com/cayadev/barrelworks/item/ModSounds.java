@@ -57,6 +57,14 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> TAIL_HEAVY = sound("gun.tail_heavy");
     public static final Supplier<SoundEvent> TAIL_INDOOR = sound("gun.tail_indoor");
 
+    // Bombalar
+    public static final Supplier<SoundEvent> GRENADE_PIN = sound("gun.grenade_pin");
+    public static final Supplier<SoundEvent> GRENADE_BOUNCE = sound("gun.grenade_bounce");
+    public static final Supplier<SoundEvent> FLASH_BANG = sound("gun.flash_bang");
+    public static final Supplier<SoundEvent> FLASH_RING = sound("gun.flash_ring");
+    public static final Supplier<SoundEvent> SMOKE_HISS = sound("gun.smoke_hiss");
+    public static final Supplier<SoundEvent> MOLOTOV_SHATTER = sound("gun.molotov_shatter");
+
     // Merminin çarptığı yüzey, yanından geçen ve seken mermi
     public static final Supplier<SoundEvent> IMPACT_STONE = sound("gun.impact_stone");
     public static final Supplier<SoundEvent> IMPACT_METAL = sound("gun.impact_metal");

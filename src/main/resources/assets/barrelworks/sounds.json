@@ -388,5 +388,41 @@
         "volume": 1.0
       }
     ]
+  },
+  "gun.flash_bang": {
+    "subtitle": "subtitles.barrelworks.gun.flash_bang",
+    "sounds": [
+      "barrelworks:gun/flash_bang"
+    ]
+  },
+  "gun.flash_ring": {
+    "subtitle": "subtitles.barrelworks.gun.flash_ring",
+    "sounds": [
+      "barrelworks:gun/flash_ring"
+    ]
+  },
+  "gun.grenade_bounce": {
+    "subtitle": "subtitles.barrelworks.gun.grenade_bounce",
+    "sounds": [
+      "barrelworks:gun/grenade_bounce"
+    ]
+  },
+  "gun.grenade_pin": {
+    "subtitle": "subtitles.barrelworks.gun.grenade_pin",
+    "sounds": [
+      "barrelworks:gun/grenade_pin"
+    ]
+  },
+  "gun.molotov_shatter": {
+    "subtitle": "subtitles.barrelworks.gun.molotov_shatter",
+    "sounds": [
+      "barrelworks:gun/molotov_shatter"
+    ]
+  },
+  "gun.smoke_hiss": {
+    "subtitle": "subtitles.barrelworks.gun.smoke_hiss",
+    "sounds": [
+      "barrelworks:gun/smoke_hiss"
+    ]
   }
 }

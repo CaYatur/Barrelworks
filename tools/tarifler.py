@@ -49,7 +49,11 @@ yaz('barrelworks/loot_table/blocks/range_board.json', {
     'pools': [{'rolls': 1, 'bonus_rolls': 0, 'condition': {'type': 'minecraft:survives_explosion'}, 'entries': [{'type': 'minecraft:item', 'name': 'barrelworks:range_board'}]}],
     'random_sequence': 'barrelworks:blocks/range_board'})
 yaz('minecraft/tags/block/mineable/axe.json', {'values': ['barrelworks:range_board']})
-yaz('minecraft/tags/block/mineable/pickaxe.json', {'values': ['barrelworks:gun_bench']})
+yaz('barrelworks/loot_table/blocks/sentry_turret.json', {
+    'type': 'minecraft:block',
+    'pools': [{'rolls': 1, 'bonus_rolls': 0, 'condition': {'type': 'minecraft:survives_explosion'}, 'entries': [{'type': 'minecraft:item', 'name': 'barrelworks:sentry_turret'}]}],
+    'random_sequence': 'barrelworks:blocks/sentry_turret'})
+yaz('minecraft/tags/block/mineable/pickaxe.json', {'values': ['barrelworks:gun_bench', 'barrelworks:sentry_turret']})
 
 
 def kac(az, cok): return {'type': 'minecraft:uniform', 'min': az, 'max': cok}
@@ -69,4 +73,3 @@ yaz('barrelworks/loot_table/chests/pillager_outpost.json', {
     'random_sequence': 'barrelworks:chests/pillager_outpost'})
 yaz('barrelworks/loot_modifiers/pillager_outpost.json', {'type': 'barrelworks:gun_loot', 'table': 'barrelworks:chests/pillager_outpost',
     'condition': {'type': 'neoforge:loot_table_id', 'loot_table_id': 'minecraft:chests/pillager_outpost'}})
-yaz('neoforge/loot_modifiers/global_loot_modifiers.json', {'replace': False, 'entries': ['barrelworks:pillager_outpost']})

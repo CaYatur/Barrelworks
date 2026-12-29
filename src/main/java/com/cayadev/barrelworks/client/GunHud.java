@@ -58,6 +58,10 @@ public final class GunHud {
     private static int gained;
     private static int gainedAt = -1000;
     private static int drawnAt = -1000;
+    /** Sersemletici bombanın beyaz ekranı. */
+    private static float flash;
+    private static int flashTicks;
+    private static int flashTotal = 1;
 
     private GunHud() {
     }
@@ -88,6 +92,13 @@ public final class GunHud {
                     DAMAGE_ARCS.remove(0);
                 }
             }
+            case CombatEventPayload.KIND_FLASH -> {
+                // Sönmekte olan parıltıyı daha zayıfı kısaltmaz.
+                if (payload.realA() >= flashNow()) {
+                    flash = (float) payload.realA();
+                    flashTicks = flashTotal = payload.intA();
+                }
+            }
             case CombatEventPayload.KIND_SHOT_FX -> GunFx.shot(payload);
             case CombatEventPayload.KIND_BULLET_HOLE -> {
                 BulletHoleDecals.add(payload);
@@ -98,7 +109,13 @@ public final class GunHud {
         }
     }
 
+    /** Ekranın şu anki beyazlığı, 0..1. */
+    static float flashNow() {
+        return flashTicks <= 0 ? 0 : flash * Math.min(1, (float) flashTicks / flashTotal * 1.45F);
+    }
+
     static void clear() {
+        flashTicks = 0;
         state = GunPayload.OFF;
         hinted.clear();
         hitTicks = 0;
@@ -114,6 +131,7 @@ public final class GunHud {
             DAMAGE_ARCS.clear();
         }
         tickPanels(lp);
+        flashTicks = Math.max(0, lp == null || lp.isDeadOrDying() ? 0 : flashTicks - 1);
         if (hitTicks > 0) {
             hitTicks--;
         }
@@ -169,6 +187,9 @@ public final class GunHud {
 
         if (!player.isSpectator() && held != null) {
             renderAmmo(g, font, w, h, player, heldStack, held, st, clock + pt);
+        }
+        if (flashNow() > 0) {
+            g.fill(0, 0, w, h, Math.round(flashNow() * 255) << 24 | 0xFFFFFF);
         }
     }
 

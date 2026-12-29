@@ -1,0 +1,7 @@
+{
+ "variants": {
+  "": {
+   "model": "barrelworks:block/sentry_turret"
+  }
+ }
+}

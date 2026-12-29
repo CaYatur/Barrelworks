@@ -4,8 +4,10 @@ import com.cayadev.barrelworks.Barrelworks;
 import com.cayadev.barrelworks.core.Ammo;
 import com.cayadev.barrelworks.core.Attachment;
 import com.cayadev.barrelworks.core.BallisticSet;
+import com.cayadev.barrelworks.core.Bomb;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.Round;
+import com.cayadev.barrelworks.gun.BombItem;
 import com.cayadev.barrelworks.gun.GunItem;
 import com.cayadev.barrelworks.gun.TargetDummyItem;
 import java.util.EnumMap;
@@ -41,6 +43,8 @@ public final class ModItems {
     /** Eklenti anahtarına göre eklenti eşyaları. */
     private static final Map<String, DeferredItem<Item>> ATTACHMENTS = attachments();
 
+    private static final Map<Bomb, DeferredItem<BombItem>> BOMBS = bombs();
+
     public static final DeferredItem<TargetDummyItem> TARGET_DUMMY = ITEMS.registerItem("target_dummy",
             properties -> new TargetDummyItem(properties.stacksTo(16)));
 
@@ -53,6 +57,18 @@ public final class ModItems {
             guns.put(gun, ITEMS.registerItem("gun_" + gun.key(), properties -> new GunItem(gun, properties.stacksTo(1))));
         }
         return guns;
+    }
+
+    private static Map<Bomb, DeferredItem<BombItem>> bombs() {
+        Map<Bomb, DeferredItem<BombItem>> all = new EnumMap<>(Bomb.class);
+        for (Bomb bomb : Bomb.values()) {
+            all.put(bomb, ITEMS.registerItem(bomb.item(), properties -> new BombItem(bomb, properties.stacksTo(16))));
+        }
+        return all;
+    }
+
+    public static BombItem bomb(Bomb bomb) {
+        return BOMBS.get(bomb).get();
     }
 
     private static Map<String, DeferredItem<Item>> ammo() {

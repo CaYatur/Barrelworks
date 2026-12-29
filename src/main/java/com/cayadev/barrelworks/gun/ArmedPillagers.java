@@ -10,6 +10,7 @@ import java.util.List;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -64,7 +65,8 @@ public final class ArmedPillagers {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Pillager pillager)) {
             return;
         }
-        pillager.goalSelector.addGoal(2, new ShootGoal(pillager));
+        // Devriyenin "on bloğa gelene kadar bekle" davranışından önce gelir: silahın menzili arbaletten uzundur.
+        pillager.goalSelector.addGoal(1, new ShootGoal(pillager));
         // Karar canlı başına bir kez verilir; portaldan geçen yağmacı yeniden silahlanmaz.
         boolean fresh = !event.loadedFromDisk() && !pillager.getPersistentData().getBooleanOr(ROLLED, false);
         pillager.getPersistentData().putBoolean(ROLLED, true);
@@ -118,7 +120,7 @@ public final class ArmedPillagers {
 
         @Override
         public boolean canUse() {
-            return gun() != null && mob.getTarget() != null && mob.getTarget().isAlive();
+            return gun() != null && mob.getTarget() != null && mob.getTarget().isAlive() && !mob.hasEffect(MobEffects.BLINDNESS);
         }
 
         @Override
@@ -147,7 +149,7 @@ public final class ArmedPillagers {
             if (target == null || gun == null) {
                 return;
             }
-            boolean clear = mob.getSensing().hasLineOfSight(target);
+            boolean clear = mob.getSensing().hasLineOfSight(target) && !Smoke.hides((ServerLevel) mob.level(), mob.getEyePosition(), target.getEyePosition());
             seen = clear ? seen + 1 : 0;
             mob.getLookControl().setLookAt(target, 30, 30);
             boolean near = mob.distanceToSqr(target) < (gun.weaponClass() == Gun.WeaponClass.SHOTGUN ? 81 : NEAR);

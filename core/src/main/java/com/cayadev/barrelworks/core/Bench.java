@@ -11,7 +11,7 @@ public final class Bench {
     public static final int TIERS = 3;
 
     public enum Group {
-        GUN, AMMO, ATTACHMENT, ARMOR, PART;
+        GUN, AMMO, ATTACHMENT, ARMOR, GEAR, PART;
 
         public String key() {
             return name().toLowerCase(Locale.ROOT);
@@ -111,6 +111,12 @@ public final class Bench {
         for (BallisticSet.Piece piece : BallisticSet.Piece.values()) {
             raise(3, piece, BallisticSet.TWO, BallisticSet.THREE, SCRAP);
         }
+
+        add(Group.GEAR, 1, own(Bomb.MOLOTOV.item()), 1, "minecraft:glass_bottle", 1, "minecraft:charcoal", 1, WOOL, 1);
+        add(Group.GEAR, 2, own(Bomb.FRAG.item()), 2, STEEL, 2, GUNPOWDER, 4);
+        add(Group.GEAR, 2, own(Bomb.FLASH.item()), 2, STEEL, 1, GUNPOWDER, 2, "minecraft:glowstone_dust", 2);
+        add(Group.GEAR, 2, own(Bomb.SMOKE.item()), 2, STEEL, 1, GUNPOWDER, 1, "minecraft:sugar", 2, "minecraft:charcoal", 1);
+        add(Group.GEAR, 3, own("sentry_turret"), 1, STEEL, 12, BARREL, 2, ACTION, 2, REDSTONE, 8, "minecraft:observer", 1, DIAMOND, 2);
 
         add(Group.PART, 1, BARREL, 1, STEEL, 3);
         add(Group.PART, 1, ACTION, 1, STEEL, 2, REDSTONE, 1);

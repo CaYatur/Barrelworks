@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
 public final class RocketEntity extends Entity implements ItemSupplier {
     private static final float BLAST = 4.0F;
     /** Patlama canlılara ayrıca vurmaz; blokları kırar, eşyaları ve araçları iter. */
-    private static final ExplosionDamageCalculator BLOCKS_ONLY = new ExplosionDamageCalculator() {
+    static final ExplosionDamageCalculator BLOCKS_ONLY = new ExplosionDamageCalculator() {
         @Override
         public boolean shouldDamageEntity(Explosion explosion, Entity entity) {
             return !(entity instanceof LivingEntity) && super.shouldDamageEntity(explosion, entity);

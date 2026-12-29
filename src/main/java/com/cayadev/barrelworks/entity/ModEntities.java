@@ -1,6 +1,7 @@
 package com.cayadev.barrelworks.entity;
 
 import com.cayadev.barrelworks.Barrelworks;
+import com.cayadev.barrelworks.gun.BombEntity;
 import com.cayadev.barrelworks.gun.RangeTargetEntity;
 import com.cayadev.barrelworks.gun.RocketEntity;
 import com.cayadev.barrelworks.gun.TargetDummyEntity;
@@ -24,6 +25,10 @@ public final class ModEntities {
     /** Atış poligonunun gelip giden hedefi. */
     public static final Supplier<EntityType<RangeTargetEntity>> RANGE_TARGET = TYPES.registerEntityType("range_target", RangeTargetEntity::new, MobCategory.MISC,
             builder -> builder.sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(96).updateInterval(1).noSave().noSummon());
+
+    /** Atılan bomba ve yanan molotof. */
+    public static final Supplier<EntityType<BombEntity>> BOMB = TYPES.registerEntityType("bomb", BombEntity::new, MobCategory.MISC,
+            builder -> builder.sized(0.25F, 0.25F).clientTrackingRange(96).updateInterval(2));
 
     private ModEntities() {
     }

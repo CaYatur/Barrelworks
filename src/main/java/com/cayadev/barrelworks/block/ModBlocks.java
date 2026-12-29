@@ -4,6 +4,8 @@ import com.cayadev.barrelworks.Barrelworks;
 import com.cayadev.barrelworks.item.ModItems;
 import com.cayadev.barrelworks.world.RangeBoardBlock;
 import com.cayadev.barrelworks.world.RangeBoardEntity;
+import com.cayadev.barrelworks.world.TurretBlock;
+import com.cayadev.barrelworks.world.TurretEntity;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.SoundType;
@@ -25,7 +27,13 @@ public final class ModBlocks {
     public static final Supplier<BlockEntityType<RangeBoardEntity>> RANGE_BOARD_ENTITY = ENTITIES.register("range_board",
             () -> new BlockEntityType<>(RangeBoardEntity::new, RANGE_BOARD.get()));
 
+    public static final DeferredBlock<TurretBlock> TURRET = BLOCKS.registerBlock("sentry_turret", TurretBlock::new,
+            properties -> properties.strength(4, 12).sound(SoundType.METAL).noOcclusion());
+    public static final Supplier<BlockEntityType<TurretEntity>> TURRET_ENTITY = ENTITIES.register("sentry_turret",
+            () -> new BlockEntityType<>(TurretEntity::new, TURRET.get()));
+
     static {
+        ModItems.ITEMS.registerSimpleBlockItem(TURRET);
         ModItems.ITEMS.registerSimpleBlockItem(GUN_BENCH);
         ModItems.ITEMS.registerSimpleBlockItem(RANGE_BOARD);
     }

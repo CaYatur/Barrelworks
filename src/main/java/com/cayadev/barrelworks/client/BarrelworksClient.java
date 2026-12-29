@@ -12,6 +12,7 @@ import com.cayadev.barrelworks.net.ActionPayload;
 import com.cayadev.barrelworks.net.CombatEventPayload;
 import com.cayadev.barrelworks.net.GunPayload;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.cayadev.barrelworks.net.SmokePayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -80,6 +81,8 @@ public final class BarrelworksClient {
         modBus.addListener(BarrelworksClient::registerParticles);
         modBus.addListener(BarrelworksClient::registerItemExtensions);
         modBus.addListener(BarrelworksClient::registerPoses);
+        modBus.addListener(SmokePipelines::register);
+        NeoForge.EVENT_BUS.register(SmokeClouds.class);
         GunBenchBlock.opener = pos -> Minecraft.getInstance().gui.setScreen(new BenchScreen(pos.immutable()));
         NeoForge.EVENT_BUS.register(BarrelworksClient.class);
         NeoForge.EVENT_BUS.register(GunHud.class);
@@ -133,6 +136,8 @@ public final class BarrelworksClient {
         event.registerEntityRenderer(ModEntities.RK7_ROCKET.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.TARGET_DUMMY.get(), TargetDummyRenderer::new);
         event.registerEntityRenderer(ModEntities.RANGE_TARGET.get(), TargetDummyRenderer::new);
+        event.registerEntityRenderer(ModEntities.BOMB.get(), BombRenderer::new);
+        event.registerBlockEntityRenderer(ModBlocks.TURRET_ENTITY.get(), TurretRenderer::new);
         event.registerBlockEntityRenderer(ModBlocks.RANGE_BOARD_ENTITY.get(), RangeBoardRenderer::new);
     }
 
@@ -151,6 +156,7 @@ public final class BarrelworksClient {
 
     private static void registerPayloads(RegisterClientPayloadHandlersEvent event) {
         event.register(GunPayload.TYPE, (payload, context) -> GunHud.update(payload));
+        event.register(SmokePayload.TYPE, (payload, context) -> SmokeClouds.update(payload));
         event.register(CombatEventPayload.TYPE, (payload, context) -> GunHud.handleCombatEvent(payload));
     }
 
@@ -186,6 +192,7 @@ public final class BarrelworksClient {
     public static void onDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
         GunHud.clear();
         BulletHoleDecals.clear();
+        SmokeClouds.clear();
     }
 
     /** Yeniden doğma ve dünya değişimi: sunucu silahın yarım kalan işlerini siler, istemci de baştan başlar. */

@@ -79,6 +79,8 @@ public final class Guns {
     private static final int HISTORY = 12;
     private static final Identifier AIM_SLOW = Barrelworks.id("aim");
     static final ResourceKey<DamageType> BULLET = ResourceKey.create(Registries.DAMAGE_TYPE, Barrelworks.id("bullet"));
+    static final ResourceKey<DamageType> GRENADE = ResourceKey.create(Registries.DAMAGE_TYPE, Barrelworks.id("grenade"));
+    static final ResourceKey<DamageType> MOLOTOV = ResourceKey.create(Registries.DAMAGE_TYPE, Barrelworks.id("molotov"));
     static final ResourceKey<DamageType> ROCKET = ResourceKey.create(Registries.DAMAGE_TYPE, Barrelworks.id("rocket"));
 
     private static Guns instance;
@@ -171,7 +173,7 @@ public final class Guns {
         return hands.computeIfAbsent(player.getUUID(), key -> new Hand());
     }
 
-    private static boolean allowed(ServerLevel level) {
+    static boolean allowed(ServerLevel level) {
         return !BarrelworksConfig.DISABLED_DIMENSIONS.get().contains(level.dimension().identifier().toString());
     }
 
@@ -787,7 +789,7 @@ public final class Guns {
         }
     }
 
-    private static void tell(ServerPlayer player, CombatEventPayload event) {
+    static void tell(ServerPlayer player, CombatEventPayload event) {
         if (player.connection.hasChannel(CombatEventPayload.TYPE)) {
             PacketDistributor.sendToPlayer(player, event);
         }

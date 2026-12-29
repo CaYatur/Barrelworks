@@ -51,6 +51,7 @@ final class GunModels {
     private static final Map<Gun, Model> GUNS = new EnumMap<>(Gun.class);
     private static Model attachments;
     private static Model dummy;
+    private static Model turret;
 
     private GunModels() {
     }
@@ -72,6 +73,13 @@ final class GunModels {
             dummy = load("kukla");
         }
         return dummy;
+    }
+
+    static Model turret() {
+        if (turret == null) {
+            turret = load("taret");
+        }
+        return turret;
     }
 
     private static Model load(String name) {

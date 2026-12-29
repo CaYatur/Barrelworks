@@ -2,6 +2,7 @@ package com.cayadev.barrelworks.item;
 
 import com.cayadev.barrelworks.Barrelworks;
 import com.cayadev.barrelworks.block.ModBlocks;
+import com.cayadev.barrelworks.core.Bomb;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.gun.GunItem;
 import java.util.function.Supplier;
@@ -33,6 +34,10 @@ public final class ModTabs {
                 ModItems.allAttachments().forEach(output::accept);
                 ModItems.allArmor().forEach(output::accept);
                 output.accept(ModItems.BANDAGE.get());
+                for (Bomb bomb : Bomb.values()) {
+                    output.accept(ModItems.bomb(bomb));
+                }
+                output.accept(ModBlocks.TURRET.get());
                 output.accept(ModItems.TARGET_DUMMY.get());
                 output.accept(ModBlocks.RANGE_BOARD.get());
             }).build());

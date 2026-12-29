@@ -1,6 +1,8 @@
 {
   "values": [
     "barrelworks:bullet",
-    "barrelworks:bleeding"
+    "barrelworks:bleeding",
+    "barrelworks:molotov",
+    "barrelworks:grenade"
   ]
 }

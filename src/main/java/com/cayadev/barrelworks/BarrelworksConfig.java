@@ -40,6 +40,15 @@ public final class BarrelworksConfig {
     public static final ModConfigSpec.BooleanValue LOOT = S.comment("Yağmacı karakolunun sandıklarında mermi ve silah parçası çıkar, silahlı yağmacılar mermi düşürür")
             .define("loot", true);
 
+    public static final ModConfigSpec.BooleanValue BOMBS = S.comment("Parça, sersemletici, sis bombası ve molotof atılabilir")
+            .define("grenades", true);
+    public static final ModConfigSpec.BooleanValue GRENADES_BREAK_BLOCKS = S.comment("Parça bombası blok kırar")
+            .define("grenades_break_blocks", false);
+    public static final ModConfigSpec.BooleanValue TURRET_PLAYERS = S.comment("Nöbetçi taret, sahibi ve takımı dışındaki oyunculara da ateş eder")
+            .define("turret_shoots_players", false);
+    public static final ModConfigSpec.DoubleValue TURRET_DAMAGE = S.comment("Taretin mermisi, TK-4 hasarının bu kadarını vurur")
+            .defineInRange("turret_damage", 0.5, 0.0, 10.0);
+
     public static final ModConfigSpec.IntValue AIM_SENSITIVITY = C
             .comment("Nişan alırken fare hızı, yüzde. 100: yakınlaşma ne olursa olsun ekrandaki hız aynı kalır")
             .defineInRange("aim_sensitivity", 100, 20, 1000);

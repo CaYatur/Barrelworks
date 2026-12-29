@@ -192,6 +192,8 @@ def yaz(kok, cephane_konum):
     eski = kit.D
     for ad, (fn, egim, gui, yogun) in ESYALAR.items():
         kit.D = yogun; m = fn(); esya(ad, m, konum(m, egim, gui))
+    import bombalar
+    bombalar.yaz(kok, esya)
     kit.D = 9.0
     for ad in KALIP:
         for ek, uc in CESIT.items():

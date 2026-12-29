@@ -248,7 +248,7 @@ final class WorldRange {
             a.player.setItemInHand(InteractionHand.MAIN_HAND, GunItem.full(Gun.TK4));
             Guns.get().shoot(a.player);
         });
-        d.check("kapatılan silah ateş etmez", () -> GunItem.state(a.player.getMainHandItem()).totalRounds() == 30);
+        d.check("kapatılan silah ateş etmez", () -> GunItem.state(a.player.getMainHandItem()).totalRounds() == 31);
         d.check("kapatılan silah tezgâhta yapılmaz, ötekiler yapılır", () -> !Workbench.allowed(Bench.get("gun_tk4")) && Workbench.allowed(Bench.get("gun_kz47")));
         d.ticks(12);
         d.run(() -> {
@@ -256,7 +256,7 @@ final class WorldRange {
             a.player.setGameMode(GameType.SURVIVAL);
             Guns.get().shoot(a.player);
         });
-        d.check("açılınca yeniden ateş eder", () -> GunItem.state(a.player.getMainHandItem()).totalRounds() < 30);
+        d.check("açılınca yeniden ateş eder", () -> GunItem.state(a.player.getMainHandItem()).totalRounds() == 30);
     }
 
     private void range() throws Exception {

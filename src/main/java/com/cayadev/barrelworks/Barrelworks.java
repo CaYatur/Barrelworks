@@ -5,6 +5,7 @@ import com.cayadev.barrelworks.effect.ModEffects;
 import com.cayadev.barrelworks.entity.ModEntities;
 import com.cayadev.barrelworks.gun.ArmedPillagers;
 import com.cayadev.barrelworks.gun.Guns;
+import com.cayadev.barrelworks.gun.Smoke;
 import com.cayadev.barrelworks.item.ModComponents;
 import com.cayadev.barrelworks.item.ModItems;
 import com.cayadev.barrelworks.item.ModParticles;
@@ -43,6 +44,7 @@ public final class Barrelworks {
         container.registerConfig(ModConfig.Type.CLIENT, BarrelworksConfig.CLIENT);
         NeoForge.EVENT_BUS.register(Guns.class);
         NeoForge.EVENT_BUS.register(ArmedPillagers.class);
+        NeoForge.EVENT_BUS.register(Smoke.class);
     }
 
     public static Identifier id(String path) {

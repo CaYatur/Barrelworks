@@ -27,6 +27,7 @@ public record CombatEventPayload(
     public static final int KIND_DAMAGE_DIR = 1;
     public static final int KIND_SHOT_FX = 2;
     public static final int KIND_BULLET_HOLE = 3;
+    public static final int KIND_FLASH = 4;
 
     /** Duvardaki izin boyu. */
     public static final int MARK_LIGHT = 0;
@@ -67,6 +68,11 @@ public record CombatEventPayload(
 
     public static CombatEventPayload hitmarker(int tier) {
         return new CombatEventPayload(KIND_HITMARKER, tier, 0, 0, 0, 0, 0, 0, 0, 0, "");
+    }
+
+    /** @param power 0 ile 1 arası */
+    public static CombatEventPayload flash(double power, int ticks) {
+        return new CombatEventPayload(KIND_FLASH, ticks, 0, 0, power, 0, 0, 0, 0, 0, "");
     }
 
     public static CombatEventPayload damageDir(double attackerX, double attackerZ, double amount) {
