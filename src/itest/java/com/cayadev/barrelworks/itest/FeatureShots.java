@@ -37,6 +37,7 @@ final class FeatureShots {
         range();
         bombs();
         turret();
+        performance();
     }
 
     private void shot(String name) throws Exception {
@@ -211,5 +212,47 @@ final class FeatureShots {
         c.command("kill @e[tag=deneme]");
         c.command("time set 6000");
         c.command("setblock 5 150 0 minecraft:air");
+    }
+
+    private double fps(int seconds) throws Exception {
+        double total = 0;
+        for (int i = 0; i < seconds; i++) {
+            Thread.sleep(1000);
+            total += get(() -> mc().getFps());
+        }
+        return total / seconds;
+    }
+
+    private static long memory() throws InterruptedException {
+        for (int i = 0; i < 3; i++) {
+            System.gc();
+            Thread.sleep(300);
+        }
+        return (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20;
+    }
+
+    /** Kare hızı boş elle, silahla ve ateş ederken; iki dakikalık ateşten sonra bellek. Yazılımla çizildiği için oran önemlidir. */
+    private void performance() throws Exception {
+        at(1.5, 0.5, -90, 6);
+        hold(ItemStack.EMPTY);
+        Thread.sleep(1500);
+        double empty = fps(6);
+        hold(GunItem.full(Gun.LT60));
+        Thread.sleep(1500);
+        double held = fps(6);
+        c.key(mc().options.keyAttack, true);
+        double firing = fps(6);
+        long before = memory();
+        for (int i = 0; i < 12; i++) {
+            c.put(0, GunItem.full(i % 2 == 0 ? Gun.LT60 : Gun.HM9));
+            c.look(-90 + i * 5 - 30, 10);
+            Thread.sleep(8000);
+        }
+        c.key(mc().options.keyAttack, false);
+        Thread.sleep(12000);
+        long after = memory();
+        c.report.note(String.format("ölçüm istemci: boş elle %.0f kare, silahla %.0f, ateş ederken %.0f; bellek %d MB -> %d MB", empty, held, firing, before, after));
+        c.report.check("silah tutmak kareyi yarıya indirmez", held > empty * 0.5 && firing > empty * 0.4);
+        c.report.check("uzun ateşte istemcinin belleği birikmez", after - before < 120);
     }
 }

@@ -87,7 +87,7 @@ final class SurvivalRun {
         craft("blast_furnace", 1, "iron_ingot", 5, "furnace", 1, "smooth_stone", 3);
         craft("iron_nugget", 9, "iron_ingot", 1);
         craft("observer", 1, "cobblestone", 6, "redstone", 2, "quartz", 1);
-        craft("barrelworks:gun_bt1", 1, "copper_ingot", 2, "flint", 1, "oak_planks", 2);
+        craft("barrelworks:gun_bt1", 1, "copper_ingot", 3, "flint", 1, "oak_planks", 2);
         craft("barrelworks:gun_bench", 1, "iron_ingot", 3, "redstone", 2, "crafting_table", 1, "oak_planks", 3);
         SMELTS.put("stone", new Smelt("cobblestone", false));
         SMELTS.put("smooth_stone", new Smelt("stone", false));

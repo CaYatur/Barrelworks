@@ -196,10 +196,10 @@ jobs:
           echo 'eula=true' > run/itest/eula.txt
           cp src/itest/server.properties run/itest/
           cp src/itest/options.txt run/itest-client/
-          timeout 900 ./gradlew runItestServer -Pitest=istemci --console=plain > run/sunucu.log 2>&1 &
+          timeout 1100 ./gradlew runItestServer -Pitest=istemci --console=plain > run/sunucu.log 2>&1 &
           for i in $(seq 90); do grep -q 'Done (' run/sunucu.log && break; sleep 2; done
           # Ses kartı yokken de ses dosyaları okunup çalınsın diye sessiz aygıt.
-          ALSOFT_DRIVERS=null timeout 720 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runItestClient -Pbolum=$BOLUM --console=plain > run/istemci.log 2>&1 || true
+          ALSOFT_DRIVERS=null timeout 900 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runItestClient -Pbolum=$BOLUM --console=plain > run/istemci.log 2>&1 || true
           wait
           for log in istemci sunucu; do
             echo "== $log"
