@@ -67,7 +67,8 @@ final class FeatureShots {
         Thread.sleep(1500);
         shot("yagmacilar");
         c.command("kill @e[tag=deneme]");
-        Thread.sleep(400);
+        Thread.sleep(1500);
+        c.command("kill @e[type=minecraft:item]");
     }
 
     private void range() throws Exception {
@@ -158,6 +159,11 @@ final class FeatureShots {
         waitFor("beyaz ekran", 5, () -> com.cayadev.barrelworks.client.GunHud.flashNow() > 0.3F);
         shot("sersemletici");
         Thread.sleep(6000);
+        // Parça bombası öncekileri öldürdü; sisin arkasında dursunlar diye yenileri gelir.
+        for (int[] mob : new int[][] {{26, -1}, {28, 1}, {24, 2}}) {
+            c.command("summon minecraft:husk " + mob[0] + " 150 " + mob[1] + " {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"deneme\"],Rotation:[90f,0f]}");
+        }
+        c.command("kill @e[type=minecraft:item]");
         hold(new ItemStack(ModItems.bomb(Bomb.SMOKE), 8));
         Thread.sleep(700);
         c.look(-90, 8);
@@ -195,22 +201,20 @@ final class FeatureShots {
         Thread.sleep(700);
         get(() -> mc().gameMode.useItemOn(mc().player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(place), Direction.UP, place, false)));
         hold(ItemStack.EMPTY);
-        at(3.6, -1.1, -45, 20);
-        Thread.sleep(900);
+        at(7.7, 2.5, 132, 19);
+        Thread.sleep(3500);
         shot("taret");
-        c.command("time set 18000");
         for (int[] mob : new int[][] {{14, 2}, {17, -1}, {20, 3}}) {
             c.command("summon minecraft:husk " + mob[0] + " 150 " + mob[1] + " {Silent:1b,PersistenceRequired:1b,Tags:[\"deneme\"],Health:20f}");
         }
         at(3.0, -1.4, -70, 8);
-        for (int i = 0; i < 4; i++) {
-            Thread.sleep(350);
+        for (int i = 0; i < 6; i++) {
+            Thread.sleep(250);
             shot("taret-ates-" + i);
         }
         Thread.sleep(6000);
         c.report.check("taret canavarları temizler", get(this::husks) == 0);
         c.command("kill @e[tag=deneme]");
-        c.command("time set 6000");
         c.command("setblock 5 150 0 minecraft:air");
     }
 
