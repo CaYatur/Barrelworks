@@ -1,0 +1,60 @@
+package com.cayadev.barrelworks.itest;
+
+import com.cayadev.barrelworks.entity.ModEntities;
+import com.cayadev.barrelworks.gun.TargetDummyEntity;
+import java.util.Map;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+
+/** Sunucu denemelerini başlatır. "silah" sahte oyuncularla, "istemci" gerçek istemciye sahne hazırlar. */
+@Mod("barrelworks_itest")
+public final class ServerItest {
+    public ServerItest() {
+        Map<String, Driver.Script> parts = Map.of(
+                "silah", driver -> new GunRange(driver, new Bot(driver.server, "nisanci"), new Bot(driver.server, "hedef")).run(),
+                "istemci", ServerItest::client);
+        Driver.Script script = parts.get(System.getProperty("barrelworks.itest", ""));
+        if (script != null) {
+            NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
+                Driver driver = new Driver(event.getServer());
+                NeoForge.EVENT_BUS.register(driver);
+                driver.start(script);
+            });
+        }
+    }
+
+    private static ServerPlayer guest(Driver d) {
+        return d.server.getPlayerList().getPlayerByName("Deneme");
+    }
+
+    private static void client(Driver d) throws Exception {
+        ServerLevel level = d.server.overworld();
+        d.console("gamerule spawn_mobs false");
+        d.console("gamerule advance_time false");
+        d.console("time set 6000");
+        d.waitFor("istemci", 6000, () -> guest(d) != null);
+        d.run(() -> {
+            GunRange.platform(level);
+            d.server.getPlayerList().op(guest(d).nameAndId());
+            guest(d).setGameMode(GameType.CREATIVE);
+            guest(d).teleportTo(level, 0.5, GunRange.Y, 0.5, java.util.Set.of(), -90, 0, true);
+            for (int i = 0; i < 2; i++) {
+                TargetDummyEntity dummy = new TargetDummyEntity(ModEntities.TARGET_DUMMY.get(), level);
+                dummy.setPos(6.5, GunRange.Y, 0.5 + i * 3);
+                dummy.setYRot(90);
+                if (i == 1) {
+                    dummy.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
+                }
+                level.addFreshEntity(dummy);
+            }
+        });
+        d.waitFor("istemcinin çıkması", 16000, () -> guest(d) == null);
+    }
+}

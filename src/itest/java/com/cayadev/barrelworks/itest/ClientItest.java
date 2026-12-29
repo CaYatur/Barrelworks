@@ -1,0 +1,331 @@
+package com.cayadev.barrelworks.itest;
+
+import com.cayadev.barrelworks.Barrelworks;
+import com.cayadev.barrelworks.client.BulletHoleDecals;
+import com.cayadev.barrelworks.client.GunRefitScreen;
+import com.cayadev.barrelworks.core.Attachment;
+import com.cayadev.barrelworks.core.FireMode;
+import com.cayadev.barrelworks.core.Gun;
+import com.cayadev.barrelworks.gun.GunItem;
+import com.cayadev.barrelworks.item.ModItems;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.NativeImage;
+import java.io.File;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ScreenshotEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/** Gerçek istemci: her silahı ele alır, ateş eder, nişan alır, doldurur; ekranları açar ve resim çeker. */
+@Mod(value = "barrelworks_itest", dist = Dist.CLIENT)
+public final class ClientItest {
+    private final Report report = new Report();
+    private volatile CompletableFuture<Integer> picture = new CompletableFuture<>();
+
+    public ClientItest() {
+        if (!"client".equals(System.getProperty("barrelworks.itest"))) {
+            return;
+        }
+        NeoForge.EVENT_BUS.register(this);
+        Thread thread = new Thread(() -> {
+            try {
+                play();
+            } catch (Throwable t) {
+                report.broken(t);
+                try {
+                    shoot("sorun");
+                } catch (Exception e) {
+                    Barrelworks.LOGGER.error("DENEME resmi alınamadı", e);
+                }
+            }
+            report.write();
+            Runtime.getRuntime().halt(0);
+        }, "istemci-deneme");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void play() throws Exception {
+        waitFor("sunucuya giriş", 120, () -> mc().player != null && mc().level != null && mc().player.isCreative() && mc().player.getY() > 149);
+        Thread.sleep(4000);
+        texts();
+        inventory();
+        for (Gun gun : Gun.values()) {
+            gun(gun);
+        }
+        parts();
+        target();
+        survival();
+    }
+
+    // --- Yazılar ve eşyalar
+
+    private static List<Item> items() {
+        return BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Barrelworks.ID)).toList();
+    }
+
+    /** Her eşyanın adı ve açıklaması iki dilde de çevrilmiş olmalı. */
+    private void texts() throws Exception {
+        for (Item item : items()) {
+            String text = get(() -> {
+                ItemStack stack = new ItemStack(item);
+                StringBuilder all = new StringBuilder();
+                stack.getTooltipLines(Item.TooltipContext.of(mc().level), mc().player, TooltipFlag.NORMAL).forEach(line -> all.append(line.getString()).append(" | "));
+                return all.toString();
+            });
+            report.note(text);
+            report.check("çevirisi olmayan yazı yok: " + BuiltInRegistries.ITEM.getKey(item), !text.contains("barrelworks.") && !text.contains("%s"));
+        }
+    }
+
+    private void put(int slot, ItemStack stack) throws Exception {
+        get(() -> {
+            mc().player.getInventory().setItem(slot, stack.copy());
+            mc().gameMode.handleCreativeModeItemAdd(stack.copy(), slot < 9 ? 36 + slot : slot);
+            return null;
+        });
+    }
+
+    private void inventory() throws Exception {
+        List<Item> all = items();
+        for (int i = 0; i < all.size() && i < 27; i++) {
+            put(9 + i, new ItemStack(all.get(i)));
+        }
+        Thread.sleep(800);
+        get(() -> {
+            mc().gui.setScreen(new InventoryScreen(mc().player));
+            return null;
+        });
+        Thread.sleep(800);
+        report.check("eşyaların resmi tam", shoot("esyalar") == 0);
+        close();
+        for (int i = 9; i < 36; i++) {
+            put(i, ItemStack.EMPTY);
+        }
+    }
+
+    private void close() throws Exception {
+        get(() -> {
+            mc().gui.setScreen(null);
+            return null;
+        });
+        Thread.sleep(300);
+    }
+
+    // --- Silahlar
+
+    private void key(KeyMapping key, boolean down) throws Exception {
+        get(() -> {
+            key.setDown(down);
+            return null;
+        });
+    }
+
+    private void look(float yaw, float pitch) throws Exception {
+        get(() -> {
+            mc().player.setYRot(yaw);
+            mc().player.setXRot(pitch);
+            return null;
+        });
+        Thread.sleep(200);
+    }
+
+    private int rounds() throws Exception {
+        return get(() -> GunItem.loaded(mc().player.getMainHandItem()));
+    }
+
+    /** Kendi tuşuna basılmış gibi. */
+    private void press(String name) throws Exception {
+        get(() -> {
+            for (KeyMapping key : mc().options.keyMappings) {
+                if (key.getName().equals(name)) {
+                    KeyMapping.click(key.getKey());
+                }
+            }
+            return null;
+        });
+    }
+
+    private void gun(Gun gun) throws Exception {
+        String name = gun.key();
+        put(0, GunItem.full(gun));
+        get(() -> {
+            mc().player.getInventory().setSelectedSlot(0);
+            return null;
+        });
+        look(-90, 4);
+        Thread.sleep(1200);
+        int missing = shoot("elde-" + name);
+        key(mc().options.keyUse, true);
+        Thread.sleep(900);
+        missing += shoot("nisan-" + name);
+        key(mc().options.keyUse, false);
+        Thread.sleep(400);
+        // Duvara veya yere bakıp ateş: kukla devrilmesin, iz görünsün.
+        look(-70, gun.isLauncher() ? -20 : 25);
+        int before = rounds();
+        key(mc().options.keyAttack, true);
+        Thread.sleep(180);
+        missing += shoot("ates-" + name);
+        Thread.sleep(700);
+        key(mc().options.keyAttack, false);
+        Thread.sleep(500);
+        int spent = before - rounds();
+        boolean auto = gun.defaultFireMode() == FireMode.AUTO;
+        report.note(name + " bir saniyede " + spent + " mermi attı");
+        report.check("tetik çalışır: " + name, auto ? spent >= 4 : spent == 1);
+        look(-90, 4);
+        press("key.barrelworks.reload");
+        Thread.sleep(gun.shellByShell() ? 350 : gun.tacticalReloadTicks() * 25);
+        missing += shoot("doldurma-" + name);
+        Thread.sleep(3800);
+        report.check("doldurma tuşu çalışır: " + name, rounds() >= before);
+        get(() -> {
+            mc().options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            return null;
+        });
+        Thread.sleep(500);
+        missing += shoot("disaridan-" + name);
+        get(() -> {
+            mc().options.setCameraType(CameraType.FIRST_PERSON);
+            return null;
+        });
+        report.check("eksik doku yok: " + name, missing == 0);
+    }
+
+    private void parts() throws Exception {
+        put(0, GunItem.full(Gun.TK4));
+        Thread.sleep(800);
+        press("key.barrelworks.refit");
+        waitFor("eklenti ekranı", 5, () -> mc().gui.screen() instanceof GunRefitScreen);
+        Thread.sleep(400);
+        report.check("eklenti ekranı çizilir", shoot("eklenti-ekrani") == 0);
+        int[][] wanted = {{0, Attachment.Optic.HOLO.ordinal()}, {1, Attachment.Muzzle.SUPPRESSOR.ordinal()}, {2, Attachment.Mag.EXTENDED.ordinal()}, {3, Attachment.Underbarrel.LASER_SIGHT.ordinal()}};
+        for (int[] part : wanted) {
+            get(() -> {
+                int[] at = ((GunRefitScreen) mc().gui.screen()).spot(part[0], part[1]);
+                return mc().gui.screen().mouseClicked(new MouseButtonEvent(at[0], at[1], new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+            });
+            Thread.sleep(400);
+        }
+        waitFor("eklentilerin takılması", 5, () -> {
+            var state = GunItem.state(mc().player.getMainHandItem());
+            return state.optic() == Attachment.Optic.HOLO && state.suppressed() && state.mag() == Attachment.Mag.EXTENDED && state.hasLaser();
+        });
+        report.check("eklentiler düğmeye basınca takılır", true);
+        shoot("eklenti-takili");
+        close();
+        Thread.sleep(500);
+        shoot("elde-eklentili");
+        key(mc().options.keyUse, true);
+        Thread.sleep(900);
+        shoot("nisan-eklentili");
+        key(mc().options.keyUse, false);
+    }
+
+    /** Kuklaya ateş: üstünde hasar yazısı, ekranda isabet işareti. */
+    private void target() throws Exception {
+        put(0, GunItem.full(Gun.NT9));
+        Thread.sleep(900);
+        for (int[] at : new int[][] {{-90, 0}, {-63, 1}}) {
+            look(at[0], at[1]);
+            key(mc().options.keyAttack, true);
+            Thread.sleep(150);
+            key(mc().options.keyAttack, false);
+            Thread.sleep(150);
+            shoot("kukla" + at[0]);
+            Thread.sleep(700);
+        }
+        report.check("mermi izleri çizilir: " + get(BulletHoleDecals::count), get(BulletHoleDecals::count) > 20);
+    }
+
+    private void survival() throws Exception {
+        put(1, new ItemStack(ModItems.ammo(Gun.TK4.ammo()), 47));
+        put(0, GunItem.full(Gun.TK4));
+        get(() -> {
+            mc().player.connection.sendCommand("gamemode survival");
+            return null;
+        });
+        waitFor("survival", 5, () -> !mc().player.isCreative());
+        Thread.sleep(6000);
+        look(-70, 25);
+        key(mc().options.keyAttack, true);
+        Thread.sleep(700);
+        key(mc().options.keyAttack, false);
+        Thread.sleep(300);
+        int left = rounds();
+        shoot("survival-mermi");
+        press("key.barrelworks.reload");
+        Thread.sleep(3200);
+        int reserve = get(() -> mc().player.getInventory().countItem(ModItems.ammo(Gun.TK4.ammo())));
+        report.note("survival: " + left + " kaldı, doldurunca " + rounds() + ", yedek " + reserve);
+        report.check("survivalda doldurma yalnız eksik mermiyi alır", left < 31 && rounds() == 31 && reserve == 47 - (31 - left));
+        shoot("survival-dolu");
+    }
+
+    // --- Yardımcılar
+
+    private static Minecraft mc() {
+        return Minecraft.getInstance();
+    }
+
+    private static <T> T get(Supplier<T> work) throws Exception {
+        return CompletableFuture.supplyAsync(work, mc()).get(60, TimeUnit.SECONDS);
+    }
+
+    private static void waitFor(String what, int seconds, BooleanSupplier condition) throws Exception {
+        for (int i = 0; i < seconds * 5; i++) {
+            if (mc() != null && get(condition::getAsBoolean)) {
+                return;
+            }
+            Thread.sleep(200);
+        }
+        throw new IllegalStateException("beklenen olmadı: " + what);
+    }
+
+    /** Resmi kaydeder. @return eksik dokunun mor noktalarının sayısı */
+    private int shoot(String name) throws Exception {
+        picture = new CompletableFuture<>();
+        get(() -> {
+            Screenshot.grab(new File("resimler"), name + ".png", mc().gameRenderer.mainRenderTarget(), 1, message -> { });
+            return null;
+        });
+        int missing = picture.get(30, TimeUnit.SECONDS);
+        if (missing > 0) {
+            report.note("eksik doku noktası " + name + ": " + missing);
+        }
+        return missing;
+    }
+
+    @SubscribeEvent
+    public void onPicture(ScreenshotEvent event) {
+        NativeImage image = event.getImage();
+        int missing = 0;
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                int argb = image.getPixel(x, y);
+                if ((argb >> 16 & 255) > 240 && (argb >> 8 & 255) < 10 && (argb & 255) > 240) {
+                    missing++;
+                }
+            }
+        }
+        picture.complete(missing);
+    }
+}

@@ -35,5 +35,7 @@ jobs:
           ARA: ${{ inputs.ara }}
           KAYNAK: ${{ inputs.kaynak }}
         run: |
+          # CI'da kaynak çıkarılmaz; istenirse açılır.
+          if [ -n "$KAYNAK" ]; then export CI=false; fi
           ./gradlew createMinecraftArtifacts --console=plain > /dev/null 2>&1 || ./gradlew :core:classes compileJava --console=plain > /dev/null 2>&1 || true
           bash tools/api.sh
