@@ -467,6 +467,7 @@ public final class ClientItest {
     private void survival() throws Exception {
         put(1, new ItemStack(ModItems.ammo(Gun.TK4.ammo()), 47));
         put(0, GunItem.full(Gun.TK4));
+        Thread.sleep(1000);
         get(() -> {
             mc().player.connection.sendCommand("gamemode survival");
             return null;
