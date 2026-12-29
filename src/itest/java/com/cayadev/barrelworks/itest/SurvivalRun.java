@@ -150,7 +150,7 @@ final class SurvivalRun {
             a.player.teleportTo(level(), 0.5, Y, 0.5, Set.of(), 0, 0, true);
         });
         d.ticks(30);
-        d.console("tick sprint 1d");
+        d.console("tick sprint 60d");
         d.check("çantası boş başlar", () -> a.player.getInventory().isEmpty());
 
         obtain("crafting_table", 1);
