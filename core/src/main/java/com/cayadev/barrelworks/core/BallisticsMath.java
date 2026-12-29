@@ -1,8 +1,7 @@
 package com.cayadev.barrelworks.core;
 
-/** İsabet bölgesi, ince blok delme ve mermi düşüşü hesabı. */
+/** İsabet bölgesi ve mermi düşüşü hesabı. */
 public final class BallisticsMath {
-    public static final double SOFT_BLOCK_PENETRATION_MULT = 0.65;
     public static final double LIMB_MULTIPLIER = 0.80;
 
     private BallisticsMath() {
@@ -34,14 +33,6 @@ public final class BallisticsMath {
             case BODY -> 1.0;
             case LIMB -> LIMB_MULTIPLIER;
         };
-    }
-
-    /** İnce/yumuşak bloktan geçen merminin kalan hasar çarpanı (en fazla 1 blok delme). */
-    public static double penetrationMultiplier(int penetratedSoftBlocks) {
-        if (penetratedSoftBlocks <= 0) {
-            return 1.0;
-        }
-        return Math.pow(SOFT_BLOCK_PENETRATION_MULT, penetratedSoftBlocks);
     }
 
     /** Adımlı mermi yörüngesinde t adımındaki yerçekimi düşüşü (blok). */

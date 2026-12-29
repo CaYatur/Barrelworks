@@ -34,6 +34,7 @@ import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
+import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.Registries;
@@ -161,14 +162,14 @@ final class Bot {
             @Override
             public void tick() {
                 super.tick();
-                fresh.resetLastActionTime();
+                player.resetLastActionTime();
                 fresh.connection.markClientLoaded();
                 while (batches.poll() != null) {
                     fresh.connection.chunkSender.onChunkBatchReceivedByClient(64);
                 }
                 // Yanıt yeni bir ışınlanma doğurabilir; o da sonraki tick'te yanıtlanır, yoksa sunucu bu döngüden çıkamaz.
                 for (int left = moves.size(); left > 0; left--) {
-                    fresh.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(moves.poll(), fresh.getX(), fresh.getY(), fresh.getZ(), fresh.getYRot(), fresh.getXRot()));
+                    fresh.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(moves.poll(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
                 }
             }
 
@@ -201,6 +202,12 @@ final class Bot {
         player.connection.onDisconnect(new net.minecraft.network.DisconnectionDetails(Component.literal("deneme")));
         server.getConnection().getConnections().remove(connection);
         player = null;
+    }
+
+    /** Ölüm ekranındaki düğmeye basar. */
+    void respawn() {
+        player.connection.handleClientCommand(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+        player = server.getPlayerList().getPlayer(profile.id());
     }
 
     void command(String command) {

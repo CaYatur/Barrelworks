@@ -1,0 +1,14 @@
+{
+  "values": [
+    "#minecraft:leaves",
+    "minecraft:iron_bars",
+    {
+      "id": "#minecraft:chains",
+      "required": false
+    },
+    {
+      "id": "#minecraft:bars",
+      "required": false
+    }
+  ]
+}

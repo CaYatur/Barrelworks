@@ -3,7 +3,7 @@ package com.cayadev.barrelworks;
 import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-/** Sunucu ayarları dünyanın serverconfig klasöründedir, oyuncuya kendiliğinden gider. İstemci ayarları kişiye özeldir. */
+/** Sunucu ayarları oyuncuya kendiliğinden gider. İstemci ayarları kişiye özeldir. */
 public final class BarrelworksConfig {
     private static final ModConfigSpec.Builder S = new ModConfigSpec.Builder();
     private static final ModConfigSpec.Builder C = new ModConfigSpec.Builder();
@@ -14,6 +14,8 @@ public final class BarrelworksConfig {
             .defineInRange("boss_damage", 0.35, 0.0, 10.0);
     public static final ModConfigSpec.BooleanValue BREAK_GLASS = S.comment("Mermi camı kırar")
             .define("bullets_break_glass", true);
+    public static final ModConfigSpec.BooleanValue PIERCE_BLOCKS = S.comment("Mermi ağaç, yün ve yapraktan zayıflayarak geçer. Kapalıyken hepsinde durur")
+            .define("bullets_pierce_blocks", true);
     public static final ModConfigSpec.BooleanValue ROCKET_BREAKS_BLOCKS = S.comment("RK-7 roketi blok kırar")
             .define("rocket_breaks_blocks", true);
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_DIMENSIONS = S

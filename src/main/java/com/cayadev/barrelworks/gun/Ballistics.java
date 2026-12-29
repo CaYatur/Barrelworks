@@ -4,12 +4,14 @@ import com.cayadev.barrelworks.Barrelworks;
 import com.cayadev.barrelworks.BarrelworksConfig;
 import com.cayadev.barrelworks.core.BallisticsMath;
 import com.cayadev.barrelworks.core.BallisticsMath.HitZone;
+import com.cayadev.barrelworks.core.Cover;
 import com.cayadev.barrelworks.core.Gun;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -17,15 +19,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.StainedGlassBlock;
 import net.minecraft.world.level.block.StainedGlassPaneBlock;
 import net.minecraft.world.level.block.TransparentBlock;
@@ -39,7 +40,7 @@ import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 /**
- * Merminin yolu: yerçekimiyle eğilen iz adım adım taranır, cam kırılır, yaprak ve yün gibi ince bloklar delinir.
+ * Merminin yolu: yerçekimiyle eğilen iz adım adım taranır, cam kırılır, ağaç ve yaprak gibi bloklar delinir ({@link Cover}).
  * Oyuncular, ateş edenin ekranında oldukları yerde vurulur (gecikme kadar eski kutuları).
  */
 final class Ballistics {
@@ -48,6 +49,11 @@ final class Ballistics {
     static final TagKey<EntityType<?>> ZONED = TagKey.create(Registries.ENTITY_TYPE, Barrelworks.id("has_hit_zones"));
     /** Merminin ayarla azaltılan hasarı vurduğu bosslar. */
     static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, Barrelworks.id("bosses"));
+
+    /** Merminin zayıflayarak geçtiği bloklar, bkz. {@link Cover}. */
+    private static final TagKey<Block> THIN = TagKey.create(Registries.BLOCK, Barrelworks.id("cover_thin"));
+    private static final TagKey<Block> CLOTH = TagKey.create(Registries.BLOCK, Barrelworks.id("cover_cloth"));
+    private static final TagKey<Block> WOOD = TagKey.create(Registries.BLOCK, Barrelworks.id("cover_wood"));
 
     /** @param target vurulan varlık, yoksa null */
     record ShotHit(Vec3 end, double distance, double penetration, Entity target, HitZone zone) {
@@ -66,39 +72,60 @@ final class Ballistics {
      */
     static ShotHit trace(ServerLevel level, ServerPlayer shooter, Gun gun, Vec3 eye, Vec3 dir, Map<UUID, AABB> seen, List<BlockHitResult> marks) {
         double step = gun.range() / (double) STEPS;
-        int soft = 0;
+        double power = gun.ammo().power();
+        double spent = 0;
         Vec3 from = eye;
         for (int s = 1; s <= STEPS; s++) {
             Vec3 to = eye.add(dir.scale(s * step)).add(0, -BallisticsMath.gravityDropAtDistance(gun, s * step), 0);
-            BlockHitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter));
-            boolean open = wall.getType() == HitResult.Type.MISS;
-            ShotHit hit = entity(level, shooter, eye, from, open ? to : wall.getLocation(), soft, seen);
-            if (hit != null) {
-                return hit;
-            }
-            if (open) {
-                from = to;
-                continue;
-            }
-            BlockState state = level.getBlockState(wall.getBlockPos());
-            if (glass(state)) {
-                if (!shatter(level, shooter, wall.getBlockPos(), state)) {
-                    level.playSound(null, wall.getBlockPos(), SoundEvents.GLASS_HIT, SoundSource.BLOCKS, 0.7F, 1.2F);
-                    marks.add(wall);
-                    return new ShotHit(wall.getLocation(), eye.distanceTo(wall.getLocation()), BallisticsMath.penetrationMultiplier(soft), null, HitZone.BODY);
+            Vec3 way = to.subtract(from).normalize();
+            // Delinen her blok yolu kısaltır; sınır yalnız sonsuz döngüye karşı.
+            for (int blocks = 0; blocks < 24; blocks++) {
+                BlockHitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter));
+                boolean open = wall.getType() == HitResult.Type.MISS;
+                double left = Cover.left(power, spent);
+                ShotHit hit = entity(level, shooter, eye, from, open ? to : wall.getLocation(), left, seen);
+                if (hit != null) {
+                    return hit;
                 }
-                from = wall.getLocation().add(dir.scale(0.18));
-            } else {
+                if (open) {
+                    break;
+                }
+                Vec3 at = wall.getLocation();
+                BlockState state = level.getBlockState(wall.getBlockPos());
+                if (glass(state)) {
+                    if (!shatter(level, shooter, wall.getBlockPos(), state)) {
+                        level.playSound(null, wall.getBlockPos(), SoundEvents.GLASS_HIT, SoundSource.BLOCKS, 0.7F, 1.2F);
+                        marks.add(wall);
+                        return new ShotHit(at, eye.distanceTo(at), left, null, HitZone.BODY);
+                    }
+                    from = at;
+                    continue;
+                }
                 marks.add(wall);
-                if (soft >= 1 || !soft(state)) {
-                    return new ShotHit(wall.getLocation(), eye.distanceTo(wall.getLocation()), BallisticsMath.penetrationMultiplier(soft), null, HitZone.BODY);
+                Vec3 out = exit(level, wall.getBlockPos(), state, at, way);
+                spent += cover(state).cost(at.distanceTo(out));
+                if (Cover.left(power, spent) <= 0 || at.distanceTo(eye) >= gun.range()) {
+                    return new ShotHit(at, eye.distanceTo(at), 0, null, HitZone.BODY);
                 }
-                soft++;
-                level.sendParticles(ParticleTypes.SMOKE, wall.getLocation().x, wall.getLocation().y, wall.getLocation().z, 2, 0.05, 0.05, 0.05, 0.02);
-                from = wall.getLocation().add(dir.scale(0.45));
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), out.x, out.y, out.z, 6, 0.05, 0.05, 0.05, 0.08);
+                from = out;
             }
+            from = to;
         }
-        return new ShotHit(from, gun.range(), BallisticsMath.penetrationMultiplier(soft), null, HitZone.BODY);
+        return new ShotHit(from, gun.range(), Cover.left(power, spent), null, HitZone.BODY);
+    }
+
+    /** Merminin bloktan çıktığı nokta: aynı çizgi arkadan öne doğru yeniden bakılır. */
+    private static Vec3 exit(ServerLevel level, BlockPos pos, BlockState state, Vec3 at, Vec3 way) {
+        BlockHitResult back = state.getCollisionShape(level, pos).clip(at.add(way.scale(1.8)), at, pos);
+        return (back == null ? at.add(way.scale(0.05)) : back.getLocation()).add(way.scale(0.002));
+    }
+
+    private static Cover cover(BlockState state) {
+        if (!BarrelworksConfig.PIERCE_BLOCKS.get()) {
+            return Cover.HARD;
+        }
+        return state.is(THIN) ? Cover.LEAVES : state.is(CLOTH) ? Cover.CLOTH : state.is(WOOD) ? Cover.WOOD : Cover.HARD;
     }
 
     /** Camı, oyuncu onu eliyle kırabiliyorsa kırar: macera modu, korumalı bölge ve başka modların koruması geçerlidir. */
@@ -112,7 +139,7 @@ final class Ballistics {
     }
 
     /** Bu parçada mermiye en yakın varlık. */
-    private static ShotHit entity(ServerLevel level, ServerPlayer shooter, Vec3 eye, Vec3 from, Vec3 to, int soft, Map<UUID, AABB> seen) {
+    private static ShotHit entity(ServerLevel level, ServerPlayer shooter, Vec3 eye, Vec3 from, Vec3 to, double left, Map<UUID, AABB> seen) {
         double best = from.distanceToSqr(to) + 1e-6;
         Entity target = null;
         AABB hitBox = null;
@@ -148,7 +175,7 @@ final class Ballistics {
             return null;
         }
         HitZone zone = tagged(target, ZONED) ? BallisticsMath.classifyHitZone(hitBox.minY, hitBox.maxY, at.y) : HitZone.BODY;
-        return new ShotHit(at, eye.distanceTo(at), BallisticsMath.penetrationMultiplier(soft), target, zone);
+        return new ShotHit(at, eye.distanceTo(at), left, target, zone);
     }
 
     private static boolean shootable(Entity entity) {
@@ -163,14 +190,5 @@ final class Ballistics {
                 || state.getBlock() instanceof StainedGlassBlock
                 || state.getBlock() instanceof StainedGlassPaneBlock
                 || state.getBlock() instanceof TransparentBlock && state.getBlock().getExplosionResistance() <= 0.5F;
-    }
-
-    private static boolean soft(BlockState state) {
-        return state.is(BlockTags.LEAVES)
-                || state.is(BlockTags.WOOL)
-                || state.is(BlockTags.WOOL_CARPETS)
-                || state.is(BlockTags.WOODEN_TRAPDOORS)
-                || state.is(BlockTags.WOODEN_FENCES)
-                || state.getBlock() instanceof IronBarsBlock;
     }
 }

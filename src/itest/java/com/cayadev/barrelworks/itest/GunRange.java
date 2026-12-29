@@ -4,6 +4,7 @@ import com.cayadev.barrelworks.BarrelworksConfig;
 import com.cayadev.barrelworks.core.Ammo;
 import com.cayadev.barrelworks.core.BallisticsMath.HitZone;
 import com.cayadev.barrelworks.core.BulletArmor;
+import com.cayadev.barrelworks.core.Cover;
 import com.cayadev.barrelworks.core.DamageTable;
 import com.cayadev.barrelworks.core.FireMode;
 import com.cayadev.barrelworks.core.Gun;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -188,7 +190,7 @@ final class GunRange {
             full(b.player);
         });
         d.ticks(20);
-        float far = shot(a, () -> zone(b.player, HitZone.BODY).add(0, 0.05, 0), () -> 400 - b.player.getHealth());
+        float far = shot(a, () -> zone(b.player, HitZone.BODY).add(0, 0.15, 0), () -> 400 - b.player.getHealth());
         d.note("NT-9 40 bloktan " + far);
         d.check("uzaktan hasar en aza iner", Math.abs(far - 3.8) < 0.06);
         d.run(() -> {
@@ -212,7 +214,7 @@ final class GunRange {
         boolean dead = shot(a, () -> zone(b.player, HitZone.BODY), () -> b.player.isDeadOrDying());
         d.check("KX-338 tek atışta öldürür", dead);
         d.check("ölüm yazısı çıkar", () -> a.said.stream().anyMatch(text -> text.contains("barrelworks.bullet")));
-        d.run(() -> b.player = d.server.getPlayerList().respawn(b.player, false, Entity.RemovalReason.KILLED));
+        d.run(b::respawn);
         d.ticks(5);
         d.run(() -> {
             b.player.teleportTo(level(), 2.5, Y, 0.5, java.util.Set.of(), 0, 0, true);
@@ -382,7 +384,8 @@ final class GunRange {
         d.check("taş mermiyi durdurur ve kırılmaz", stone == 0 && d.get(() -> level().getBlockState(new BlockPos(4, Y + 1, 0)).is(Blocks.STONE)));
         d.run(() -> wall(Blocks.GLASS));
         float glass = shot(a, () -> zone(b.player, HitZone.BODY), () -> 400 - b.player.getHealth());
-        d.check("cam kırılır, mermi geçer", glass > 8 && d.get(() -> level().getBlockState(new BlockPos(4, Y + 1, 0)).isAir()));
+        d.check("cam kırılır", () -> level().getBlockState(new BlockPos(4, Y + 1, 0)).isAir());
+        d.check("camı kıran mermi zayıflamaz: " + glass, Math.abs(glass - 8.5) < 0.06);
         d.run(() -> {
             full(b.player);
             wall(Blocks.GLASS);
@@ -398,12 +401,36 @@ final class GunRange {
         d.check("macera modunda cam kırılmaz", () -> level().getBlockState(new BlockPos(4, Y + 1, 0)).is(Blocks.GLASS));
         d.run(() -> {
             a.player.setGameMode(GameType.SURVIVAL);
-            wall(Blocks.OAK_LEAVES);
+        });
+        // Siper: ağaç zayıflatır, iki kat ağaç ve taş durdurur
+        cover(Gun.TK4, Blocks.OAK_LEAVES, Cover.LEAVES);
+        cover(Gun.TK4, Blocks.OAK_PLANKS, Cover.WOOD);
+        cover(Gun.NT9, Blocks.OAK_PLANKS, Cover.WOOD);
+        cover(Gun.KX338, Blocks.OAK_LOG, Cover.WOOD);
+        cover(Gun.KZ47, wool(), Cover.CLOTH);
+        cover(Gun.TK4, Blocks.DIRT, Cover.HARD);
+        cover(Gun.KX338, Blocks.IRON_BLOCK, Cover.HARD);
+        d.run(() -> BarrelworksConfig.PIERCE_BLOCKS.set(false));
+        cover(Gun.TK4, Blocks.OAK_PLANKS, Cover.HARD);
+        d.run(() -> BarrelworksConfig.PIERCE_BLOCKS.set(true));
+        d.run(() -> wall(Blocks.AIR));
+    }
+
+    private static net.minecraft.world.level.block.Block wool() {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("white_wool"));
+    }
+
+    /** Tek blokluk duvarın arkasına geçen hasar. Mermi eğik girdiği için kalınlık bir bloktan biraz fazladır. */
+    private void cover(Gun gun, net.minecraft.world.level.block.Block block, Cover kind) throws Exception {
+        d.run(() -> {
+            gun(a, gun);
+            wall(block);
             full(b.player);
         });
-        float leaves = shot(a, () -> zone(b.player, HitZone.BODY), () -> 400 - b.player.getHealth());
-        d.check("yaprak deler, hasar üçte bir azalır: " + leaves, Math.abs(leaves - 8.5 * 0.65) < 0.06);
-        d.run(() -> wall(Blocks.AIR));
+        double[] seen = shot(a, () -> zone(b.player, HitZone.BODY), () -> new double[] {400 - b.player.getHealth(), 1 / Math.abs(a.player.getLookAngle().x)});
+        double expected = gun.damage(8) * Cover.left(gun.ammo().power(), kind.cost(seen[1]));
+        d.check("siper " + gun.key() + " " + block + ": geçen " + seen[0] + ", beklenen " + expected, Math.abs(seen[0] - expected) < 0.25);
+        d.check("siper bloğu kırılmaz: " + block, () -> level().getBlockState(new BlockPos(4, Y + 1, 0)).is(block));
     }
 
     private void aiming() throws Exception {
@@ -457,11 +484,16 @@ final class GunRange {
             d.check("bossa hasarın yüzde 35'i işler: " + boss.getName().getString() + " " + lost, Math.abs(lost - 8.5 * 0.35) < 0.06);
             d.run(boss::discard);
         }
-        Mob dragon = d.get(() -> spawn(EntityTypes.ENDER_DRAGON, 14));
+        EnderDragon dragon = d.get(() -> {
+            EnderDragon made = EntityTypes.ENDER_DRAGON.create(level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            made.setPos(20, Y + 4, 0.5);
+            level().addFreshEntity(made);
+            return made;
+        });
         d.ticks(5);
         float whole = d.get(dragon::getHealth);
-        float bite = shot(a, () -> new Vec3(dragon.getX(), dragon.getY() + 1.5, dragon.getZ()), () -> whole - dragon.getHealth());
-        d.note("ejderhadan giden " + bite);
+        float bite = shot(a, () -> dragon.getSubEntities()[2].getBoundingBox().getCenter(), () -> whole - dragon.getHealth());
+        d.note("ejderhanın gövdesinden giden " + bite);
         d.check("ejderha mermiden etkilenir", bite > 0);
         d.run(dragon::discard);
         d.ticks(5);
