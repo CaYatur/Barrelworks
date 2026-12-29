@@ -79,7 +79,7 @@ public final class BarrelworksClient {
     }
 
     private static KeyMapping key(String name, int code) {
-        return new KeyMapping("key.barrelworks." + name, HOLDING, InputConstants.Type.KEYSYM, code, CATEGORY);
+        return new KeyMapping("key.barrelworks." + name, HOLDING, InputConstants.Type.KEYBOARD, code, CATEGORY);
     }
 
     private static boolean holding() {
