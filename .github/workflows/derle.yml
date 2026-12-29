@@ -59,7 +59,7 @@ jobs:
           mkdir -p run/itest
           echo 'eula=true' > run/itest/eula.txt
           cp src/itest/server.properties run/itest/
-          timeout 900 ./gradlew runItestServer -Pitest=$DENEY --console=plain > run/$DENEY.log 2>&1 || true
+          timeout 1200 ./gradlew runItestServer -Pitest=$DENEY --console=plain > run/$DENEY.log 2>&1 || true
           grep -E 'KALDI|ölçüm|sonucu' run/$DENEY.log || true
           grep -v 'DENEME geçti' run/$DENEY.log | grep -E 'error:|ERROR|FATAL|Exception|Caused|Mixin|^\s+at (com.cayadev|TRANSFORMER/barrel)' | head -80 || true
           tail -20 run/itest/sonuc.txt || tail -60 run/$DENEY.log

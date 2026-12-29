@@ -21,13 +21,18 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /** Bir saatlik oyun süresi hızlandırılmış geçer: durmadan ateş, bomba, yağmacı ve taret. Bellek ve tick süresi ölçülür. */
-final class LongRun {
+public final class LongRun {
     private static final int Y = GunRange.Y;
     private static final int LENGTH = 72_000;
     private final Driver d;
     private final List<Bot> bots;
+    private BlockPos place;
+    private int clock;
     private final Random random = new Random(11);
 
     LongRun(Driver d, List<Bot> bots) {
@@ -70,17 +75,15 @@ final class LongRun {
         long first = 0;
         long spent = d.spent;
         d.slowest = 0;
-        for (int step = 0; step * 40 < LENGTH; step++) {
-            int now = step;
-            d.run(() -> scene(now, turret));
-            for (int i = 0; i < 20; i++) {
-                d.run(() -> bots.forEach(bot -> Guns.get().shoot(bot.player)));
-                d.ticks(2);
-            }
-            if (step * 40 == LENGTH / 10) {
-                first = memory();
-            }
+        place = turret;
+        d.run(() -> NeoForge.EVENT_BUS.register(this));
+        for (int part = 1; part <= 10; part++) {
+            d.ticks(LENGTH / 10);
+            long now = memory();
+            first = part == 1 ? now : first;
+            d.note("uzun oturum yüzde " + part * 10 + ": bellek " + now + " MB");
         }
+        d.run(() -> NeoForge.EVENT_BUS.unregister(this));
         double average = (d.spent - spent) / (double) LENGTH / 1e6;
         double slowest = d.slowest / 1e6;
         d.console("tick sprint stop");
@@ -95,6 +98,17 @@ final class LongRun {
         d.check("sis bulutları temizlenir", () -> Smoke.count() == 0);
         d.check("yerde varlık birikmez", entities < 200);
         d.run(() -> bots.forEach(Bot::leave));
+    }
+
+    /** Sahne sunucunun kendi tick'inde yürür; dışarıdan beklemek denemeyi yavaşlatırdı. */
+    @SubscribeEvent
+    public void onTick(ServerTickEvent.Post event) {
+        if (clock % 40 == 0) {
+            scene(clock / 40, place);
+        }
+        if (clock++ % 2 == 0) {
+            bots.forEach(bot -> Guns.get().shoot(bot.player));
+        }
     }
 
     private void scene(int step, BlockPos turret) {
