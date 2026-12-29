@@ -2,6 +2,7 @@ package com.cayadev.barrelworks.world;
 
 import com.cayadev.barrelworks.BarrelworksConfig;
 import com.cayadev.barrelworks.block.ModBlocks;
+import com.cayadev.barrelworks.compat.SyncedBlockEntity;
 import com.cayadev.barrelworks.core.BallisticsMath;
 import com.cayadev.barrelworks.core.Turret;
 import com.cayadev.barrelworks.gun.OtherShots;
@@ -10,11 +11,7 @@ import com.cayadev.barrelworks.item.ModItems;
 import java.util.Comparator;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -29,8 +26,6 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -44,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * Taretin hedef seçmesi, dönmesi ve ateşi. Sunucu ile istemci aynı kuralla döner; ağdan yalnız hedefin kimliği ve kalan
  * mermi gider. Kızıltaş sinyali alırken susar.
  */
-public final class TurretEntity extends BlockEntity {
+public final class TurretEntity extends SyncedBlockEntity {
     private int rounds;
     private UUID owner;
     /** Hedefin kimliği, yoksa -1. */
@@ -218,10 +213,7 @@ public final class TurretEntity extends BlockEntity {
 
     private void share() {
         stale = false;
-        setChanged();
-        if (level != null) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
+        broadcast();
     }
 
     @Override
@@ -253,15 +245,13 @@ public final class TurretEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = new CompoundTag();
-        tag.putInt("rounds", rounds);
-        tag.putInt("target", target);
-        return tag;
+    protected boolean sendsSaved() {
+        return false;
     }
 
     @Override
-    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
+    protected void share(CompoundTag tag) {
+        tag.putInt("rounds", rounds);
+        tag.putInt("target", target);
     }
 }

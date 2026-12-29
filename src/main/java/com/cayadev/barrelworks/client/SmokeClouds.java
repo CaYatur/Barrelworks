@@ -1,5 +1,6 @@
 package com.cayadev.barrelworks.client;
 
+import com.cayadev.barrelworks.compat.client.SmokePipelines;
 import com.cayadev.barrelworks.core.SmokeCloud;
 import com.cayadev.barrelworks.core.SmokePuffs;
 import com.cayadev.barrelworks.net.SmokePayload;

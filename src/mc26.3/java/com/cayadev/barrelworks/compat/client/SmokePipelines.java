@@ -1,4 +1,4 @@
-package com.cayadev.barrelworks.client;
+package com.cayadev.barrelworks.compat.client;
 
 import com.cayadev.barrelworks.Barrelworks;
 import com.mojang.renderpearl.api.pipeline.BlendFactor;
@@ -16,8 +16,8 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 /** Sisin çizim hattı: derinliğe yazmaz ve ince kenarı kesmez, böylece yumaklar tek bir bulut gibi kaynaşır. */
-final class SmokePipelines {
-    static final Identifier TEXTURE = Barrelworks.id("textures/fx/sis.png");
+public final class SmokePipelines {
+    public static final Identifier TEXTURE = Barrelworks.id("textures/fx/sis.png");
     private static final Identifier SHADER = Barrelworks.id("core/sis");
 
     private static final RenderPipeline.Snippet BASE = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
@@ -44,12 +44,12 @@ final class SmokePipelines {
             .withAccumulateModifier(accumulate -> accumulate.withBindGroupLayout(BindGroupLayouts.SAMPLER2))
             .build();
 
-    static final RenderType CLOUD_TYPE = RenderType.create("barrelworks_sis", RenderSetup.builder(CLOUD)
+    public static final RenderType CLOUD_TYPE = RenderType.create("barrelworks_sis", RenderSetup.builder(CLOUD)
             .setOitPipelines(CLOUD_OIT)
             .withTexture("Sampler0", TEXTURE)
             .useLightmap()
             .createRenderSetup());
-    static final RenderType DEPTH_TYPE = RenderType.create("barrelworks_sis_derinlik", RenderSetup.builder(DEPTH)
+    public static final RenderType DEPTH_TYPE = RenderType.create("barrelworks_sis_derinlik", RenderSetup.builder(DEPTH)
             .withTexture("Sampler0", TEXTURE)
             .useLightmap()
             .createRenderSetup());

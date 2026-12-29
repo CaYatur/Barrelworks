@@ -164,8 +164,13 @@ public final class Guns {
 
     @SubscribeEvent
     public static void onDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (instance != null) {
-            instance.hands.remove(event.getEntity().getUUID());
+        Hand hand = instance == null ? null : instance.hands.get(event.getEntity().getUUID());
+        if (hand != null) {
+            // Nişan açık kalır: istemci tuşu yalnız değişince bildirir.
+            hand.past.clear();
+            hand.lastPos = null;
+            hand.reloading = null;
+            hand.burstLeft = 0;
         }
     }
 
@@ -406,7 +411,7 @@ public final class Guns {
     public void refit(ServerPlayer player, int slot, int value) {
         ItemStack stack = player.getMainHandItem();
         Gun gun = GunItem.of(stack);
-        if (gun == null || player.isSpectator()) {
+        if (gun == null || player.isSpectator() || !player.isAlive()) {
             return;
         }
         GunState state = GunItem.state(stack);

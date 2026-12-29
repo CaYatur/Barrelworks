@@ -1,5 +1,6 @@
 package com.cayadev.barrelworks.item;
 
+import com.cayadev.barrelworks.compat.BagSlot;
 import com.cayadev.barrelworks.core.Ammo;
 import java.util.List;
 import java.util.function.Consumer;
@@ -51,6 +52,16 @@ public final class AmmoBoxItem extends Item {
         box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
     }
 
+    /**
+     * Kutu ekranda açıkken silah içinden mermi aldıysa ekran da yenilenir. Yenilenmezse ekrandaki ilk oynatışta eski
+     * içerik geri yazılır, mermi çoğalırdı.
+     */
+    public static void refresh(Player player, ItemStack box) {
+        if (player.containerMenu instanceof Menu menu && menu.box == box) {
+            menu.inside.read();
+        }
+    }
+
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!level.isClientSide()) {
@@ -74,23 +85,25 @@ public final class AmmoBoxItem extends Item {
     static final class Menu extends ChestMenu {
         private final ItemStack box;
         private final InteractionHand hand;
+        private final Inside inside;
 
         Menu(int id, Inventory inventory, ItemStack box, InteractionHand hand) {
             this(id, inventory, box, hand, new Inside(box));
         }
 
-        private Menu(int id, Inventory inventory, ItemStack box, InteractionHand hand, SimpleContainer inside) {
+        private Menu(int id, Inventory inventory, ItemStack box, InteractionHand hand, Inside inside) {
             super(MenuType.GENERIC_9x1, id, inventory, inside, 1);
             this.box = box;
             this.hand = hand;
+            this.inside = inside;
             for (int i = 0; i < slots.size(); i++) {
                 Slot old = slots.get(i);
-                Slot next = old.container == inside ? new Slot(inside, i, old.x, old.y) {
+                Slot next = old.container == inside ? new BagSlot(inside, i, old.x, old.y, true) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return holds(stack);
                     }
-                } : new Slot(old.container, old.getContainerSlot(), old.x, old.y) {
+                } : new BagSlot(old.container, old.getContainerSlot(), old.x, old.y, false) {
                     @Override
                     public boolean mayPickup(net.minecraft.world.entity.player.Player player) {
                         return getItem() != box;
@@ -115,6 +128,16 @@ public final class AmmoBoxItem extends Item {
             super(contents(box).toArray(ItemStack[]::new));
             this.box = box;
             this.ready = true;
+        }
+
+        /** Kutunun şimdiki içeriğini alır, geri yazmaz. */
+        void read() {
+            ready = false;
+            NonNullList<ItemStack> now = contents(box);
+            for (int i = 0; i < SIZE; i++) {
+                setItem(i, now.get(i));
+            }
+            ready = true;
         }
 
         @Override

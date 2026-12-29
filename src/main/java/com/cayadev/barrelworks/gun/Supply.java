@@ -77,6 +77,7 @@ public final class Supply {
                 }
                 if (left != before) {
                     AmmoBoxItem.store(box, inside);
+                    AmmoBoxItem.refresh(inventory.player, box);
                 }
             }
         }

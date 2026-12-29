@@ -2,6 +2,7 @@ package com.cayadev.barrelworks.client;
 
 import com.cayadev.barrelworks.Barrelworks;
 import com.cayadev.barrelworks.block.GunBenchBlock;
+import com.cayadev.barrelworks.compat.client.ClientSetup;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.block.ModBlocks;
 import com.cayadev.barrelworks.entity.ModEntities;
@@ -35,10 +36,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -75,13 +73,23 @@ public final class BarrelworksClient {
 
     public BarrelworksClient(IEventBus modBus) {
         modBus.addListener(BarrelworksClient::registerKeys);
-        modBus.addListener(BarrelworksClient::registerLayers);
         modBus.addListener(BarrelworksClient::registerPayloads);
-        modBus.addListener(BarrelworksClient::registerRenderers);
-        modBus.addListener(BarrelworksClient::registerParticles);
         modBus.addListener(BarrelworksClient::registerItemExtensions);
         modBus.addListener(BarrelworksClient::registerPoses);
-        modBus.addListener(SmokePipelines::register);
+        ClientSetup setup = new ClientSetup(modBus);
+        setup.entity(ModEntities.RK7_ROCKET, ThrownItemRenderer::new);
+        setup.entity(ModEntities.TARGET_DUMMY, TargetDummyRenderer::new);
+        setup.entity(ModEntities.RANGE_TARGET, TargetDummyRenderer::new);
+        setup.entity(ModEntities.BOMB, BombRenderer::new);
+        setup.block(ModBlocks.TURRET_ENTITY, TurretRenderer::new);
+        setup.block(ModBlocks.RANGE_BOARD_ENTITY, RangeBoardRenderer::new);
+        setup.particle(ModParticles.SHELL_CASING, ShellCasingParticle::brass);
+        setup.particle(ModParticles.SHELL_HULL, ShellCasingParticle::hull);
+        setup.particle(ModParticles.GUN_SMOKE, GunParticle::smoke);
+        setup.particle(ModParticles.IMPACT_DUST, GunParticle::dust);
+        setup.particle(ModParticles.IMPACT_SPARK, GunParticle::spark);
+        setup.hud(Barrelworks.id("gun"), GunHud::render);
+        setup.hideCrosshair(GunHud::hidesCrosshair);
         NeoForge.EVENT_BUS.register(SmokeClouds.class);
         GunBenchBlock.opener = pos -> Minecraft.getInstance().gui.setScreen(new BenchScreen(pos.immutable()));
         NeoForge.EVENT_BUS.register(BarrelworksClient.class);
@@ -107,14 +115,6 @@ public final class BarrelworksClient {
         }
     }
 
-    private static void registerParticles(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(ModParticles.SHELL_CASING.get(), ShellCasingParticle::brass);
-        event.registerSpriteSet(ModParticles.SHELL_HULL.get(), ShellCasingParticle::hull);
-        event.registerSpriteSet(ModParticles.GUN_SMOKE.get(), GunParticle::smoke);
-        event.registerSpriteSet(ModParticles.IMPACT_DUST.get(), GunParticle::dust);
-        event.registerSpriteSet(ModParticles.IMPACT_SPARK.get(), GunParticle::spark);
-    }
-
     /** Dışarıdan bakınca silah iki elle tutulur. */
     private static void registerItemExtensions(RegisterClientExtensionsEvent event) {
         IClientItemExtensions pose = new IClientItemExtensions() {
@@ -132,15 +132,6 @@ public final class BarrelworksClient {
         }
     }
 
-    private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.RK7_ROCKET.get(), ThrownItemRenderer::new);
-        event.registerEntityRenderer(ModEntities.TARGET_DUMMY.get(), TargetDummyRenderer::new);
-        event.registerEntityRenderer(ModEntities.RANGE_TARGET.get(), TargetDummyRenderer::new);
-        event.registerEntityRenderer(ModEntities.BOMB.get(), BombRenderer::new);
-        event.registerBlockEntityRenderer(ModBlocks.TURRET_ENTITY.get(), TurretRenderer::new);
-        event.registerBlockEntityRenderer(ModBlocks.RANGE_BOARD_ENTITY.get(), RangeBoardRenderer::new);
-    }
-
     /** Silahlı yağmacı silahını arbalet gibi iki elle doğrultur. */
     private static void registerPoses(RegisterRenderStateModifiersEvent event) {
         event.registerEntityModifier(PillagerRenderer.class, (Pillager pillager, IllagerRenderState state) -> {
@@ -148,10 +139,6 @@ public final class BarrelworksClient {
                 state.armPose = AbstractIllager.IllagerArmPose.CROSSBOW_HOLD;
             }
         });
-    }
-
-    private static void registerLayers(RegisterGuiLayersEvent event) {
-        event.registerAboveAll(Barrelworks.id("gun"), GunHud::render);
     }
 
     private static void registerPayloads(RegisterClientPayloadHandlersEvent event) {

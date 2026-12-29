@@ -1,6 +1,7 @@
 package com.cayadev.barrelworks.client;
 
 import com.cayadev.barrelworks.Barrelworks;
+import com.cayadev.barrelworks.compat.Noises;
 import com.cayadev.barrelworks.core.Ammo;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.GunState;
@@ -255,7 +256,7 @@ public final class GunFx {
     enum Surface { STONE, METAL, WOOD, SOFT, GLASS }
 
     static Surface surface(BlockState state) {
-        String name = state.getSoundType().getBreakSound().location().getPath();
+        String name = Noises.breakName(mc().level, state);
         for (String word : new String[] {"glass", "ice", "amethyst"}) {
             if (name.contains(word)) {
                 return Surface.GLASS;

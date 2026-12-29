@@ -2,6 +2,7 @@ package com.cayadev.barrelworks.gun;
 
 import com.cayadev.barrelworks.Barrelworks;
 import com.cayadev.barrelworks.BarrelworksConfig;
+import com.cayadev.barrelworks.compat.Noises;
 import com.cayadev.barrelworks.core.BallisticsMath;
 import com.cayadev.barrelworks.core.BallisticsMath.HitZone;
 import com.cayadev.barrelworks.core.Cover;
@@ -19,7 +20,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
@@ -83,6 +83,9 @@ final class Ballistics {
         Vec3 from = eye;
         for (int s = 1; s <= STEPS; s++) {
             Vec3 to = eye.add(dir.scale(s * step)).add(0, -BallisticsMath.gravityDropAtDistance(gun, s * step), 0);
+            if (!loaded(level, from, to)) {
+                return new ShotHit(from, eye.distanceTo(from), Cover.left(power, spent), null, HitZone.BODY);
+            }
             Vec3 way = to.subtract(from).normalize();
             // Delinen her blok yolu kısaltır; sınır yalnız sonsuz döngüye karşı.
             for (int blocks = 0; blocks < 24; blocks++) {
@@ -100,7 +103,7 @@ final class Ballistics {
                 BlockState state = level.getBlockState(wall.getBlockPos());
                 if (glass(state)) {
                     if (!shatter(level, shooter, wall.getBlockPos(), state)) {
-                        level.playSound(null, wall.getBlockPos(), SoundEvents.GLASS_HIT, SoundSource.BLOCKS, 0.7F, 1.2F);
+                        level.playSound(null, wall.getBlockPos(), Noises.glassHit(), SoundSource.BLOCKS, 0.7F, 1.2F);
                         marks.add(wall);
                         return new ShotHit(at, eye.distanceTo(at), left, null, HitZone.BODY);
                     }
@@ -119,6 +122,21 @@ final class Ballistics {
             from = to;
         }
         return new ShotHit(from, gun.range(), Cover.left(power, spent), null, HitZone.BODY);
+    }
+
+    /**
+     * Yolun üstündeki bölgeler yüklü mü. Yüklü olmayan yere bakmak sunucuya orayı o anda ürettirir ve oyunu dondururdu;
+     * mermi görünen dünyanın ucunda biter.
+     */
+    static boolean loaded(ServerLevel level, Vec3 from, Vec3 to) {
+        double length = to.subtract(from).horizontalDistance();
+        int parts = (int) Math.ceil(length / 8) + 1;
+        for (int i = 0; i <= parts; i++) {
+            if (!level.isLoaded(BlockPos.containing(from.lerp(to, i / (double) parts)))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Merminin bloktan çıktığı nokta: aynı çizgi arkadan öne doğru yeniden bakılır. */

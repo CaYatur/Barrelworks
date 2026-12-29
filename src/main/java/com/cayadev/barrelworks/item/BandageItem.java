@@ -1,7 +1,7 @@
 package com.cayadev.barrelworks.item;
 
+import com.cayadev.barrelworks.compat.Noises;
 import com.cayadev.barrelworks.effect.ModEffects;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -42,7 +42,7 @@ public final class BandageItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
         if (!level.isClientSide() && user.removeEffect(ModEffects.BLEEDING)) {
-            level.playSound(null, user.blockPosition(), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.8F, 1.2F);
+            level.playSound(null, user.blockPosition(), Noises.woolPlace(), SoundSource.PLAYERS, 0.8F, 1.2F);
             stack.consume(1, user);
         }
         return stack;

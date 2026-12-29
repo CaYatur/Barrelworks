@@ -1,6 +1,7 @@
 package com.cayadev.barrelworks.client;
 
 import com.cayadev.barrelworks.Barrelworks;
+import com.cayadev.barrelworks.compat.client.Gui;
 import com.cayadev.barrelworks.core.AmmoRules;
 import com.cayadev.barrelworks.core.Breath;
 import com.cayadev.barrelworks.core.Gun;
@@ -13,19 +14,15 @@ import com.cayadev.barrelworks.net.GunPayload;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /** Silah tutarken ekranda duranlar: nişangâh, dürbün, isabet işareti, vurulunca ateşin yönü ve mermi paneli. */
 public final class GunHud {
@@ -139,18 +136,13 @@ public final class GunHud {
         DAMAGE_ARCS.removeIf(arc -> arc.ticksLeft() <= 0);
     }
 
-    @SubscribeEvent
-    public static void onCrosshair(RenderGuiLayerEvent.Pre event) {
-        if (!event.getName().equals(VanillaGuiLayers.CROSSHAIR)) {
-            return;
-        }
+    /** Silah eldeyken oyunun nişangâhı gizlenir, kendi nişangâhımız çizilir. */
+    static boolean hidesCrosshair() {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null && GunItem.of(player.getMainHandItem()) != null) {
-            event.setCanceled(true);
-        }
+        return player != null && GunItem.of(player.getMainHandItem()) != null;
     }
 
-    static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+    static void render(GuiGraphicsExtractor g, float pt) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null) {
@@ -161,7 +153,6 @@ public final class GunHud {
         int mx = w / 2;
         int my = h / 2;
         Font font = mc.font;
-        float pt = delta.getGameTimeDeltaPartialTick(false);
 
         ItemStack heldStack = player.getMainHandItem();
         Gun held = GunItem.of(heldStack);
@@ -357,12 +348,12 @@ public final class GunHud {
         }
         g.pose().pushMatrix();
         g.pose().translate(x, y);
-        g.blit(RenderPipelines.GUI_TEXTURED, switch (st.optic()) {
+        Gui.texture(g, switch (st.optic()) {
             case SCOPE_8X -> SCOPE_8X;
             case NIGHT_SCOPE -> SCOPE_NIGHT;
             case THERMAL_SCOPE -> SCOPE_THERMAL;
             default -> SCOPE_4X;
-        }, 0, 0, 0F, 0F, size, size, size, size);
+        }, size);
         g.pose().popMatrix();
         // Göz dürbüne yaklaşırken karanlıktan açılır
         int dark = Math.clamp((int) ((1 - (ads - .85F) / .15F) * 255), 0, 255);

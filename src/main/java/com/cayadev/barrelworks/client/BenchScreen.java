@@ -2,6 +2,7 @@ package com.cayadev.barrelworks.client;
 
 import com.cayadev.barrelworks.bench.Workbench;
 import com.cayadev.barrelworks.block.GunBenchBlock;
+import com.cayadev.barrelworks.compat.client.ModScreen;
 import com.cayadev.barrelworks.core.BallisticsMath.HitZone;
 import com.cayadev.barrelworks.core.Bench;
 import com.cayadev.barrelworks.core.Bench.Cost;
@@ -20,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /** Tezgâh ekranı: solda türler, ortada tarifler ve seçilen eşya, sağda malzemeler ve Üret düğmesi. */
-public final class BenchScreen extends Screen {
+public final class BenchScreen extends ModScreen {
     private static final int W = 372;
     private static final int H = 214;
     private static final int LEFT = 62;
@@ -256,8 +256,7 @@ public final class BenchScreen extends Screen {
     // --- Çizim
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    protected void draw(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         if (minecraft.player == null) {
             return;
         }

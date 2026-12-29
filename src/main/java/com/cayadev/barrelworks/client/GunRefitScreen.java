@@ -1,6 +1,7 @@
 package com.cayadev.barrelworks.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.cayadev.barrelworks.compat.client.ModScreen;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.GunState;
 import com.cayadev.barrelworks.gun.GunItem;
@@ -11,7 +12,6 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /** [Z] Eklenti ekranı: solda silahın tam hasarı ve sayıları, sağda eklentiler. Üstüne gelinen eklentinin farkı sayılarda görünür. */
-public final class GunRefitScreen extends Screen {
+public final class GunRefitScreen extends ModScreen {
     /** Pencereye göre yerleşim. Dar pencerede iki yarı sekmeye bölünür. */
     record Frame(int x, int y, int w, int h, boolean tabs) {
         static Frame of(int width, int height) {
@@ -115,8 +115,7 @@ public final class GunRefitScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    protected void draw(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         ItemStack stack = held();
         Gun gun = GunItem.of(stack);
         if (gun != null) {

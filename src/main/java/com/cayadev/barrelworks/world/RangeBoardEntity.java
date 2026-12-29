@@ -1,6 +1,7 @@
 package com.cayadev.barrelworks.world;
 
 import com.cayadev.barrelworks.block.ModBlocks;
+import com.cayadev.barrelworks.compat.SyncedBlockEntity;
 import com.cayadev.barrelworks.core.BallisticsMath.HitZone;
 import com.cayadev.barrelworks.core.RangeScore;
 import com.cayadev.barrelworks.core.RangeScore.Entry;
@@ -12,12 +13,8 @@ import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -25,8 +22,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -35,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** Poligonun sıralaması ve süren atış. Sıralama dünyayla kaydedilir, süren atış kaydedilmez. */
-public final class RangeBoardEntity extends BlockEntity {
+public final class RangeBoardEntity extends SyncedBlockEntity {
     private List<Entry> best = List.of();
     /** Başlamadan önce eksi, sürerken geçen tick; duruyorken {@link #IDLE}. */
     private int time = IDLE;
@@ -206,9 +201,7 @@ public final class RangeBoardEntity extends BlockEntity {
 
     private void share(int seconds) {
         shown = seconds;
-        if (level != null) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
+        broadcast();
     }
 
     @Override
@@ -246,15 +239,13 @@ public final class RangeBoardEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = saveWithoutMetadata(registries);
-        tag.putInt("left", shown);
-        tag.putInt("points", points);
-        return tag;
+    protected boolean sendsSaved() {
+        return true;
     }
 
     @Override
-    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
+    protected void share(CompoundTag tag) {
+        tag.putInt("left", shown);
+        tag.putInt("points", points);
     }
 }
