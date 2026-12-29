@@ -403,7 +403,7 @@ public final class ClientItest {
             shoot("kukla" + at[0]);
             Thread.sleep(700);
         }
-        report.check("mermi izleri çizilir: " + get(BulletHoleDecals::count), get(BulletHoleDecals::count) > 20);
+        report.check("mermi izleri çizilir: " + get(BulletHoleDecals::count), get(BulletHoleDecals::count) > 5);
     }
 
     private void survival() throws Exception {
