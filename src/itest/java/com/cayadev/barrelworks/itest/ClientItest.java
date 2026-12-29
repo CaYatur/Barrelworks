@@ -86,6 +86,7 @@ public final class ClientItest {
         }
         parts();
         bench();
+        armor();
         target();
         survival();
     }
@@ -292,7 +293,7 @@ public final class ClientItest {
         get(() -> {
             mc().player.connection.sendCommand("gamemode survival");
             mc().player.connection.sendCommand("clear");
-            for (String give : new String[] {"steel 26", "gun_barrel 2", "gun_action 1", "ammo_556 45"}) {
+            for (String give : new String[] {"steel 26", "gun_barrel 2", "gun_action 1", "ammo_556 45", "ballistic_chestplate_1[damage=300]"}) {
                 mc().player.connection.sendCommand("give @s barrelworks:" + give);
             }
             for (String give : new String[] {"diamond 5", "redstone 12", "copper_ingot 20", "gunpowder 9", "oak_planks 32", "white_wool 6"}) {
@@ -305,7 +306,7 @@ public final class ClientItest {
         get(() -> mc().gameMode.useItemOn(mc().player, InteractionHand.MAIN_HAND, new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(second).add(0.5, 0, 0), Direction.EAST, second, false)));
         waitFor("tezgâh ekranı", 5, () -> mc().gui.screen() instanceof BenchScreen);
         Thread.sleep(500);
-        for (String group : new String[] {"gun", "ammo", "attachment", "part"}) {
+        for (String group : new String[] {"gun", "ammo", "attachment", "armor", "part"}) {
             click(group);
             report.check("tezgâh ekranı çizilir: " + group, shoot("tezgah-" + group) == 0);
         }
@@ -324,6 +325,12 @@ public final class ClientItest {
         click("uret");
         waitFor("silah", 5, () -> mc().player.getInventory().countItem(ModItems.gun(Gun.TK4)) == 1);
         report.check("düğmelerle parça ve silah üretilir", true);
+        click("onarim");
+        report.check("onarım ekranı çizilir", shoot("tezgah-onarim") == 0);
+        click("uret");
+        waitFor("onarım", 5, () -> mc().player.getInventory().getNonEquipmentItems().stream().noneMatch(ItemStack::isDamaged));
+        report.check("yelek tezgâhta onarılır", true);
+        click("gun");
         language("en_us");
         report.check("İngilizce tezgâh ekranı çizilir", shoot("tezgah-ingilizce") == 0);
         language("tr_tr");
@@ -336,6 +343,51 @@ public final class ClientItest {
         });
         waitFor("yaratıcı mod", 5, () -> mc().player.isCreative());
         Thread.sleep(800);
+    }
+
+    private void command(String command) throws Exception {
+        get(() -> {
+            mc().player.connection.sendCommand(command);
+            return null;
+        });
+    }
+
+    /** Set üç seviyede oyuncunun ve kuklanın üstünde; kanama ve bandaj. */
+    private void armor() throws Exception {
+        String[][] parts = {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}};
+        put(0, ItemStack.EMPTY);
+        command("tp @s 0.4 150 -3.1 50.7 6");
+        for (int level = 1; level <= 3; level++) {
+            for (String[] part : parts) {
+                command("item replace entity nobetci armor." + part[0] + " with barrelworks:ballistic_" + part[1] + "_" + level);
+                command("item replace entity @e[type=barrelworks:target_dummy,x=6.5,y=150,z=0.5,distance=..1] armor." + part[0] + " with barrelworks:ballistic_" + part[1] + "_" + level);
+            }
+            Thread.sleep(1200);
+            report.check("set oyuncunun üstünde çizilir, seviye " + level, shoot("zirh-" + level) == 0);
+        }
+        command("tp @s 3.9 150 0.5 -90 4");
+        Thread.sleep(1200);
+        report.check("set kuklanın üstünde çizilir", shoot("zirh-kukla") == 0);
+        for (String[] part : parts) {
+            command("item replace entity nobetci armor." + part[0] + " with air");
+            command("item replace entity @e[type=barrelworks:target_dummy,x=6.5,y=150,z=0.5,distance=..1] armor." + part[0] + " with air");
+        }
+        command("tp @s 0.5 150 0.5 -90 0");
+        command("gamemode survival");
+        waitFor("survival", 5, () -> !mc().player.isCreative());
+        command("item replace entity @s hotbar.0 with barrelworks:bandage 3");
+        command("effect give @s barrelworks:bleeding 20");
+        waitFor("kanama", 5, () -> mc().player.hasEffect(com.cayadev.barrelworks.effect.ModEffects.BLEEDING));
+        Thread.sleep(700);
+        key(mc().options.keyUse, true);
+        Thread.sleep(800);
+        report.check("bandaj ve kanama göstergesi çizilir", shoot("bandaj") == 0);
+        Thread.sleep(1500);
+        key(mc().options.keyUse, false);
+        report.check("bandaj oyunda kanamayı durdurur", !get(() -> mc().player.hasEffect(com.cayadev.barrelworks.effect.ModEffects.BLEEDING)));
+        command("gamemode creative");
+        waitFor("yaratıcı mod", 5, () -> mc().player.isCreative());
+        put(0, ItemStack.EMPTY);
     }
 
     /** Kuklaya ateş: üstünde hasar yazısı, ekranda isabet işareti. */

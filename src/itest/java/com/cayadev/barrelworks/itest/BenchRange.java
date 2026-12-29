@@ -187,12 +187,14 @@ final class BenchRange {
         d.ticks(5);
         d.check("kırılan tezgâhın kademesi eşyasında kalır", () -> {
             List<ItemEntity> items = level().getEntitiesOfClass(ItemEntity.class, new AABB(AT).inflate(6));
+            d.note("kırılan tezgâhtan düşen: " + items.stream().map(item -> item.getItem() + " " + item.getItem().getComponentsPatch()).toList());
             if (items.size() != 1) {
                 return false;
             }
             a.player.setItemInHand(InteractionHand.MAIN_HAND, items.get(0).getItem().copy());
             items.get(0).discard();
-            a.use(AT.below(), net.minecraft.core.Direction.UP);
+            var done = a.use(AT.below(), net.minecraft.core.Direction.UP);
+            d.note("yerine konunca: " + done + " " + level().getBlockState(AT));
             return level().getBlockState(AT).is(ModBlocks.GUN_BENCH.get()) && level().getBlockState(AT).getValue(GunBenchBlock.TIER) == 3;
         });
     }
