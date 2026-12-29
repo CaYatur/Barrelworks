@@ -593,7 +593,7 @@ final class GunPose {
             case RED_DOT -> new float[] {rail[1] + 1.45F, rail[2], g.sidearm() ? .27F : .17F};
             case HOLO -> new float[] {rail[1] + 1.6F, rail[2], g.sidearm() ? .27F : .17F};
             case SCOPE_2X -> new float[] {rail[1] + 1.55F, rail[2] + 1.9F, g.sidearm() ? .32F : .13F};
-            case SCOPE_4X, SCOPE_8X -> new float[] {rail[1] + 1.75F, rail[2] + 3.6F, g.sidearm() ? .30F : .14F};
+            case SCOPE_4X, SCOPE_8X, NIGHT_SCOPE, THERMAL_SCOPE -> new float[] {rail[1] + 1.75F, rail[2] + 3.6F, g.sidearm() ? .30F : .14F};
         };
     }
 

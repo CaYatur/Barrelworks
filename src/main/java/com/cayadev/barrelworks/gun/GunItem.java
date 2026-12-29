@@ -1,11 +1,13 @@
 package com.cayadev.barrelworks.gun;
 
+import com.cayadev.barrelworks.bench.Workbench;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.GunState;
 import com.cayadev.barrelworks.item.ModComponents;
 import com.cayadev.barrelworks.item.ModItems;
 import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -67,6 +69,22 @@ public final class GunItem extends Item {
     @Override
     public boolean shouldCauseReequipAnimation(ItemStack old, ItemStack next, boolean slotChanged) {
         return slotChanged || !old.is(next.getItem());
+    }
+
+    /** Yıpranan silahın altında oyunun sağlamlık çubuğu. */
+    @Override
+    public boolean isBarVisible(ItemStack stack) {
+        return Workbench.condition(stack) < 100;
+    }
+
+    @Override
+    public int getBarWidth(ItemStack stack) {
+        return Math.round(13F * Workbench.condition(stack) / 100);
+    }
+
+    @Override
+    public int getBarColor(ItemStack stack) {
+        return Mth.hsvToRgb(Workbench.condition(stack) / 300F, 1, 1);
     }
 
     @Override

@@ -65,7 +65,7 @@ def alev_yan(k):
     kaydet(os.path.join(FX, 'flash_side_%d.png' % k), ates(np.clip(h * 1.5, 0, 1)), piksel(np.clip(h * 2.4, 0, 1)))
 
 
-def durbun(ad, buyut):
+def durbun(ad, buyut, renk=(12, 13, 15), orta=(255, 44, 36)):
     n = 1024
     c = (np.arange(n) + .5) - n / 2
     X, Y = np.meshgrid(c, c)
@@ -94,10 +94,10 @@ def durbun(ad, buyut):
             for j in range(1, k // 2 + 2):
                 cizgi |= (np.abs(Y - k * 40) < 1.5) & (np.abs(AX - j * 28) < 6)
     a = np.where(cizgi & ic, np.maximum(a, .93), a)
-    rgb[cizgi & ic] = (12, 13, 15)
+    rgb[cizgi & ic] = renk
     nokta = R * n / 2 < (4.2 if buyut == 4 else 3.2)
     a = np.where(nokta, 1, a)
-    rgb[nokta] = (255, 44, 36)
+    rgb[nokta] = orta
     kaydet(os.path.join(FX, ad), rgb, a)
 
 
@@ -262,6 +262,8 @@ def main():
     mermi_izleri()
     durbun('scope_4x.png', 4)
     durbun('scope_8x.png', 8)
+    durbun('scope_night.png', 4, (4, 26, 8), (255, 60, 40))
+    durbun('scope_thermal.png', 8, (235, 235, 235), (255, 120, 30))
     kovan('shell_casing.png', (226, 178, 72), (176, 132, 46), False)
     kovan('shell_hull.png', (196, 40, 34), (222, 176, 76), True)
     for k in range(4):

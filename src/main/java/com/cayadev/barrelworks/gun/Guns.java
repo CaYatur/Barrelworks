@@ -55,7 +55,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -103,6 +105,9 @@ public final class Guns {
         /** Yere düşmeyi bekleyen boş kovan. */
         int casings;
         boolean ads;
+        boolean braced;
+        /** Pilli dürbünün son saniyesinin başladığı an. */
+        long scopeAt;
         GunPayload sent;
 
         FireClock clock(Gun gun) {
@@ -271,6 +276,7 @@ public final class Guns {
             }
             hand.speed = hand.lastPos == null ? 0 : Math.min(1, at.subtract(hand.lastPos).horizontalDistance());
             hand.lastPos = at;
+            hand.braced = hand.ads && held != null && Rest.braced(player, hand.speed);
             hand.bloom = SpreadModel.decay(hand.bloom);
             hand.past.addFirst(player.getBoundingBox());
             while (hand.past.size() > HISTORY) {
@@ -280,6 +286,7 @@ public final class Guns {
                 tickHeld(player, hand, held);
                 tickReload(player, hand);
                 tickBurst(player, hand);
+                tickScope(player, hand, held);
             } else {
                 hand.reloading = null;
                 hand.burstLeft = 0;
@@ -308,6 +315,42 @@ public final class Guns {
         }
     }
 
+    /** Gece ve termal dürbün, bakarken saniyede bir pil harcar; pil bitince çantadan bir kızıltaş alır. */
+    private void tickScope(ServerPlayer player, Hand hand, Gun held) {
+        long time = server.getTickCount();
+        GunState state = held == null ? null : GunItem.state(player.getMainHandItem());
+        if (state == null || !state.optic().powered() || aiming(hand, held, state) < 0.8) {
+            hand.scopeAt = time;
+            return;
+        }
+        if (state.charge() > 0 && time - hand.scopeAt < 20) {
+            return;
+        }
+        hand.scopeAt = time;
+        int left = state.charge() - 1;
+        if (left < 0) {
+            if (!creative(player) && !Supply.takeOne(player.getInventory(), Items.REDSTONE)) {
+                return;
+            }
+            left = GunState.CHARGE;
+        }
+        GunItem.setState(player.getMainHandItem(), state.withCharge(left));
+    }
+
+    /** Silah ömrünü doldurduysa ateş etmez ve nedenini yazar. */
+    private boolean jammed(ServerPlayer player, Gun gun, GunState state, Hand hand) {
+        if (!BarrelworksConfig.GUN_WEAR.get() || creative(player) || !state.jammed(gun)) {
+            return false;
+        }
+        player.sendOverlayMessage(Component.translatable("barrelworks.gun.jammed").withStyle(ChatFormatting.RED));
+        dryFire(player, hand);
+        return true;
+    }
+
+    private static GunState worn(ServerPlayer player, GunState state) {
+        return creative(player) || !BarrelworksConfig.GUN_WEAR.get() ? state : state.withFired(state.fired() + 1);
+    }
+
     private void tickBurst(ServerPlayer player, Hand hand) {
         if (hand.burstLeft <= 0 || now < hand.burstNext) {
             return;
@@ -315,13 +358,13 @@ public final class Guns {
         ItemStack stack = player.getMainHandItem();
         Gun gun = GunItem.of(stack);
         GunState state = GunItem.state(stack);
-        if (gun == null || state.fireMode() != FireMode.BURST || hand.reloading != null || state.totalRounds() <= 0) {
+        if (gun == null || state.fireMode() != FireMode.BURST || hand.reloading != null || state.totalRounds() <= 0 || jammed(player, gun, state, hand)) {
             hand.burstLeft = 0;
             return;
         }
         hand.burstLeft--;
         hand.burstNext = now + Math.max(1, Math.round(gun.ticksPerShot()));
-        GunState after = state.consumeRound(gun);
+        GunState after = worn(player, state.consumeRound(gun));
         GunItem.setState(stack, after);
         fire(player, gun, after, hand);
     }
@@ -382,15 +425,11 @@ public final class Guns {
         return index >= 0 && index < values.length ? values[index] : null;
     }
 
-    /** Eklenti eşyaları gelene kadar eklentiler yalnız yaratıcı modda takılır. */
+    /** Eklentiyi takar veya çıkarır. Takılan çantadan alınır, çıkan çantaya döner; yaratıcı modda bedavadır. */
     public void refit(ServerPlayer player, int slot, int value) {
         ItemStack stack = player.getMainHandItem();
         Gun gun = GunItem.of(stack);
         if (gun == null || player.isSpectator()) {
-            return;
-        }
-        if (!creative(player)) {
-            player.sendOverlayMessage(Component.translatable("barrelworks.gun.refit_creative").withStyle(ChatFormatting.RED));
             return;
         }
         GunState state = GunItem.state(stack);
@@ -414,10 +453,36 @@ public final class Guns {
             default -> state;
         };
         if (!next.equals(state)) {
+            if (!creative(player)) {
+                Item wanted = ModItems.attachment(part(next, slot));
+                if (wanted != null && !Supply.takeOne(player.getInventory(), wanted)) {
+                    player.sendOverlayMessage(Component.translatable("barrelworks.gun.no_part", new ItemStack(wanted).getHoverName()).withStyle(ChatFormatting.RED));
+                    return;
+                }
+                Item removed = ModItems.attachment(part(state, slot));
+                if (removed != null) {
+                    Workbench.give(player, new ItemStack(removed));
+                }
+                // Küçük şarjöre sığmayan mermi de çantaya döner.
+                int spare = state.totalRounds() - next.totalRounds();
+                if (spare > 0) {
+                    Workbench.give(player, new ItemStack(ModItems.ammo(gun.ammo(), state.round()), spare));
+                }
+            }
             hand(player).reloading = null;
             GunItem.setState(stack, next);
             sound(player, ModSounds.ATTACH_SNAP.get(), 0.85F, 1.0F);
         }
+    }
+
+    /** Yuvadaki eklentinin anahtarı. */
+    private static String part(GunState state, int slot) {
+        return switch (slot) {
+            case 0 -> state.optic().key();
+            case 1 -> state.muzzle().key();
+            case 2 -> state.mag().key();
+            default -> state.underbarrel().key();
+        };
     }
 
     // --- Doldurma
@@ -579,6 +644,10 @@ public final class Guns {
             timer.hold(now, rate);
             return;
         }
+        if (jammed(player, gun, state, hand)) {
+            timer.delay(now, AmmoRules.DRY_FIRE_INTERVAL);
+            return;
+        }
         if (state.totalRounds() <= 0) {
             timer.delay(now, AmmoRules.DRY_FIRE_INTERVAL);
             dryFire(player, hand);
@@ -587,7 +656,7 @@ public final class Guns {
         }
         boolean burst = state.fireMode() == FireMode.BURST;
         timer.fired(now, burst ? gun.burstTicks(rate) : rate);
-        GunState after = state.consumeRound(gun);
+        GunState after = worn(player, state.consumeRound(gun));
         GunItem.setState(stack, after);
         if (burst && after.totalRounds() > 0) {
             hand.burstLeft = gun.burstSize() - 1;
@@ -634,7 +703,7 @@ public final class Guns {
             return;
         }
 
-        double spread = SpreadModel.degrees(gun, state, ads, hand.speed, player.onGround(), player.isShiftKeyDown(), player.isSprinting(), hand.bloom);
+        double spread = SpreadModel.degrees(gun, state, ads, hand.speed, player.onGround(), player.isShiftKeyDown(), player.isSprinting(), hand.bloom, hand.braced);
         hand.bloom = SpreadModel.afterShot(gun, hand.bloom);
         player.setSprinting(player.isSprinting() && gun.sidearm());
 

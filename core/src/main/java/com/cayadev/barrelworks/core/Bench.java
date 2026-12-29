@@ -92,6 +92,8 @@ public final class Bench {
         attach(2, "scope_2x", STEEL, 1, GLASS, 3, AMETHYST, 1);
         attach(2, "scope_4x", STEEL, 2, GLASS, 4, AMETHYST, 2);
         attach(3, "scope_8x", STEEL, 2, GLASS, 6, AMETHYST, 4, DIAMOND, 1);
+        attach(3, "night_scope", STEEL, 2, GLASS, 4, AMETHYST, 2, "minecraft:glow_ink_sac", 2, REDSTONE, 4);
+        attach(3, "thermal_scope", STEEL, 2, GLASS, 4, AMETHYST, 2, "minecraft:blaze_powder", 2, REDSTONE, 4, DIAMOND, 2);
         attach(2, "suppressor", STEEL, 3, WOOL, 2);
         attach(1, "compensator", STEEL, 3);
         attach(2, "extended", STEEL, 3, ACTION, 1);

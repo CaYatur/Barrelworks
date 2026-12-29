@@ -52,7 +52,11 @@ public final class Attachment {
         HOLO(0.80F, 1.0F, false, 0.22F, 0xFFFF3B30),
         SCOPE_2X(0.54F, 0.90F, false, 0.18F, 0xFF34FF6B),
         SCOPE_4X(0.32F, 0.80F, true, 0.20F, 0xFF101010),
-        SCOPE_8X(0.18F, 0.72F, true, 0.22F, 0xFF101010);
+        SCOPE_8X(0.18F, 0.72F, true, 0.22F, 0xFF101010),
+        /** Karanlığı aydınlatır, kızıltaş harcar. */
+        NIGHT_SCOPE(0.40F, 0.76F, true, 0.22F, 0xFF101010),
+        /** Canlıları dumanda ve siste parlatır, kızıltaş harcar. */
+        THERMAL_SCOPE(0.32F, 0.72F, true, 0.22F, 0xFF101010);
 
         private final float fovFactor;
         private final float adsSpeedMult;
@@ -78,6 +82,11 @@ public final class Attachment {
 
         public boolean scopeOverlay() {
             return scopeOverlay;
+        }
+
+        /** Pil harcayan dürbün. */
+        public boolean powered() {
+            return this == NIGHT_SCOPE || this == THERMAL_SCOPE;
         }
 
         public float eyeRelief() {

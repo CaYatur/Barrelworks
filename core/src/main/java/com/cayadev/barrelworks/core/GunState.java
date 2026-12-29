@@ -131,6 +131,16 @@ public record GunState(
         return muzzle == Muzzle.SUPPRESSOR;
     }
 
+    /** Ömrü bitti: tezgâhta onarılana kadar ateş etmez. */
+    public boolean jammed(Gun gun) {
+        return fired >= gun.life();
+    }
+
+    /** Pili olan gece veya termal dürbün takılı. */
+    public boolean seesInDark() {
+        return optic.powered() && charge > 0;
+    }
+
     /** Ateş edildiğinde bir mermi tüketir (namlu içinden veya şarjörden). */
     public GunState consumeRound(Gun gun) {
         if (gun.chamberable()) {

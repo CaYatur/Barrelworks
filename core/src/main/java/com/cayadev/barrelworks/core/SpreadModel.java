@@ -11,19 +11,26 @@ public final class SpreadModel {
     private SpreadModel() {
     }
 
+    public static double degrees(Gun gun, GunState state, double ads, double speed, boolean onGround,
+                                 boolean crouching, boolean sprinting, double bloom) {
+        return degrees(gun, state, ads, speed, onGround, crouching, sprinting, bloom, false);
+    }
+
     /**
      * @param ads   nişana geçiş, 0 kalça .. 1 tam nişan
      * @param speed yatay hız, blok/tick
      * @param bloom taramayla açılma, 0..1
+     * @param braced silah bir bloğa dayalı
      * @return sapmanın yarıçapı, derece
      */
     public static double degrees(Gun gun, GunState state, double ads, double speed, boolean onGround,
-                                 boolean crouching, boolean sprinting, double bloom) {
+                                 boolean crouching, boolean sprinting, double bloom, boolean braced) {
         double move = Math.min(1.0, Math.max(0, speed) / WALK);
         double hip = state.effectiveHipSpread(gun) * (1 + 0.45 * move) * (crouching ? CROUCH : 1) * (sprinting ? 1.35 : 1) * (onGround ? 1 : 1.5);
         hip += state.effectiveHipSpread(gun) * 0.45 * bloom;
         double aim = state.effectiveAdsSpread(gun) * (1 + 0.40 * move) * (crouching ? 0.85 : 1) * (onGround ? 1 : 2.2);
         aim += state.effectiveAdsSpread(gun) * 0.7 * bloom;
+        aim *= braced ? Bracing.SPREAD : 1;
         double at = Math.clamp(ads, 0, 1);
         return hip + (aim - hip) * at * at * (3 - 2 * at);
     }

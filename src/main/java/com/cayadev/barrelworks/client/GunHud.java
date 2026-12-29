@@ -2,7 +2,7 @@ package com.cayadev.barrelworks.client;
 
 import com.cayadev.barrelworks.Barrelworks;
 import com.cayadev.barrelworks.core.AmmoRules;
-import com.cayadev.barrelworks.core.Attachment;
+import com.cayadev.barrelworks.core.Breath;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.GunState;
 import com.cayadev.barrelworks.core.Round;
@@ -37,6 +37,9 @@ public final class GunHud {
 
     private static final Identifier SCOPE_4X = Barrelworks.id("textures/fx/scope_4x.png");
     private static final Identifier SCOPE_8X = Barrelworks.id("textures/fx/scope_8x.png");
+
+    private static final Identifier SCOPE_NIGHT = Barrelworks.id("textures/fx/scope_night.png");
+    private static final Identifier SCOPE_THERMAL = Barrelworks.id("textures/fx/scope_thermal.png");
 
     private static GunPayload state = GunPayload.OFF;
 
@@ -156,6 +159,10 @@ public final class GunHud {
 
         renderDamageArcs(g, player, mx, my);
 
+        if (held != null && ads > 0.85F) {
+            renderAim(g, font, w, h, st, first && st.optic().scopeOverlay());
+        }
+
         if (hitTicks > 0) {
             renderHitmarker(g, w, h, pt);
         }
@@ -163,6 +170,33 @@ public final class GunHud {
         if (!player.isSpectator() && held != null) {
             renderAmmo(g, font, w, h, player, heldStack, held, st, clock + pt);
         }
+    }
+
+    /** Nişandayken merkezin altında: kalan nefes, dürbünün pili ve silahın bir yere dayalı olduğu. */
+    private static void renderAim(GuiGraphicsExtractor g, Font font, int w, int h, GunState st, boolean scope) {
+        int y = h / 2 + Math.min(w, h) / 5;
+        if (scope) {
+            Breath breath = GunAnimator.breath();
+            if (breath.holding() || breath.share() < 1) {
+                bar(g, w, h, -21, y - h / 2F, 42, 3, 0x90101418);
+                bar(g, w, h, -20, y - h / 2F + 1, Math.round(40 * (float) breath.share()), 1, breath.spent() ? GunUi.BAD : GunUi.ACCENT);
+            } else {
+                center(g, font, GunUi.tr("barrelworks.scope.breath", Minecraft.getInstance().options.keySprint.getTranslatedKeyMessage().getString()), w, y - 3, 0xB0FFFFFF);
+            }
+            y += 9;
+            if (st.optic().powered()) {
+                boolean on = st.charge() > 0;
+                center(g, font, on ? GunUi.tr("barrelworks.scope.charge", st.charge()) : GunUi.tr("barrelworks.scope.no_redstone"), w, y, on ? 0xD0FFFFFF : GunUi.BAD);
+                y += 11;
+            }
+        }
+        if (GunAnimator.braced()) {
+            center(g, font, GunUi.tr("barrelworks.scope.braced"), w, y, GunUi.GOOD);
+        }
+    }
+
+    private static void center(GuiGraphicsExtractor g, Font font, String text, int w, int y, int color) {
+        g.text(font, text, (w - font.width(text)) / 2, y, color, true);
     }
 
     /** Ekranın tam ortasına göre dikdörtgen; yarım noktalar kaymaz. */
@@ -302,7 +336,12 @@ public final class GunHud {
         }
         g.pose().pushMatrix();
         g.pose().translate(x, y);
-        g.blit(RenderPipelines.GUI_TEXTURED, st.optic() == Attachment.Optic.SCOPE_8X ? SCOPE_8X : SCOPE_4X, 0, 0, 0F, 0F, size, size, size, size);
+        g.blit(RenderPipelines.GUI_TEXTURED, switch (st.optic()) {
+            case SCOPE_8X -> SCOPE_8X;
+            case NIGHT_SCOPE -> SCOPE_NIGHT;
+            case THERMAL_SCOPE -> SCOPE_THERMAL;
+            default -> SCOPE_4X;
+        }, 0, 0, 0F, 0F, size, size, size, size);
         g.pose().popMatrix();
         // Göz dürbüne yaklaşırken karanlıktan açılır
         int dark = Math.clamp((int) ((1 - (ads - .85F) / .15F) * 255), 0, 255);

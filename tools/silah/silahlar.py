@@ -468,6 +468,13 @@ def attachments():
         m.cyl(name, R - .14, -L, -L + 1.0, s, y=1.75); m.cyl(name, R, -L - 1.4, -L, s, y=1.75); m.cyl(name, R - .14, -L - 1.42, -L - 1.38, 'glass', y=1.75)
         m.cyl(name, .74, L - 1.3, L, s, y=1.75); m.cyl(name, .6, L - .02, L + .02, 'glass', y=1.75)
         m.b(name, .8, 2.2, 2.85, -.4, .4, 'steel'); m.bx(name, .5, 1.15, 1.35, 2.15, -.4, .4, 'steel'); m.bx(name, .78, .84, 1.6, 1.8, L - 1.2, L - .6, 'steel')
+    # gece: kısa, kalın gövde ve yeşil göz; termal: köşeli gövde, turuncu göz. Göz hattı y=1.75
+    for z in (-1.4, 1.0): m.b('night_scope', 1.3, 0, .9, z, z + .7, s); m.b('thermal_scope', 1.4, 0, .8, z, z + .8, s)
+    m.cyl('night_scope', .86, -2.6, 2.2, 'poly', y=1.75); m.cyl('night_scope', 1.02, -3.6, -2.6, s, y=1.75); m.cyl('night_scope', .84, -3.63, -3.58, 'glow_green', y=1.75)
+    m.cyl('night_scope', .7, 2.2, 3.4, s, y=1.75); m.cyl('night_scope', .56, 3.38, 3.42, 'glass', y=1.75); m.b('night_scope', .9, 2.5, 3.0, -.9, .9, s); m.bx('night_scope', .8, 1.25, 1.2, 2.2, -1.2, .2, 'steel')
+    m.b('thermal_scope', 2.1, .75, 2.8, -2.6, 1.8, 'poly'); m.b('thermal_scope', 1.7, 2.75, 3.0, -2.0, 1.2, s); m.cyl('thermal_scope', .95, -3.4, -2.6, s, y=1.75); m.cyl('thermal_scope', .78, -3.43, -3.38, 'glow_orange', y=1.75)
+    m.cyl('thermal_scope', .7, 1.8, 3.2, s, y=1.75); m.cyl('thermal_scope', .56, 3.18, 3.22, 'glass', y=1.75)
+    for z in (-1.8, -1.0, -.2): m.pair('thermal_scope', 1.02, 1.12, 1.1, 2.4, z, z + .35, 'steel')
     # namlu uçları (z=0 namlu ucu, öne doğru)
     m.cyl('suppressor', .82, -7.2, .3, s); m.cyl('suppressor', .88, -7.0, -6.6, 'steel'); m.cyl('suppressor', .88, -.6, -.2, 'steel'); m.cyl('suppressor', .3, -7.26, -7.1, 'dark')
     for z in (-5.4, -4.0, -2.6): m.cyl('suppressor', .85, z, z + .16, 'poly')

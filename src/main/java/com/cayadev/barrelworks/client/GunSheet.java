@@ -12,19 +12,25 @@ import com.cayadev.barrelworks.core.GunState;
 import com.cayadev.barrelworks.gun.GunText;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Eklenti ekranının parçaları: silahın sayıları ve eklenti düğmeleri. */
 final class GunSheet {
     /** Bir eklenti düğmesi. */
-    record Cell(int slot, int value, int x, int y, int w, int h, String label, boolean fits, boolean on, GunState next) {
+    record Cell(int slot, int value, int x, int y, int w, int h, String label, boolean fits, boolean owned, boolean on, GunState next) {
+        /** Basınca takılır. */
+        boolean ready() {
+            return fits && owned && !on;
+        }
+
         boolean over(double mx, double my) {
             return mx >= x && mx < x + w && my >= y && my < y + h;
         }
     }
 
-    static final int CELL = 16;
+    static final int CELL = 15;
 
     private GunSheet() {
     }
@@ -118,39 +124,39 @@ final class GunSheet {
     static final int STATS_HEIGHT = 80;
 
     /** Eklenti düğmelerini yerleştirir: her yuva bir başlık ve altında düğmeleri. */
-    static List<Cell> cells(Font font, Gun gun, GunState st, int x, int y, int w, int gap) {
+    static List<Cell> cells(Font font, Gun gun, GunState st, Predicate<String> has, int x, int y, int w, int gap) {
         List<Cell> cells = new ArrayList<>();
         int each = (w - 4) / 3;
         int top = y;
         int n = 0;
         for (Optic optic : Optic.values()) {
             cells.add(new Cell(0, optic.ordinal(), x + n % 3 * (each + 2), top + 10 + n / 3 * (CELL + 2), each, CELL, GunUi.tr("barrelworks.attach.optic." + optic.key()),
-                    gun.supportsOptic(optic), st.optic() == optic, st.withOptic(optic)));
+                    gun.supportsOptic(optic), has.test(optic.key()), st.optic() == optic, st.withOptic(optic)));
             n++;
         }
-        top += 10 + 2 * (CELL + 2) + gap;
+        top += 10 + 3 * (CELL + 2) + gap;
         n = 0;
         for (Muzzle muzzle : Muzzle.values()) {
             cells.add(new Cell(1, muzzle.ordinal(), x + n++ * (each + 2), top + 10, each, CELL, GunUi.tr("barrelworks.attach.muzzle." + muzzle.key()),
-                    gun.takesParts() && (muzzle != Muzzle.SUPPRESSOR || gun.supportsSuppressor()), st.muzzle() == muzzle, st.withMuzzle(muzzle)));
+                    gun.takesParts() && (muzzle != Muzzle.SUPPRESSOR || gun.supportsSuppressor()), has.test(muzzle.key()), st.muzzle() == muzzle, st.withMuzzle(muzzle)));
         }
         top += 10 + CELL + 2 + gap;
         n = 0;
         for (Mag mag : Mag.values()) {
             cells.add(new Cell(2, mag.ordinal(), x + n++ * (each + 2), top + 10, each, CELL, GunUi.tr("barrelworks.attach.mag." + mag.key()),
-                    gun.takesParts(), st.mag() == mag, st.withMag(gun, mag)));
+                    gun.takesParts(), has.test(mag.key()), st.mag() == mag, st.withMag(gun, mag)));
         }
         top += 10 + CELL + 2 + gap;
         n = 0;
         for (Underbarrel under : Underbarrel.values()) {
             cells.add(new Cell(3, under.ordinal(), x + n++ * (each + 2), top + 10, each, CELL, GunUi.tr("barrelworks.attach.under." + under.key()),
-                    under == Underbarrel.NONE || gun.supportsUnderbarrel(), st.underbarrel() == under, st.withUnderbarrel(under)));
+                    under == Underbarrel.NONE || gun.supportsUnderbarrel(), has.test(under.key()), st.underbarrel() == under, st.withUnderbarrel(under)));
         }
         return cells;
     }
 
     static int cellsHeight(int gap) {
-        return 4 * 10 + 5 * (CELL + 2) + 3 * gap;
+        return 4 * 10 + 6 * (CELL + 2) + 3 * gap;
     }
 
     private static final String[] SLOTS = {"optic", "muzzle", "mag", "under"};
@@ -162,11 +168,12 @@ final class GunSheet {
                 slot = cell.slot();
                 g.text(font, GunUi.tr("barrelworks.attach.slot." + SLOTS[slot]), cell.x(), cell.y() - 10, GunUi.ACCENT, false);
             }
-            boolean hot = cell == hover && cell.fits();
+            boolean hot = cell == hover && cell.ready();
+            boolean live = cell.fits() && cell.owned();
             GunUi.cut(g, cell.x(), cell.y(), cell.w(), cell.h(), cell.on() ? GunUi.GOOD : hot ? GunUi.ACCENT : GunUi.LINE);
-            GunUi.cut(g, cell.x() + 1, cell.y() + 1, cell.w() - 2, cell.h() - 2, cell.on() ? 0xFF17342A : hot ? GunUi.BOX_HOVER : cell.fits() ? GunUi.BOX : 0xFF12171D);
+            GunUi.cut(g, cell.x() + 1, cell.y() + 1, cell.w() - 2, cell.h() - 2, cell.on() ? 0xFF17342A : hot ? GunUi.BOX_HOVER : live ? GunUi.BOX : 0xFF12171D);
             String label = GunUi.fit(font, cell.label(), cell.w() - 6);
-            g.text(font, label, cell.x() + (cell.w() - font.width(label)) / 2, cell.y() + 4, cell.on() ? GunUi.GOOD : cell.fits() ? GunUi.TEXT : GunUi.FAINT, false);
+            g.text(font, label, cell.x() + (cell.w() - font.width(label)) / 2, cell.y() + 4, cell.on() ? GunUi.GOOD : live ? GunUi.TEXT : GunUi.FAINT, false);
         }
     }
 }

@@ -74,7 +74,7 @@ def eklenti(ad):
     return yap
 
 
-EKLENTILER = ['red_dot', 'holo', 'scope_2x', 'scope_4x', 'scope_8x', 'suppressor', 'compensator', 'extended', 'quick_draw', 'vertical_grip', 'laser_sight']
+EKLENTILER = ['red_dot', 'holo', 'scope_2x', 'scope_4x', 'scope_8x', 'night_scope', 'thermal_scope', 'suppressor', 'compensator', 'extended', 'quick_draw', 'vertical_grip', 'laser_sight']
 
 
 def sarjor(hizli):

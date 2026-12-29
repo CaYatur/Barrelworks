@@ -44,6 +44,16 @@ public final class Supply {
         }
     }
 
+    static boolean takeOne(Inventory inventory, Item item) {
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i).is(item)) {
+                inventory.removeItem(i, 1);
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Önce çantadan, sonra kutulardan alır. Aldığını döner. */
     static int take(Inventory inventory, Ammo ammo, Round round, int wanted) {
         Item item = ModItems.ammo(ammo, round);

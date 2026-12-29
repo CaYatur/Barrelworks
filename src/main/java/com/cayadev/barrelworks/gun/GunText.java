@@ -61,6 +61,11 @@ public final class GunText {
         if (parts != null) {
             lines.add(Component.translatable("barrelworks.dmg.tip.parts", parts).withStyle(ChatFormatting.GREEN));
         }
+        if (state.fired() > 0) {
+            boolean jammed = state.jammed(gun);
+            lines.add(Component.translatable(jammed ? "barrelworks.dmg.tip.jammed" : "barrelworks.dmg.tip.wear", Math.max(0, gun.life() - state.fired()), gun.life())
+                    .withStyle(jammed ? ChatFormatting.RED : ChatFormatting.GRAY));
+        }
         return lines;
     }
 

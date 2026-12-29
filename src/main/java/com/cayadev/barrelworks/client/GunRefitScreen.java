@@ -8,11 +8,13 @@ import com.cayadev.barrelworks.gun.GunText;
 import com.cayadev.barrelworks.item.ModItems;
 import com.cayadev.barrelworks.net.RefitPayload;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
@@ -61,7 +63,13 @@ public final class GunRefitScreen extends Screen {
         Gun gun = GunItem.of(stack);
         Frame frame = Frame.of(width, height);
         return gun == null || frame.tabs() && numbers ? List.of()
-                : GunSheet.cells(font, gun, GunItem.state(stack), frame.rightX(), frame.top(), frame.rightW(), frame.gap());
+                : GunSheet.cells(font, gun, GunItem.state(stack), this::has, frame.rightX(), frame.top(), frame.rightW(), frame.gap());
+    }
+
+    /** Eklenti takılabilir mi: eşyası yoksa (demir nişan gibi) veya çantadaysa. Yaratıcı modda hepsi. */
+    private boolean has(String key) {
+        Item item = ModItems.attachment(key);
+        return item == null || minecraft.player.getAbilities().instabuild || minecraft.player.getInventory().contains(stack -> stack.is(item));
     }
 
     /** Bir eklenti düğmesinin ortası; istemci denemesi buraya tıklar. */
@@ -96,7 +104,7 @@ public final class GunRefitScreen extends Screen {
             }
             for (GunSheet.Cell cell : cells()) {
                 if (cell.over(event.x(), event.y())) {
-                    if (cell.fits() && !cell.on() && minecraft.player != null && minecraft.player.connection.hasChannel(RefitPayload.TYPE)) {
+                    if (cell.ready() && minecraft.player != null && minecraft.player.connection.hasChannel(RefitPayload.TYPE)) {
                         ClientPacketDistributor.sendToServer(new RefitPayload(cell.slot(), cell.value()));
                     }
                     return true;
@@ -112,11 +120,11 @@ public final class GunRefitScreen extends Screen {
         ItemStack stack = held();
         Gun gun = GunItem.of(stack);
         if (gun != null) {
-            draw(g, font, width, height, stack.getHoverName().getString(), gun, GunItem.state(stack), numbers, mouseX, mouseY);
+            draw(g, font, width, height, stack.getHoverName().getString(), gun, GunItem.state(stack), this::has, numbers, mouseX, mouseY);
         }
     }
 
-    static void draw(GuiGraphicsExtractor g, Font font, int width, int height, String name, Gun gun, GunState state, boolean numbers, int mouseX, int mouseY) {
+    static void draw(GuiGraphicsExtractor g, Font font, int width, int height, String name, Gun gun, GunState state, Predicate<String> has, boolean numbers, int mouseX, int mouseY) {
         Frame f = Frame.of(width, height);
         GunUi.panel(g, f.x(), f.y(), f.w(), f.h());
         g.text(font, name, f.x() + 8, f.y() + 6, GunUi.TEXT, true);
@@ -138,7 +146,7 @@ public final class GunRefitScreen extends Screen {
         boolean parts = !f.tabs() || !numbers;
         GunSheet.Cell hover = null;
         if (parts) {
-            List<GunSheet.Cell> cells = GunSheet.cells(font, gun, state, f.rightX(), f.top(), f.rightW(), f.gap());
+            List<GunSheet.Cell> cells = GunSheet.cells(font, gun, state, has, f.rightX(), f.top(), f.rightW(), f.gap());
             for (GunSheet.Cell cell : cells) {
                 if (cell.over(mouseX, mouseY)) {
                     hover = cell;
@@ -171,6 +179,10 @@ public final class GunRefitScreen extends Screen {
                 y += 10;
             }
             return;
+        }
+        if (!hover.owned()) {
+            g.text(font, GunUi.fit(font, hover.label() + ": " + GunUi.tr("barrelworks.sheet.not_owned"), f.rightW()), x, y, GunUi.WARN, false);
+            y += 10;
         }
         // Farklar iki sütunda, iyiler yeşil kötüler kırmızı.
         List<Component> lines = GunText.change(gun, state, next);

@@ -57,6 +57,8 @@ MATS = {
     'glass': ((38, 66, 92), .0, .0, .0, .0),
     'rglass': ((96, 40, 52), .0, .0, .0, .0),
     'gdot': ((120, 255, 140), .0, .0, .0, .0),
+    'glow_green': ((70, 235, 110), .0, .0, .0, .0),
+    'glow_orange': ((255, 140, 40), .0, .0, .0, .0),
     'rdot': ((255, 70, 60), .0, .0, .0, .0),
 }
 
@@ -76,7 +78,7 @@ def shade(mat, X, Y, Z, W, H, up):
         col[..., 2] *= .92
     if mat in ('steel', 'dsteel', 'alu', 'chrome'):
         col *= (1 + (smooth(X * 1.0, Y * 6, Z * .35, 1.4) - .5) * .14)[..., None]
-    if mat in ('glass', 'rglass'):
+    if mat in ('glass', 'rglass', 'glow_green', 'glow_orange'):
         u = np.linspace(0, 1, w)[None]; v = np.linspace(0, 1, h)[:, None]
         col = col * (1.0 + .9 * np.clip(1 - np.abs(u + v - .7) * 5, 0, 1))[..., None]
     if edge and w >= 3 and h >= 3:

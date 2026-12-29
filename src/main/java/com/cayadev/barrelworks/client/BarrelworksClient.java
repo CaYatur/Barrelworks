@@ -79,6 +79,7 @@ public final class BarrelworksClient {
         NeoForge.EVENT_BUS.register(GunAnimator.class);
         NeoForge.EVENT_BUS.register(BulletHoleDecals.class);
         NeoForge.EVENT_BUS.register(GunFx.class);
+        NeoForge.EVENT_BUS.register(ScopeVision.class);
     }
 
     private static KeyMapping key(String name, int code) {

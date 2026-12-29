@@ -1,5 +1,6 @@
 package com.cayadev.barrelworks.client;
 
+import com.cayadev.barrelworks.BarrelworksConfig;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.GunState;
 import com.cayadev.barrelworks.core.Round;
@@ -82,6 +83,16 @@ final class GunPanel {
         } else if (empty) {
             line = ammo.reserve() == 0 ? GunUi.tr(gun.isLauncher() ? "barrelworks.hud.no_rocket" : "barrelworks.hud.no_ammo") : GunUi.tr("barrelworks.hud.press_reload", ammo.keys());
             lineColor = GunUi.BAD;
+        }
+        if (!reloading && ammo.reserve() >= 0 && BarrelworksConfig.GUN_WEAR.get()) {
+            int life = Math.max(0, 100 - 100 * state.fired() / gun.life());
+            if (state.jammed(gun)) {
+                line = GunUi.tr("barrelworks.hud.jammed");
+                lineColor = GunUi.BAD;
+            } else if (life <= 15 && !empty) {
+                line = GunUi.tr("barrelworks.hud.worn", life);
+                lineColor = GunUi.WARN;
+            }
         }
         GunUi.right(g, font, GunUi.fit(font, line, width - 10), right - 5, y + 3, lineColor, true);
 

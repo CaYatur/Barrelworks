@@ -2,6 +2,8 @@ package com.cayadev.barrelworks.client;
 
 import com.cayadev.barrelworks.BarrelworksConfig;
 import com.cayadev.barrelworks.core.AmmoRules;
+import com.cayadev.barrelworks.core.Bracing;
+import com.cayadev.barrelworks.core.Breath;
 import com.cayadev.barrelworks.core.FireClock;
 import com.cayadev.barrelworks.core.FireMode;
 import com.cayadev.barrelworks.core.Gun;
@@ -9,6 +11,7 @@ import com.cayadev.barrelworks.core.GunState;
 import com.cayadev.barrelworks.core.RecoilPattern;
 import com.cayadev.barrelworks.core.SpreadModel;
 import com.cayadev.barrelworks.gun.GunItem;
+import com.cayadev.barrelworks.gun.Rest;
 import com.cayadev.barrelworks.item.ModSounds;
 import com.cayadev.barrelworks.net.ActionPayload;
 import com.cayadev.barrelworks.net.GunPayload;
@@ -29,6 +32,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
@@ -79,6 +83,12 @@ public final class GunAnimator {
     private static double sprint;
     private static double draw;
     private static double inspectAt = -999;
+
+    private static final Breath BREATH = new Breath();
+    private static boolean wasLooking;
+    private static double breathYaw;
+    private static double breathPitch;
+    private static boolean braced;
 
     // Kamera geri tepmesi
     private static double pendingPitch;
@@ -152,7 +162,42 @@ public final class GunAnimator {
     /** Sunucunun atışı dağıtacağı yarıçap, derece. Nişangâh bunu çizer. */
     static double spread(LocalPlayer player, Gun gun, GunState state) {
         double speed = Math.min(1, player.position().subtract(player.xOld, player.yOld, player.zOld).horizontalDistance());
-        return SpreadModel.degrees(gun, state, ads, speed, player.onGround(), player.isShiftKeyDown(), player.isSprinting(), bloom);
+        return SpreadModel.degrees(gun, state, ads, speed, player.onGround(), player.isShiftKeyDown(), player.isSprinting(), bloom, braced);
+    }
+
+    /** Silah bir bloğa dayalı. */
+    static boolean braced() {
+        return braced && ads > .5;
+    }
+
+    static Breath breath() {
+        return BREATH;
+    }
+
+    @SubscribeEvent
+    public static void onTick(ClientTickEvent.Post event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        braced = player != null && held != null && ads > 0
+                && Rest.braced(player, player.position().subtract(player.xOld, player.yOld, player.zOld).horizontalDistance());
+    }
+
+    /** Dürbünün sallanması bakışın kendisidir: mermi ekranda görülen yere gider. Koşma tuşu nefesi tutar. */
+    private static void breathe(LocalPlayer player, double seconds) {
+        boolean looking = scoped();
+        BREATH.step(looking && Minecraft.getInstance().options.keySprint.isDown(), braced, seconds);
+        double yaw = looking ? BREATH.yaw() : 0;
+        double pitch = looking ? BREATH.pitch() : 0;
+        if (looking) {
+            if (player.isSprinting()) {
+                player.setSprinting(false);
+            }
+            if (wasLooking) {
+                turn(player, yaw - breathYaw, pitch - breathPitch);
+            }
+        }
+        wasLooking = looking;
+        breathYaw = yaw;
+        breathPitch = pitch;
     }
 
     static float shotPulse() {
@@ -330,6 +375,7 @@ public final class GunAnimator {
         }
         aim(player, wantAds, gun.adsTicks() / state.optic().adsSpeedMult(), seconds);
         recoil(player, seconds);
+        breathe(player, seconds);
         move(player, seconds);
 
         bloom = SpreadModel.decay(bloom, seconds / TICK);
@@ -419,6 +465,15 @@ public final class GunAnimator {
         if (GunHud.isReloading() && !(gun.shellByShell() && state.loaded() > 0)) {
             return;
         }
+        if (BarrelworksConfig.GUN_WEAR.get() && !player.getAbilities().instabuild && state.jammed(gun)) {
+            // Tutukluk: sunucu tık sesini çalar ve nedenini yazar.
+            if (!wantedFire) {
+                wantedFire = true;
+                send(player, ActionPayload.FIRE);
+            }
+            clickAt = -99;
+            return;
+        }
         for (int i = 0; i < 2 && clock.ready(now); i++) {
             if (rounds(state) <= 0) {
                 // Boş: sunucu tık sesini çalar ve doldurmayı başlatır.
@@ -473,7 +528,7 @@ public final class GunAnimator {
         tailDue = auto;
 
         double eased = ads();
-        double steady = 1 - eased * .30;
+        double steady = (1 - eased * .30) * (braced() ? Bracing.RECOIL : 1);
         double pitch = state.effectiveRecoilPitch(gun) * RecoilPattern.pitch(gun, shotIndex) * steady;
         double yaw = state.effectiveRecoilYaw(gun) * RecoilPattern.yaw(gun, shotIndex) * steady;
         double noise = .92 + player.getRandom().nextDouble() * .16;

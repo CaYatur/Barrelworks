@@ -80,11 +80,13 @@ final class ArmorRange {
         }
     }
 
-    private void sword() {
+    private void sword() throws Exception {
         int[] plan = {10, 11, 12};
         for (BallisticSet set : BallisticSet.values()) {
+            // Zırhın puanı giyildikten sonraki tickte işler.
+            d.run(() -> dress(set));
+            d.ticks(3);
             int hits = d.get(() -> {
-                dress(set);
                 b.player.getFoodData().setFoodLevel(10);
                 b.player.setHealth(20);
                 int count = 0;

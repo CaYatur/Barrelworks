@@ -39,8 +39,8 @@ sekilsiz('bandage', ['#minecraft:wool', 'minecraft:string'], 'barrelworks:bandag
 
 yaz('barrelworks/loot_table/blocks/gun_bench.json', {
     'type': 'minecraft:block',
-    'pools': [{'rolls': 1, 'bonus_rolls': 0, 'conditions': [{'condition': 'minecraft:survives_explosion'}],
+    'pools': [{'rolls': 1, 'bonus_rolls': 0, 'condition': {'type': 'minecraft:survives_explosion'},
                'entries': [{'type': 'minecraft:item', 'name': 'barrelworks:gun_bench',
-                            'functions': [{'function': 'minecraft:copy_state', 'block': 'barrelworks:gun_bench', 'properties': ['tier']}]}]}],
+                            'modifier': {'type': 'minecraft:copy_state', 'block': 'barrelworks:gun_bench', 'properties': ['tier']}}]}],
     'random_sequence': 'barrelworks:blocks/gun_bench'})
 yaz('minecraft/tags/block/mineable/pickaxe.json', {'values': ['barrelworks:gun_bench']})

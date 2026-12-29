@@ -20,6 +20,8 @@ public final class BarrelworksConfig {
             .define("rocket_breaks_blocks", true);
     public static final ModConfigSpec.BooleanValue DROP_CASINGS = S.comment("Ateş edince yere boş kovan düşer")
             .define("drop_casings", true);
+    public static final ModConfigSpec.BooleanValue GUN_WEAR = S.comment("Silahlar yıpranır ve ömürleri bitince (yüz şarjör) tezgâhta onarılana kadar tutukluk yapar")
+            .define("gun_wear", true);
     public static final ModConfigSpec.BooleanValue BLEEDING = S.comment("Zırhtan sonra üç kalpten çok götüren mermi on saniye kanatır")
             .define("bleeding", true);
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_DIMENSIONS = S
