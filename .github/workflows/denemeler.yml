@@ -1,0 +1,235 @@
+name: Denemeler
+
+on:
+  workflow_call:
+    inputs:
+      mc:
+        description: 'Oyun sürümü, surumler/ içindeki ad'
+        type: string
+        required: true
+
+env:
+  ORG_GRADLE_PROJECT_mc: ${{ inputs.mc }}
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - name: Kural testleri ve derleme
+        run: ./gradlew :core:test build itestClasses --console=plain --continue
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Barrelworks-${{ inputs.mc }}
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+  sunucu:
+    needs: derle
+    name: sunucu ${{ matrix.deney }}
+    strategy:
+      fail-fast: false
+      matrix:
+        deney: [silah, tezgah, zirh, eklenti, dunya, bomba, hayatta, duello, uzun]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Oyunculu deneme
+        env:
+          DENEY: ${{ matrix.deney }}
+        run: |
+          mkdir -p run/itest
+          echo 'eula=true' > run/itest/eula.txt
+          cp src/itest/server.properties run/itest/
+          timeout 1200 ./gradlew runItestServer -Pitest=$DENEY --console=plain > run/$DENEY.log 2>&1 || true
+          grep -E 'KALDI|ölçüm|sonucu' run/$DENEY.log || true
+          grep -v 'DENEME geçti' run/$DENEY.log | grep -E 'error:|ERROR|FATAL|Exception|Caused|Mixin|^\s+at (com.cayadev|TRANSFORMER/barrel)' | head -80 || true
+          tail -20 run/itest/sonuc.txt || tail -60 run/$DENEY.log
+          grep -q '^TAMAM' run/itest/sonuc.txt
+
+  gercek:
+    needs: derle
+    name: gerçek sunucu
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Mod dosyası gerçek sunucuda, tek başına
+        run: |
+          ./gradlew build -x test --console=plain > /dev/null
+          surum=$(sed -n 's/^neo_version=//p' surumler/$ORG_GRADLE_PROJECT_mc.properties)
+          mkdir -p run/gercek/mods
+          cp build/libs/*.jar run/gercek/mods/
+          cd run/gercek
+          curl -fsSLo kurucu.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$surum/neoforge-$surum-installer.jar"
+          java -jar kurucu.jar --install-server . > kurulum.log 2>&1 || { tail -40 kurulum.log; exit 1; }
+          echo 'eula=true' > eula.txt
+          (for i in $(seq 60); do grep -q 'Done (' gunluk.log 2>/dev/null && break; sleep 2; done
+           echo 'forceload add 0 0'; sleep 8
+           echo 'summon minecraft:item 0.5 100 0.5 {Item:{id:"barrelworks:gun_tk4",count:1},NoGravity:1b}'; sleep 3
+           echo 'execute as @e[type=minecraft:item] run data get entity @s Item'; sleep 3
+           echo 'execute as @e[type=minecraft:item] run data get entity @s Item'; sleep 2
+           echo 'summon barrelworks:target_dummy 0 100 0'; sleep 1; echo stop) | timeout 240 bash run.sh nogui > gunluk.log 2>&1 || true
+          grep -vE 'Ambiguity|Loading|DEBUG' gunluk.log | tail -30
+          grep -q 'Done (' gunluk.log && grep -q 'barrelworks:gun_tk4' gunluk.log
+          find . -name '*barrelworks*' -not -name '*.jar'
+          ! grep -E 'ERROR.*barrelworks|Couldn.t (load|parse).*barrelworks' gunluk.log
+
+  yeniden:
+    needs: derle
+    name: sunucu kapanıp açılınca
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Deneme
+        run: |
+          mkdir -p run/itest/mods
+          echo 'eula=true' > run/itest/eula.txt
+          cp src/itest/server.properties run/itest/
+          for DENEY in yeniden1 yeniden2; do
+            rm -f run/itest/sonuc.txt
+            timeout 600 ./gradlew runItestServer -Pitest=$DENEY --console=plain > run/$DENEY.log 2>&1 || true
+            grep -E 'KALDI|ölçüm|sonucu' run/$DENEY.log || true
+            grep -v 'DENEME geçti' run/$DENEY.log | grep -E 'error:|ERROR|FATAL|Exception|Caused|^\s+at (com.cayadev|TRANSFORMER/barrel)' | head -60 || true
+            tail -20 run/itest/sonuc.txt || tail -60 run/$DENEY.log
+            grep -q '^TAMAM' run/itest/sonuc.txt
+          done
+
+  # Kule Savaşı yalnız 26.3 için var.
+  ikisi:
+    if: inputs.mc == '26.3'
+    needs: derle
+    name: Kule Savaşı ile birlikte
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Deneme
+        run: |
+          mkdir -p run/itest/mods
+          echo 'eula=true' > run/itest/eula.txt
+          cp src/itest/server.properties run/itest/
+          adres=$(curl -fsSL https://api.github.com/repos/CaYatur/KuleSavasi/releases/latest | jq -r '.assets[].browser_download_url | select(endswith(".jar"))' | head -1)
+          echo "$adres"; curl -fsSL -o run/itest/mods/KuleSavasi.jar "$adres"
+          for DENEY in ikisi; do
+            rm -f run/itest/sonuc.txt
+            timeout 600 ./gradlew runItestServer -Pitest=$DENEY --console=plain > run/$DENEY.log 2>&1 || true
+            grep -E 'KALDI|ölçüm|sonucu' run/$DENEY.log || true
+            grep -v 'DENEME geçti' run/$DENEY.log | grep -E 'error:|ERROR|FATAL|Exception|Caused|^\s+at (com.cayadev|TRANSFORMER/barrel)' | head -60 || true
+            tail -20 run/itest/sonuc.txt || tail -60 run/$DENEY.log
+            grep -q '^TAMAM' run/itest/sonuc.txt
+          done
+
+  istemci:
+    needs: derle
+    name: istemci ${{ matrix.bolum }}
+    strategy:
+      fail-fast: false
+      matrix:
+        bolum: ${{ fromJSON(inputs.mc == '26.3' && '["silah","ozellik","ikisi"]' || '["silah","ozellik"]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - name: Kule Savaşı'nın yayımlanmış dosyası
+        if: matrix.bolum == 'ikisi'
+        run: |
+          mkdir -p run/itest/mods run/itest-client/mods
+          adres=$(curl -fsSL https://api.github.com/repos/CaYatur/KuleSavasi/releases/latest | jq -r '.assets[].browser_download_url | select(endswith(".jar"))' | head -1)
+          echo "$adres"
+          curl -fsSL -o run/itest/mods/KuleSavasi.jar "$adres"
+          cp run/itest/mods/KuleSavasi.jar run/itest-client/mods/
+      - name: Gerçek istemciyle deneme
+        env:
+          BOLUM: ${{ matrix.bolum }}
+        run: |
+          ./gradlew build itestClasses -x test --console=plain > /dev/null
+          sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 mesa-vulkan-drivers > /dev/null
+          mkdir -p run/itest run/itest-client/resimler
+          echo 'eula=true' > run/itest/eula.txt
+          cp src/itest/server.properties run/itest/
+          cp src/itest/options.txt run/itest-client/
+          timeout 1100 ./gradlew runItestServer -Pitest=istemci --console=plain > run/sunucu.log 2>&1 &
+          for i in $(seq 90); do grep -q 'Done (' run/sunucu.log && break; sleep 2; done
+          # Ses kartı yokken de ses dosyaları okunup çalınsın diye sessiz aygıt.
+          ALSOFT_DRIVERS=null timeout 900 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runItestClient -Pbolum=$BOLUM --console=plain > run/istemci.log 2>&1 || true
+          wait
+          for log in istemci sunucu; do
+            echo "== $log"
+            grep -E 'DENEME|ERROR|FATAL|Exception|Caused|barrelworks:|onnect|^\s+at (com.cayadev|TRANSFORMER/barrel)' "run/$log.log" | head -220 || true
+          done
+          ls run/itest-client/resimler || true
+          grep -q '^TAMAM' run/itest-client/sonuc.txt || { tail -60 run/istemci.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deneme-resimleri-${{ inputs.mc }}-${{ matrix.bolum }}
+          path: |
+            run/itest-client/resimler
+            run/*.log
+          if-no-files-found: ignore
+      # Resimler ve mod dosyası ayrı bir dalda durur: her çalışmada baştan yazılır, ana dalı büyütmez.
+      - name: Çıktıları deneme-ciktilari dalına koy
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAL: deneme-ciktilari-${{ inputs.mc == '26.3' && matrix.bolum || format('{0}-{1}', inputs.mc, matrix.bolum) }}
+        run: |
+          cikti=$(mktemp -d)
+          cp -r run/itest-client/resimler run/itest-client/sonuc.txt "$cikti" || true
+          mkdir -p "$cikti/gunluk" && cp run/*.log "$cikti/gunluk" || true
+          cp build/libs/*.jar "$cikti" || true
+          echo "$GITHUB_SHA $GITHUB_RUN_ID" > "$cikti/KAYNAK.txt"
+          cd "$cikti"
+          git init -q -b $DAL
+          git config user.name "$(git -C "$GITHUB_WORKSPACE" log -1 --format=%an)"
+          git config user.email "$(git -C "$GITHUB_WORKSPACE" log -1 --format=%ae)"
+          git add -A && git commit -qm "Deneme çıktıları [skip ci]"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" $DAL

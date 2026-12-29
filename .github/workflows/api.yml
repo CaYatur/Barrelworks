@@ -10,6 +10,9 @@ on:
       ara:
         description: 'Sınıf adlarında aranacak düzenli ifade'
         required: false
+      mc:
+        description: 'Oyun sürümü, surumler/ içindeki ad'
+        default: '26.3'
       kaynak:
         description: 'Kaynağı yazılacak sınıflar'
         required: false
@@ -34,6 +37,7 @@ jobs:
           SINIFLAR: ${{ inputs.siniflar }}
           ARA: ${{ inputs.ara }}
           KAYNAK: ${{ inputs.kaynak }}
+          ORG_GRADLE_PROJECT_mc: ${{ inputs.mc }}
         run: |
           # CI'da kaynak çıkarılmaz; istenirse açılır.
           if [ -n "$KAYNAK" ]; then export CI=false; fi
