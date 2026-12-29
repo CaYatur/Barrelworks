@@ -326,6 +326,8 @@ public final class ClientItest {
             mc().options.languageCode = code;
             return mc().reloadResourcePacks();
         }).get(120, TimeUnit.SECONDS);
+        // Yükleme perdesi kalksın.
+        waitFor("yükleme perdesi", 30, () -> mc().gui.overlay() == null);
         Thread.sleep(1500);
     }
 

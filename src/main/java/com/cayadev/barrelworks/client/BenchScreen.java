@@ -38,6 +38,8 @@ public final class BenchScreen extends Screen {
     private static final int LEFT = 62;
     private static final int RIGHT = 128;
     private static final int CELL = 20;
+    /** Koyu silahlar koyu zeminde kaybolmasın. */
+    private static final int CELL_BACK = 0xFF3A4654;
 
     /** Tür başına son seçilen tarif, ekran kapanınca da hatırlanır. */
     private static final Map<Group, String> CHOSEN = new EnumMap<>(Group.class);
@@ -129,7 +131,7 @@ public final class BenchScreen extends Screen {
     /** @param i 0 bir, 1 beş, 2 elden geldiğince */
     private Box make(int i) {
         int x = left() + W - RIGHT + 2;
-        return i == 0 ? new Box(x, top() + H - 27, RIGHT - 54, 19) : new Box(x + RIGHT - 52 + (i - 1) * 23, top() + H - 27, 21, 19);
+        return i == 0 ? new Box(x, top() + H - 27, RIGHT - 62, 19) : new Box(x + RIGHT - 60 + (i - 1) * 27, top() + H - 27, 25, 19);
     }
 
     private Box upgrade() {
@@ -302,7 +304,7 @@ public final class BenchScreen extends Screen {
             boolean on = recipe == chosen;
             boolean ready = open && times(recipe.costs()) > 0;
             GunUi.cut(g, box.x(), box.y(), box.w(), box.h(), on ? GunUi.ACCENT : ready ? GunUi.GOOD : GunUi.LINE);
-            GunUi.cut(g, box.x() + 1, box.y() + 1, box.w() - 2, box.h() - 2, on ? 0xFF1C3A4A : box.over(mouseX, mouseY) ? GunUi.BOX_HOVER : GunUi.BOX);
+            GunUi.cut(g, box.x() + 1, box.y() + 1, box.w() - 2, box.h() - 2, on ? 0xFF1C3A4A : box.over(mouseX, mouseY) ? GunUi.BOX_HOVER : CELL_BACK);
             g.fakeItem(Workbench.result(recipe), box.x() + 1, box.y() + 1);
             if (!open) {
                 g.fill(box.x() + 1, box.y() + 1, box.x() + box.w() - 1, box.y() + box.h() - 1, 0xB010151C);
@@ -328,7 +330,7 @@ public final class BenchScreen extends Screen {
             Box box = cell(i);
             boolean on = worn.get(i) == chosen;
             GunUi.cut(g, box.x(), box.y(), box.w(), box.h(), on ? GunUi.ACCENT : GunUi.LINE);
-            GunUi.cut(g, box.x() + 1, box.y() + 1, box.w() - 2, box.h() - 2, on ? 0xFF1C3A4A : box.over(mouseX, mouseY) ? GunUi.BOX_HOVER : GunUi.BOX);
+            GunUi.cut(g, box.x() + 1, box.y() + 1, box.w() - 2, box.h() - 2, on ? 0xFF1C3A4A : box.over(mouseX, mouseY) ? GunUi.BOX_HOVER : CELL_BACK);
             ItemStack stack = inventory.getItem(worn.get(i));
             g.fakeItem(stack, box.x() + 1, box.y() + 1);
             if (box.over(mouseX, mouseY)) {
@@ -363,6 +365,7 @@ public final class BenchScreen extends Screen {
         int w = W - LEFT - RIGHT - 16;
         int y = top() + 27;
         GunUi.cut(g, x, y, w, 72, GunUi.BOX);
+        GunUi.cut(g, x + 3, y + 11, 50, 50, CELL_BACK);
         g.pose().pushMatrix();
         g.pose().translate(x + 4, y + 12);
         g.pose().scale(3F, 3F);
