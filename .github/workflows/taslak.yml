@@ -10,7 +10,7 @@ permissions:
 jobs:
   taslak:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -18,7 +18,12 @@ jobs:
           java-version: '25'
           distribution: temurin
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew build --console=plain
+      # Desteklenen her Minecraft sürümü için bir dosya.
+      - run: |
+          for dosya in surumler/*.properties; do
+            ./gradlew build -Pmc="$(basename "$dosya" .properties)" --console=plain
+          done
+          ls -l build/libs
       - name: Taslağı hazırla
         env:
           GH_TOKEN: ${{ github.token }}

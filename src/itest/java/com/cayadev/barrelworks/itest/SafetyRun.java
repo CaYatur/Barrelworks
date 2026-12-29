@@ -311,6 +311,7 @@ final class SafetyRun {
             a.player.setXRot(-60);
         });
         d.ticks(20);
+        long from = System.nanoTime();
         for (int i = 0; i < 20; i++) {
             d.run(() -> {
                 for (int k = 0; k < 100; k++) {
@@ -320,7 +321,9 @@ final class SafetyRun {
             d.ticks(1);
         }
         int fired = d.get(() -> 31 - GunItem.state(a.player.getMainHandItem()).totalRounds());
-        d.check("istek yağmuru silahı hızlandırmaz: 1 saniyede " + fired, fired <= 14);
+        double seconds = (System.nanoTime() - from) / 1e9;
+        // Saniyede on bir atış, üstüne sunucunun ağ gecikmesine tanıdığı pay.
+        d.check("istek yağmuru silahı hızlandırmaz: " + Math.round(seconds * 10) / 10.0 + " saniyede " + fired, fired <= Gun.TK4.rpm() / 60.0 * seconds + 3);
     }
 
     // --- Yüklü dünyanın dışı

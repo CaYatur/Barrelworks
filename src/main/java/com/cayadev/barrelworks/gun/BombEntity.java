@@ -45,6 +45,7 @@ public final class BombEntity extends Entity implements ItemSupplier {
     private UUID ownerId;
     private int fuse = 50;
     private int bounces;
+    private boolean breaks = true;
     /** Dönüşü yalnız görüntüdür. */
     public float spin;
     public float spinO;
@@ -58,6 +59,7 @@ public final class BombEntity extends Entity implements ItemSupplier {
         entity.entityData.set(KIND, bomb.ordinal());
         entity.ownerId = thrower.getUUID();
         entity.fuse = bomb.fuse();
+        entity.breaks = thrower.mayBuild();
         Vec3 look = thrower.getLookAngle();
         Vec3 eye = thrower.getEyePosition();
         // Duvara yapışık atınca duvarın içinde doğmasın.
@@ -99,6 +101,7 @@ public final class BombEntity extends Entity implements ItemSupplier {
         entityData.set(KIND, Math.clamp(input.getIntOr("Kind", 0), 0, Bomb.values().length - 1));
         entityData.set(BURNING, input.getBooleanOr("Burning", false));
         fuse = input.getIntOr("Fuse", 40);
+        breaks = input.getBooleanOr("Breaks", true);
         String owner = input.getStringOr("Owner", "");
         ownerId = owner.isEmpty() ? null : UUID.fromString(owner);
     }
@@ -108,6 +111,7 @@ public final class BombEntity extends Entity implements ItemSupplier {
         output.putInt("Kind", bomb().ordinal());
         output.putBoolean("Burning", burning());
         output.putInt("Fuse", fuse);
+        output.putBoolean("Breaks", breaks);
         if (ownerId != null) {
             output.putString("Owner", ownerId.toString());
         }
@@ -210,7 +214,7 @@ public final class BombEntity extends Entity implements ItemSupplier {
                 }
             }
         }
-        if (BarrelworksConfig.GRENADES_BREAK_BLOCKS.get() && (thrower == null || thrower.mayBuild())) {
+        if (BarrelworksConfig.GRENADES_BREAK_BLOCKS.get() && breaks) {
             level.explode(this, source, RocketEntity.BLOCKS_ONLY, at.x, at.y, at.z, 2.4F, false, Level.ExplosionInteraction.TNT);
         }
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 4, 1.05F);

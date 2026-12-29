@@ -45,6 +45,8 @@ public final class RocketEntity extends Entity implements ItemSupplier {
 
     private UUID ownerId;
     private int life = 100;
+    /** Atan blok kırabiliyordu; o çıksa da macera modundaki oyuncunun roketi blok kırmaz. */
+    private boolean breaks = true;
 
     public RocketEntity(EntityType<? extends RocketEntity> type, Level level) {
         super(type, level);
@@ -53,6 +55,7 @@ public final class RocketEntity extends Entity implements ItemSupplier {
     public static RocketEntity spawn(ServerLevel level, ServerPlayer shooter) {
         RocketEntity rocket = new RocketEntity(ModEntities.RK7_ROCKET.get(), level);
         rocket.ownerId = shooter.getUUID();
+        rocket.breaks = shooter.mayBuild();
         Vec3 eye = shooter.getEyePosition();
         Vec3 look = shooter.getLookAngle().normalize();
         rocket.setPos(eye.x + look.x * 1.1, eye.y - 0.08 + look.y * 1.1, eye.z + look.z * 1.1);
@@ -80,11 +83,13 @@ public final class RocketEntity extends Entity implements ItemSupplier {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         this.life = input.getIntOr("Life", 80);
+        this.breaks = input.getBooleanOr("Breaks", true);
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         output.putInt("Life", this.life);
+        output.putBoolean("Breaks", breaks);
     }
 
     @Override
@@ -141,7 +146,7 @@ public final class RocketEntity extends Entity implements ItemSupplier {
             }
         }
         level.explode(this, Guns.rocket(level, this, shooter), BLOCKS_ONLY, at.x, at.y, at.z, BLAST, false,
-                BarrelworksConfig.ROCKET_BREAKS_BLOCKS.get() && (shooter == null || shooter.mayBuild()) ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
+                BarrelworksConfig.ROCKET_BREAKS_BLOCKS.get() && breaks ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 5.0F, 0.72F);
         level.sendParticles(new DustParticleOptions(0xFF6A1A, 1.8F), at.x, at.y + 0.4, at.z, 30, 1.8, 1.2, 1.8, 0.08);
     }

@@ -9,6 +9,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 /** Hedef kuklasını yere koyar. */
 public final class TargetDummyItem extends Item {
@@ -21,6 +22,9 @@ public final class TargetDummyItem extends Item {
         Level level = context.getLevel();
         if (!level.isClientSide() && level instanceof ServerLevel sl) {
             BlockPos pos = context.getClickedPos().relative(context.getClickedFace());
+            if (!sl.noCollision(ModEntities.TARGET_DUMMY.get().getDimensions().makeBoundingBox(Vec3.atBottomCenterOf(pos)))) {
+                return InteractionResult.FAIL;
+            }
             TargetDummyEntity dummy = new TargetDummyEntity(ModEntities.TARGET_DUMMY.get(), sl);
             float yaw = context.getPlayer() != null ? context.getPlayer().getYRot() + 180F : 0F;
             dummy.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
