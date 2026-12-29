@@ -19,6 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.illager.Pillager;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -123,7 +124,9 @@ public final class LongRun {
                 bot.respawn();
             }
             bot.player.setGameMode(GameType.CREATIVE);
-            shots += GunItem.of(bot.player.getMainHandItem()) == null ? 0 : GunItem.state(bot.player.getMainHandItem()).fired();
+            // Yaratıcıda silah yıpranmaz; atış şarjörden eksilenle sayılır.
+            ItemStack held = bot.player.getMainHandItem();
+            shots += GunItem.of(held) == null ? 0 : Math.max(0, GunItem.state(GunItem.full(GunItem.of(held))).totalRounds() - GunItem.state(held).totalRounds());
             // Her seferinde başka silah; rokete sıra az gelir.
             Gun gun = Gun.values()[random.nextInt(Gun.values().length)];
             bot.player.setItemInHand(InteractionHand.MAIN_HAND, GunItem.full(gun.isLauncher() && step % 10 != 0 ? Gun.LT60 : gun));
