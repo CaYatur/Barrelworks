@@ -1,0 +1,37 @@
+name: Oyun arayüzüne bak
+
+# Elle çalıştırılır. Oyunun dosyasına ulaşamayan bir ortamda sınıfların imzalarını günlüğe yazar.
+on:
+  workflow_dispatch:
+    inputs:
+      siniflar:
+        description: 'Boşlukla ayrılmış tam sınıf adları'
+        required: true
+      ara:
+        description: 'Sınıf adlarında aranacak düzenli ifade'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  bak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - env:
+          SINIFLAR: ${{ inputs.siniflar }}
+          ARA: ${{ inputs.ara }}
+        run: |
+          ./gradlew createMinecraftArtifacts --console=plain > /dev/null 2>&1 || ./gradlew :core:classes compileJava --console=plain > /dev/null 2>&1 || true
+          yol=$(find build/moddev "$HOME/.gradle/caches" -name '*.jar' ! -name '*sources*' | grep -Ei 'moddev|neoforge|fancymodloader|/bus|loader' | tr '\n' ':')
+          if [ -n "$ARA" ]; then echo "$yol" | tr ':' '\n' | while read -r j; do [ -f "$j" ] && unzip -Z1 "$j" | grep -E "$ARA" | grep '\.class$'; done | sort -u | head -200; fi
+          for s in $SINIFLAR; do echo "=== $s"; javap -protected -cp "$yol" "$s" || true; done

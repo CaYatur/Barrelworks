@@ -31,7 +31,7 @@ public final class Barrelworks {
         ModEntities.TYPES.register(modBus);
         modBus.addListener(ModEntities::attributes);
         modBus.addListener(ModPayloads::register);
-        container.registerConfig(ModConfig.Type.SERVER, BarrelworksConfig.SERVER);
+        container.registerConfig(ModConfig.Type.SYNCED, BarrelworksConfig.SERVER);
         container.registerConfig(ModConfig.Type.CLIENT, BarrelworksConfig.CLIENT);
         NeoForge.EVENT_BUS.register(Guns.class);
     }
