@@ -5,7 +5,14 @@ import com.cayadev.barrelworks.core.Attachment.Muzzle;
 import com.cayadev.barrelworks.core.Attachment.Optic;
 import com.cayadev.barrelworks.core.Attachment.Underbarrel;
 
-/** Bir silah eşyasının tam durumu: şarjör, namlu içi (+1), ateş modu ve 4 eklenti yuvası. */
+/**
+ * Bir silah eşyasının tam durumu.
+ *
+ * @param round  silahtaki merminin çeşidi; bir silahta aynı anda tek çeşit bulunur
+ * @param pick   oyuncunun istediği çeşit, sonraki doldurmada takılır
+ * @param fired  son onarımdan beri atılan mermi
+ * @param charge gece ve termal dürbünün kalan pili, saniye
+ */
 public record GunState(
         int loaded,
         boolean chambered,
@@ -13,8 +20,15 @@ public record GunState(
         Optic optic,
         Muzzle muzzle,
         Mag mag,
-        Underbarrel underbarrel
+        Underbarrel underbarrel,
+        Round round,
+        Round pick,
+        int fired,
+        int charge
 ) {
+    /** Dürbün pilinin bir kızıltaşla dolduğu süre, saniye. */
+    public static final int CHARGE = 60;
+
     public GunState {
         loaded = Math.max(0, loaded);
         fireMode = fireMode == null ? FireMode.SEMI : fireMode;
@@ -22,6 +36,10 @@ public record GunState(
         muzzle = muzzle == null ? Muzzle.NONE : muzzle;
         mag = mag == null ? Mag.STANDARD : mag;
         underbarrel = underbarrel == null ? Underbarrel.NONE : underbarrel;
+        round = round == null ? Round.BALL : round;
+        pick = pick == null ? Round.BALL : pick;
+        fired = Math.max(0, fired);
+        charge = Math.max(0, charge);
     }
 
     public static GunState defaultFor(Gun gun) {
@@ -32,8 +50,21 @@ public record GunState(
                 gun.defaultOptic(),
                 Muzzle.NONE,
                 Mag.STANDARD,
-                Underbarrel.NONE
+                Underbarrel.NONE,
+                Round.BALL,
+                Round.BALL,
+                0,
+                0
         );
+    }
+
+    /** Tezgâhtan çıkan silah boştur. */
+    public static GunState emptyFor(Gun gun) {
+        return defaultFor(gun).withAmmo(0, false);
+    }
+
+    private GunState with(int loaded, boolean chambered, FireMode fireMode, Optic optic, Muzzle muzzle, Mag mag, Underbarrel underbarrel) {
+        return new GunState(loaded, chambered, fireMode, optic, muzzle, mag, underbarrel, round, pick, fired, charge);
     }
 
     /** Eklentiyle birlikte efektif şarjör kapasitesi (namlu içi +1 hariç). */
@@ -106,9 +137,9 @@ public record GunState(
             if (chambered) {
                 if (loaded > 0) {
                     // Namlu içi ateşlendi, şarjörden yeni mermi namluya sürüldü.
-                    return new GunState(loaded - 1, true, fireMode, optic, muzzle, mag, underbarrel);
+                    return with(loaded - 1, true, fireMode, optic, muzzle, mag, underbarrel);
                 }
-                return new GunState(0, false, fireMode, optic, muzzle, mag, underbarrel);
+                return with(0, false, fireMode, optic, muzzle, mag, underbarrel);
             }
             if (loaded > 0) {
                 // Namlusu boş kalmış silah: bir mermi sürülüp atılır, varsa sıradaki namluya girer.
@@ -116,7 +147,7 @@ public record GunState(
             }
             return this;
         }
-        return new GunState(Math.max(0, loaded - 1), false, fireMode, optic, muzzle, mag, underbarrel);
+        return with(Math.max(0, loaded - 1), false, fireMode, optic, muzzle, mag, underbarrel);
     }
 
     /** Şarjör ve namlu birlikte en çok kaç mermi alır. Namluda mermi varken bir fazlası sığar. */
@@ -147,31 +178,48 @@ public record GunState(
     public GunState addOneShell(Gun gun) {
         int cap = effectiveClip(gun);
         int next = Math.min(cap, loaded + 1);
-        return new GunState(next, false, fireMode, optic, muzzle, mag, underbarrel);
+        return with(next, false, fireMode, optic, muzzle, mag, underbarrel);
     }
 
     public GunState withAmmo(int nextLoaded, boolean nextChambered) {
-        return new GunState(nextLoaded, nextChambered, fireMode, optic, muzzle, mag, underbarrel);
+        return with(nextLoaded, nextChambered, fireMode, optic, muzzle, mag, underbarrel);
     }
 
     public GunState withFireMode(FireMode next) {
-        return new GunState(loaded, chambered, next, optic, muzzle, mag, underbarrel);
+        return with(loaded, chambered, next, optic, muzzle, mag, underbarrel);
     }
 
     public GunState withOptic(Optic next) {
-        return new GunState(loaded, chambered, fireMode, next, muzzle, mag, underbarrel);
+        return with(loaded, chambered, fireMode, next, muzzle, mag, underbarrel);
     }
 
     public GunState withMuzzle(Muzzle next) {
-        return new GunState(loaded, chambered, fireMode, optic, next, mag, underbarrel);
+        return with(loaded, chambered, fireMode, optic, next, mag, underbarrel);
     }
 
     public GunState withMag(Gun gun, Mag next) {
-        GunState updated = new GunState(loaded, chambered, fireMode, optic, muzzle, next, underbarrel);
+        GunState updated = with(loaded, chambered, fireMode, optic, muzzle, next, underbarrel);
         return updated.withAmmo(Math.min(updated.loaded, updated.effectiveClip(gun)), updated.chambered);
     }
 
     public GunState withUnderbarrel(Underbarrel next) {
-        return new GunState(loaded, chambered, fireMode, optic, muzzle, mag, next);
+        return with(loaded, chambered, fireMode, optic, muzzle, mag, next);
+    }
+
+    /** Şarjöre bu çeşit takıldı. */
+    public GunState withRound(Round next) {
+        return new GunState(loaded, chambered, fireMode, optic, muzzle, mag, underbarrel, next, pick, fired, charge);
+    }
+
+    public GunState withPick(Round next) {
+        return new GunState(loaded, chambered, fireMode, optic, muzzle, mag, underbarrel, round, next, fired, charge);
+    }
+
+    public GunState withFired(int next) {
+        return new GunState(loaded, chambered, fireMode, optic, muzzle, mag, underbarrel, round, pick, next, charge);
+    }
+
+    public GunState withCharge(int next) {
+        return new GunState(loaded, chambered, fireMode, optic, muzzle, mag, underbarrel, round, pick, fired, next);
     }
 }

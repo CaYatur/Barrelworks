@@ -101,7 +101,7 @@ public final class GunViewmodelRenderer {
         Batch body = new Batch();
         for (GunModels.Part part : model.parts) {
             if (at.hidden.contains(part.name()) || part.name().equals("shell") && !at.moved.containsKey("shell")
-                    || part.name().equals("muzzle") && state.muzzle() != Muzzle.NONE && !gun.isLauncher()) {
+                    || part.name().equals("muzzle") && state.muzzle() != Muzzle.NONE && gun.takesParts()) {
                 continue;
             }
             Mat move = at.moved.get(part.name());
@@ -130,7 +130,7 @@ public final class GunViewmodelRenderer {
             float size = gun.sidearm() ? .72F : 1F;
             attach(fitted, extra, "suppressor", at.gun.move(muzzle[0], muzzle[1], muzzle[2]).scale(size, size, size), light);
             tip -= 7.3F * size;
-        } else if (state.muzzle() == Muzzle.COMPENSATOR && !gun.isLauncher()) {
+        } else if (state.muzzle() == Muzzle.COMPENSATOR && gun.takesParts()) {
             attach(fitted, extra, "compensator", at.gun.move(muzzle[0], muzzle[1], muzzle[2]), light);
             tip -= 2.5F;
         }

@@ -43,7 +43,11 @@ public final class DamageTable {
 
     /** Canı dolu oyuncuyu deviren atış sayısı. */
     public static int shotsToKill(Gun gun, double distance, HitZone zone, double protection) {
-        double each = shot(gun, distance, zone) * BulletArmor.passes(protection, gun.ammo().penetration());
+        return shotsToKill(gun, Round.BALL, distance, zone, protection);
+    }
+
+    public static int shotsToKill(Gun gun, Round round, double distance, HitZone zone, double protection) {
+        double each = shot(gun, distance, zone) * round.damage() * round.passes(gun.ammo(), protection);
         return (int) Math.ceil(FULL_HEALTH / each - 1e-6);
     }
 

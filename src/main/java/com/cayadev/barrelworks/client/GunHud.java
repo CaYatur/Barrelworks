@@ -1,11 +1,13 @@
 package com.cayadev.barrelworks.client;
 
 import com.cayadev.barrelworks.Barrelworks;
+import com.cayadev.barrelworks.core.AmmoRules;
 import com.cayadev.barrelworks.core.Attachment;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.GunState;
+import com.cayadev.barrelworks.core.Round;
 import com.cayadev.barrelworks.gun.GunItem;
-import com.cayadev.barrelworks.item.ModItems;
+import com.cayadev.barrelworks.gun.Supply;
 import com.cayadev.barrelworks.net.CombatEventPayload;
 import com.cayadev.barrelworks.net.GunPayload;
 import java.util.ArrayList;
@@ -245,13 +247,20 @@ public final class GunHud {
                 BarrelworksClient.RELOAD.getTranslatedKeyMessage().getString()), time);
         float age = time - drawnAt;
         if (age < HINT_TICKS) {
-            GunPanel.hints(g, font, w, h, GunUi.tr("barrelworks.hud.keys", BarrelworksClient.REFIT.getTranslatedKeyMessage().getString(),
-                    BarrelworksClient.FIRE_MODE.getTranslatedKeyMessage().getString()), Math.min(1, (HINT_TICKS - age) / 15F));
+            String parts = BarrelworksClient.REFIT.getTranslatedKeyMessage().getString();
+            String mode = BarrelworksClient.FIRE_MODE.getTranslatedKeyMessage().getString();
+            GunPanel.hints(g, font, w, h, held.ammo().varied()
+                    ? GunUi.tr("barrelworks.hud.keys_round", BarrelworksClient.ROUND.getTranslatedKeyMessage().getString(), parts, mode)
+                    : GunUi.tr("barrelworks.hud.keys", parts, mode), Math.min(1, (HINT_TICKS - age) / 15F));
         }
     }
 
     private static int reserve(LocalPlayer player, Gun gun) {
-        return player.getInventory().countItem(ModItems.ammo(gun.ammo()));
+        GunState state = GunItem.state(player.getMainHandItem());
+        int[] counts = Supply.counts(player.getInventory(), gun.ammo());
+        // Doldurunca hangi çeşit takılacaksa onun sayısı.
+        Round round = state == null ? Round.BALL : AmmoRules.choose(gun, state, false, counts);
+        return round == null ? 0 : counts[round.ordinal()];
     }
 
     /** Panellerin akıcı kısmı: yeni gelen mermi ve tuş ipucunun süresi. */

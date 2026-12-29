@@ -13,5 +13,6 @@ public final class ModPayloads {
         registrar.playToClient(CombatEventPayload.TYPE, CombatEventPayload.CODEC);
         registrar.playToServer(ActionPayload.TYPE, ActionPayload.CODEC, ActionPayload::handle);
         registrar.playToServer(RefitPayload.TYPE, RefitPayload.CODEC, RefitPayload::handle);
+        registrar.playToServer(BenchPayload.TYPE, BenchPayload.CODEC, BenchPayload::handle);
     }
 }

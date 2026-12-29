@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "esya0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_ingot"
+          }
+        ]
+      }
+    },
+    "tarif": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "barrelworks:gun_bench"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "esya0",
+      "tarif"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "barrelworks:gun_bench"
+    ]
+  }
+}

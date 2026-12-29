@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * On bir silah ve bütün sayıları. Hasar can puanıdır; iki puan bir kalptir.
+ * On bir silah, iki toplama silah ve bütün sayıları. Hasar can puanıdır; iki puan bir kalptir.
  *
  * <p>Hasar yakın mesafeye kadar tam işler, sonra uzak mesafeye kadar düzgün azalır ve orada kalır. Pompalıda sayı sekiz
  * saçmanın toplamıdır.
@@ -22,7 +22,10 @@ public enum Gun {
     DM14(WeaponClass.DMR, Ammo.WARSAW_762, 13, 11, 50, 120, 14, 7, 44, 56, 0, 168, 290, 3.2, 2.4, 0.14, 1, 2.5, 2.25F, 0.42F, 280, true, List.of(FireMode.SEMI), Optic.SCOPE_2X),
     KX338(WeaponClass.SNIPER, Ammo.MAGNUM_338, 32, 28, 80, 200, 5, 28, 54, 68, 0, 220, 380, 2.4, 3.6, 0.05, 1, 2.5, 4.2F, 0.5F, 46, true, List.of(FireMode.SEMI), Optic.SCOPE_4X),
     LT60(WeaponClass.LMG, Ammo.NATO_556, 7.5, 6, 35, 90, 75, 3, 74, 92, 0, 136, 245, 3.8, 3.1, 0.28, 1, 2.5, 1.32F, 0.56F, 720, false, List.of(FireMode.AUTO), Optic.IRON),
-    RK7(WeaponClass.LAUNCHER, Ammo.ROCKET, 30, 30, 0, 1, 1, 40, 64, 64, 0, 140, 44, 4.8, 1.2, 0.45, 1, 1.0, 5.2F, 0.85F, 20, false, List.of(FireMode.SEMI), Optic.IRON);
+    RK7(WeaponClass.LAUNCHER, Ammo.ROCKET, 30, 30, 0, 1, 1, 40, 64, 64, 0, 140, 44, 4.8, 1.2, 0.45, 1, 1.0, 5.2F, 0.85F, 20, false, List.of(FireMode.SEMI), Optic.IRON),
+    // Toplama silahlar: demirden önce, sıradan çalışma masasında yapılır. Zayıf ve yavaştır, eklenti almaz.
+    BT1(WeaponClass.PISTOL, Ammo.NINE_MM, 6, 3, 6, 18, 1, 20, 44, 44, 0, 32, 95, 5.0, 2.4, 0.5, 1, 2.0, 3.4F, 0.8F, 60, false, List.of(FireMode.SEMI), Optic.IRON),
+    CT2(WeaponClass.SHOTGUN, Ammo.SHELL, 18, 5, 5, 14, 2, 8, 62, 62, 0, 36, 110, 6.5, 6.2, 0.7, 8, 1.5, 4.6F, 1.1F, 150, false, List.of(FireMode.SEMI), Optic.IRON);
 
     public enum WeaponClass {
         PISTOL, SMG, RIFLE, SHOTGUN, DMR, SNIPER, LMG, LAUNCHER;
@@ -234,16 +237,31 @@ public enum Gun {
         return this == RK7;
     }
 
+    /** Çalışma masasında yapılan ilkel silah. */
+    public boolean makeshift() {
+        return this == BT1 || this == CT2;
+    }
+
+    /** Namlu, şarjör ve öteki yuvalarına eklenti takılır mı. */
+    public boolean takesParts() {
+        return !isLauncher() && !makeshift();
+    }
+
+    /** Namlusu ortadan kırılarak dolan silah. */
+    public boolean breakAction() {
+        return makeshift();
+    }
+
     public boolean supportsSuppressor() {
-        return this != RK7 && this != PG12 && this != LT60;
+        return takesParts() && this != PG12 && this != LT60;
     }
 
     public boolean supportsUnderbarrel() {
-        return weaponClass != WeaponClass.PISTOL && this != RK7;
+        return weaponClass != WeaponClass.PISTOL && takesParts();
     }
 
     public boolean supportsOptic(Optic optic) {
-        if (this == RK7) {
+        if (!takesParts()) {
             return optic == Optic.IRON;
         }
         if (weaponClass == WeaponClass.PISTOL) {

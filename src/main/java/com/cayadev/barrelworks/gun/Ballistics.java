@@ -6,6 +6,7 @@ import com.cayadev.barrelworks.core.BallisticsMath;
 import com.cayadev.barrelworks.core.BallisticsMath.HitZone;
 import com.cayadev.barrelworks.core.Cover;
 import com.cayadev.barrelworks.core.Gun;
+import com.cayadev.barrelworks.core.Round;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -70,9 +71,9 @@ final class Ballistics {
      * @param seen  her oyuncunun, ateş edenin gördüğü andaki kutusu
      * @param marks merminin iz bıraktığı yüzeyler buraya eklenir
      */
-    static ShotHit trace(ServerLevel level, ServerPlayer shooter, Gun gun, Vec3 eye, Vec3 dir, Map<UUID, AABB> seen, List<BlockHitResult> marks) {
+    static ShotHit trace(ServerLevel level, ServerPlayer shooter, Gun gun, Round round, Vec3 eye, Vec3 dir, Map<UUID, AABB> seen, List<BlockHitResult> marks) {
         double step = gun.range() / (double) STEPS;
-        double power = gun.ammo().power();
+        double power = round.power(gun.ammo());
         double spent = 0;
         Vec3 from = eye;
         for (int s = 1; s <= STEPS; s++) {

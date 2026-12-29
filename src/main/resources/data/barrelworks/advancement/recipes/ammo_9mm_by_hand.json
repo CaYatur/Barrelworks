@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "esya0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_bt1"
+          }
+        ]
+      }
+    },
+    "esya1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:gunpowder"
+          }
+        ]
+      }
+    },
+    "tarif": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "barrelworks:ammo_9mm_by_hand"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "esya0",
+      "esya1",
+      "tarif"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "barrelworks:ammo_9mm_by_hand"
+    ]
+  }
+}

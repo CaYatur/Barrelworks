@@ -385,6 +385,62 @@ def rk7():
     return m
 
 
+def bt1():
+    """Toplama boru tabanca: bakır boru, kelepçe, tahta kabza. Namlu ortadan kırılıp tek mermiyle dolar."""
+    m = Model('bt1'); s = 'dsteel'; w = 'wood'
+    # namlu grubu (kırılan parça)
+    m.cyl('barrel', .52, -8.4, -.3, 'copper', y=.35)
+    m.cyl('barrel', .60, -8.6, -8.1, 'copper', y=.35); m.cyl('barrel', .30, -8.66, -8.5, 'dark', y=.35)
+    m.cyl('barrel', .66, -1.9, -.3, s, y=.35)
+    for z in (-6.7, -4.2):
+        m.cyl('barrel', .62, z, z + .42, 'steel', y=.35); m.bx('barrel', .5, .95, .16, .54, z + .02, z + .4, 'steel')
+    m.b('barrel', 1.1, -.75, .05, -6.0, -1.2, w, paint=[('side', -5.6, -.45, -1.6, -.36, .6)])
+    m.b('barrel', .16, .8, 1.32, -8.3, -8.0, s); m.b('barrel', .12, 1.2, 1.31, -8.0, -7.95, 'white', glow=False)
+    # gövde
+    m.cb('body', 1.34, -1.1, 1.0, -.3, 2.5, s, .2, paint=[('side', -.2, -.55, 2.4, -.46, .6)])
+    m.b('body', 1.44, -.25, .25, .5, 1.0, 'steel'); m.b('body', 1.44, -.8, -.45, 1.5, 1.85, 'steel')
+    m.b('body', .9, -1.3, -.6, -1.0, .2, s)
+    m.b('hammer', .34, .6, 1.62, 2.3, 2.75, 'steel', rot=('x', -24, (0, .6, 2.4))); m.b('hammer', .5, 1.5, 1.72, 2.6, 3.1, 'steel', rot=('x', -24, (0, .6, 2.4)))
+    m.pair('iron', .14, .42, .95, 1.36, 1.5, 1.8, s)
+    trigger(m, -1.7, 1.0, -1.05, 1.6, w=.45, mat=s, tz=-.4, tm='steel')
+    r = ('x', -24, (0, -1.0, 1.0))
+    m.b('body', 1.16, -4.7, -.7, .9, 2.7, w, rot=r, paint=[('side', -9, -4.4, 9, -4.3, .6)]); m.b('body', .9, -4.5, -.9, .76, .95, w, rot=r); m.b('body', .9, -4.4, -.8, 2.66, 2.85, w, rot=r)
+    for y in (-1.8, -2.5, -3.2): m.b('body', 1.24, y - .5, y - .2, .86, 2.76, 'dtan', rot=r)
+    m.cyl('shell', .32, -1.4, .0, 'brass', y=.35); m.cyl('shell', .38, -.12, .0, 'copper', y=.35)
+    m.anchor = dict(muzzle=(0, .35, -8.7), optic=(0, 1.0, 1.2), iron=(0, 1.3, 1.65), under=(0, -.8, -3.4), laser=(.6, -.3, -3.4),
+                    eject=(.6, .6, -.4), rhand=(0, -3.2, 2.2), lhand=(-.5, -3.4, 1.3), mag=(0, -1.4, .6), charge=(0, 1.5, 2.8), hinge=(0, -.9, -.4), hip=(3.6, -4.2, -11.5))
+    return m
+
+
+def ct2():
+    """Toplama çift namlulu: yan yana iki boru, kaba tahta dipçik, bez sargı."""
+    m = Model('ct2'); s = 'dsteel'; w = 'wood'
+    for x in (-.53, .53):
+        m.cyl('barrel', .52, -19.6, -1.4, 'steel', y=.45, x=x); m.cyl('barrel', .32, -19.68, -19.4, 'dark', y=.45, x=x)
+        m.cyl('shell', .40, -3.6, -1.5, 'red', y=.45, x=x); m.cyl('shell', .47, -1.66, -1.4, 'brass', y=.45, x=x)
+    m.b('barrel', .3, .72, .98, -19.4, -1.6, s)
+    for z in (-19.2, -13.4): m.b('barrel', 2.24, -.16, 1.08, z, z + .5, 'copper')
+    m.b('barrel', 2.1, -.3, 1.1, -2.4, -1.4, s)
+    m.cb('barrel', 1.9, -1.25, .1, -12.2, -3.4, w, .28, paint=[('side', -11.6, -.7, -4.0, -.6, .6)])
+    for i in range(5): m.b('barrel', 2.0, -1.32, .12, -11.4 + i * .62, -10.95 + i * .62, 'dtan')
+    m.b('barrel', .2, .95, 1.55, -19.2, -18.9, s); m.b('barrel', .2, 1.38, 1.56, -18.92, -18.86, 'rdot', glow=True)
+    # gövde
+    m.cb('body', 1.95, -1.5, 1.1, -1.4, 3.4, s, .28, paint=[('side', -1.2, -.9, 3.2, -.8, .65)])
+    m.b('body', 2.05, -1.1, -.6, -.9, -.4, 'steel'); m.b('body', 2.05, .1, .6, 2.1, 2.6, 'steel')
+    m.b('body', 1.3, -1.9, -1.2, -2.0, .2, s)
+    m.pair('hammer', .3, .66, 1.0, 1.75, 2.5, 3.0, 'steel'); m.b('body', .4, 1.05, 1.4, 1.2, 2.2, 'steel')
+    m.pair('iron', .16, .42, 1.05, 1.62, 1.5, 1.9, s)
+    trigger(m, -1.4, 1.7, -1.45, 1.7, mat=s, tm='steel'); m.b('trigger', .3, -2.6, -1.4, .4, .62, 'steel')
+    m.b('body', 1.3, -1.7, .2, 3.0, 7.6, w, rot=('x', 20, (0, -.2, 3.2)))
+    m.b('body', 1.26, -4.2, -2.0, 6.0, 7.4, w, rot=('x', 14, (0, -2.6, 6.6)))
+    m.cb('body', 1.5, -4.6, -1.5, 6.6, 13.8, w, .3, paint=[('side', 6.7, -3.0, 13.6, -2.9, .7)])
+    for i in range(4): m.b('body', 1.58, -4.66, -1.44, 7.4 + i * .7, 7.9 + i * .7, 'dtan')
+    m.b('body', 1.5, -5.4, -1.4, 13.6, 14.2, 'dsteel')
+    m.anchor = dict(muzzle=(0, .45, -19.7), optic=(0, 1.2, -.4), iron=(0, 1.55, 1.7), under=(0, -1.35, -10.0), laser=(1.0, .4, -6.6),
+                    eject=(1, 0, -1.4), rhand=(0, -3.0, 4.2), lhand=(0, -1.6, -8.0), mag=(0, -2.0, -1.4), charge=(.9, 0, 2.6), hinge=(0, -1.2, -1.2), hip=(4.0, -4.4, -8.4))
+    return m
+
+
 def attachments():
     """Eklentiler: orijin takıldığı nokta. Optiklerde y=0 ray üstü."""
     m = Model('eklenti'); s = 'dsteel'
@@ -422,5 +478,5 @@ def attachments():
     return m
 
 
-GUNS = dict(nt9=nt9, baron=baron, hm9=hm9, vx45=vx45, tk4=tk4, kz47=kz47, pg12=pg12, dm14=dm14, kx338=kx338, lt60=lt60, rk7=rk7)
-OPTIC = dict(nt9=None, baron=None, hm9=None, vx45=None, tk4=None, kz47=None, pg12=None, dm14='scope_2x', kx338='scope_4x', lt60=None, rk7=None)
+GUNS = dict(nt9=nt9, baron=baron, hm9=hm9, vx45=vx45, tk4=tk4, kz47=kz47, pg12=pg12, dm14=dm14, kx338=kx338, lt60=lt60, rk7=rk7, bt1=bt1, ct2=ct2)
+OPTIC = dict(nt9=None, baron=None, hm9=None, vx45=None, tk4=None, kz47=None, pg12=None, dm14='scope_2x', kx338='scope_4x', lt60=None, rk7=None, bt1=None, ct2=None)

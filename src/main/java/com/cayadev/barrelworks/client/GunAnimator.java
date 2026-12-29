@@ -494,6 +494,8 @@ public final class GunAnimator {
             case KX338 -> new double[] {.062, 6.0, 2.8};
             case LT60 -> new double[] {.020, 1.3, 1.5};
             case RK7 -> new double[] {.070, 5.0, 3.0};
+            case BT1 -> new double[] {.036, 8.4, 3.4};
+            case CT2 -> new double[] {.066, 8.6, 3.4};
         };
         double side = yaw >= 0 ? 1 : -1;
         KICK_BACK.kick(kick[0] * (1 - eased * .35));

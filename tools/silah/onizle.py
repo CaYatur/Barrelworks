@@ -1,6 +1,6 @@
 """Modelleri oyunsuz çizer: python3 onizle.py çıktı.png [silah...]"""
-import sys, numpy as np
-sys.path.insert(0, '/home/claude/render')
+import os, sys, numpy as np
+sys.path.insert(0, os.environ.get('CIZICI', '.'))
 import r
 from PIL import Image, ImageDraw, ImageFont
 from silahlar import GUNS, OPTIC, attachments

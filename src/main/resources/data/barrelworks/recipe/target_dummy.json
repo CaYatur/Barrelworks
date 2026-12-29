@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "SHS",
+    " P "
+  ],
+  "key": {
+    "R": "minecraft:red_dye",
+    "S": "minecraft:stick",
+    "H": "minecraft:hay_block",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "barrelworks:target_dummy",
+    "count": 1
+  }
+}

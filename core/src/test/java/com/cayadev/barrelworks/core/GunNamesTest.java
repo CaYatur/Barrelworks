@@ -52,6 +52,8 @@ class GunNamesTest {
         names.put(Gun.KX338, "KX-338");
         names.put(Gun.LT60, "LT-60");
         names.put(Gun.RK7, "RK-7");
+        names.put(Gun.BT1, "BT-1");
+        names.put(Gun.CT2, "CT-2");
         return names;
     }
 

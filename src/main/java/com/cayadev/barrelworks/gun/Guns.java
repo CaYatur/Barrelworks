@@ -2,19 +2,20 @@ package com.cayadev.barrelworks.gun;
 
 import com.cayadev.barrelworks.Barrelworks;
 import com.cayadev.barrelworks.BarrelworksConfig;
+import com.cayadev.barrelworks.bench.Workbench;
 import com.cayadev.barrelworks.core.AmmoRules;
 import com.cayadev.barrelworks.core.Attachment.Mag;
 import com.cayadev.barrelworks.core.Attachment.Muzzle;
 import com.cayadev.barrelworks.core.Attachment.Optic;
 import com.cayadev.barrelworks.core.Attachment.Underbarrel;
 import com.cayadev.barrelworks.core.BallisticsMath.HitZone;
-import com.cayadev.barrelworks.core.BulletArmor;
 import com.cayadev.barrelworks.core.DamageTable;
 import com.cayadev.barrelworks.core.FireClock;
 import com.cayadev.barrelworks.core.FireMode;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.GunState;
 import com.cayadev.barrelworks.core.ReloadTimeline;
+import com.cayadev.barrelworks.core.Round;
 import com.cayadev.barrelworks.core.SpreadModel;
 import com.cayadev.barrelworks.item.ModItems;
 import com.cayadev.barrelworks.item.ModSounds;
@@ -52,8 +53,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -99,6 +99,8 @@ public final class Guns {
         double speed;
         Vec3 lastPos;
         long adsSince;
+        /** Yere düşmeyi bekleyen boş kovan. */
+        int casings;
         boolean ads;
         GunPayload sent;
 
@@ -209,8 +211,13 @@ public final class Guns {
         player.sendOverlayMessage(Component.translatable("barrelworks.gun.disabled_here").withStyle(ChatFormatting.RED));
     }
 
-    private static int reserve(ServerPlayer player, Gun gun) {
-        return player.getInventory().countItem(ModItems.ammo(gun.ammo()));
+    /** Doldurunca takılacak mermi çeşidi; yedek yoksa null. */
+    private static Round choice(ServerPlayer player, Gun gun, GunState state) {
+        return AmmoRules.choose(gun, state, creative(player), Supply.counts(player.getInventory(), gun.ammo()));
+    }
+
+    private static int reserve(ServerPlayer player, Gun gun, Round round) {
+        return Supply.count(player.getInventory(), gun.ammo(), round);
     }
 
     private static boolean creative(ServerPlayer player) {
@@ -348,6 +355,28 @@ public final class Guns {
                 Component.translatable("barrelworks.firemode." + next.key())).withStyle(ChatFormatting.AQUA));
     }
 
+    /** Sıradaki mermi çeşidini ister; silah dolu bile olsa yeni çeşitle doldurmaya başlar. */
+    public void cycleRound(ServerPlayer player) {
+        ItemStack stack = player.getMainHandItem();
+        Gun gun = GunItem.of(stack);
+        if (gun == null || player.isSpectator() || !gun.ammo().varied()) {
+            return;
+        }
+        GunState state = GunItem.state(stack);
+        Round next = AmmoRules.next(gun, state, creative(player), Supply.counts(player.getInventory(), gun.ammo()));
+        if (next == state.pick()) {
+            player.sendOverlayMessage(Component.translatable("barrelworks.gun.no_other_round").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        GunItem.setState(stack, state.withPick(next));
+        hand(player).reloading = null;
+        player.sendOverlayMessage(Component.translatable("barrelworks.gun.round_set",
+                Component.translatable("barrelworks.round." + next.key())).withStyle(ChatFormatting.AQUA));
+        if (next != state.round()) {
+            reload(player);
+        }
+    }
+
     private static <T> T pick(T[] values, int index) {
         return index >= 0 && index < values.length ? values[index] : null;
     }
@@ -371,11 +400,11 @@ public final class Guns {
             }
             case 1 -> {
                 Muzzle muzzle = pick(Muzzle.values(), value);
-                yield muzzle != null && !gun.isLauncher() && (muzzle != Muzzle.SUPPRESSOR || gun.supportsSuppressor()) ? state.withMuzzle(muzzle) : state;
+                yield muzzle != null && gun.takesParts() && (muzzle != Muzzle.SUPPRESSOR || gun.supportsSuppressor()) ? state.withMuzzle(muzzle) : state;
             }
             case 2 -> {
                 Mag mag = pick(Mag.values(), value);
-                yield mag != null && !gun.isLauncher() ? state.withMag(gun, mag) : state;
+                yield mag != null && gun.takesParts() ? state.withMag(gun, mag) : state;
             }
             case 3 -> {
                 Underbarrel under = pick(Underbarrel.values(), value);
@@ -414,10 +443,12 @@ public final class Guns {
         GunState state = GunItem.state(stack);
         Hand hand = hand(player);
         dropStale(player, hand);
-        if (hand.reloading != null || state.room(gun) <= 0) {
+        Round round = choice(player, gun, state);
+        GunState ready = round == null ? state : AmmoRules.unloaded(state, round);
+        if (hand.reloading != null || ready.room(gun) <= 0) {
             return;
         }
-        if (!AmmoRules.canReload(gun, state, creative(player), reserve(player, gun))) {
+        if (round == null || !AmmoRules.canReload(gun, ready, creative(player), reserve(player, gun, round))) {
             player.sendOverlayMessage(Component.translatable("barrelworks.gun.no_ammo", new ItemStack(ModItems.ammo(gun.ammo())).getHoverName())
                     .withStyle(ChatFormatting.RED));
             dryFire(player, hand);
@@ -432,7 +463,7 @@ public final class Guns {
         hand.burstLeft = 0;
         if (gun.shellByShell()) {
             int each = state.effectiveShellTicks(gun);
-            hand.reloadEnd = clock + (long) state.room(gun) * each;
+            hand.reloadEnd = clock + (long) ready.room(gun) * each;
             hand.nextShell = clock + each;
         } else {
             hand.reloadEnd = clock + state.effectiveReloadTicks(gun, hand.tactical);
@@ -487,20 +518,29 @@ public final class Guns {
             return;
         }
         hand.reloading = null;
-        int rounds = AmmoRules.take(gun, state, creative(player), reserve(player, gun));
-        GunItem.setState(stack, state.reloaded(gun, creative(player) ? rounds : take(player, ModItems.ammo(gun.ammo()), rounds)));
+        Round round = choice(player, gun, state);
+        if (round == null) {
+            return;
+        }
+        // Çeşit değiştiyse silahtaki mermi çantaya döner.
+        GunState ready = AmmoRules.unloaded(state, round);
+        if (ready != state && !creative(player) && state.totalRounds() > 0) {
+            Workbench.give(player, new ItemStack(ModItems.ammo(gun.ammo(), state.round()), state.totalRounds()));
+        }
+        int rounds = creative(player) ? ready.room(gun) : Supply.take(player.getInventory(), gun.ammo(), round, ready.room(gun));
+        GunItem.setState(stack, ready.reloaded(gun, rounds));
     }
 
     /** Pompalıya tek fişek. Ateş edilerek kesilebilir, takılan fişek takılı kalır. */
     private static void shell(ServerPlayer player, Hand hand, ItemStack stack, Gun gun, GunState state, long clock) {
-        if (state.room(gun) <= 0 || !creative(player) && take(player, ModItems.ammo(gun.ammo()), 1) == 0) {
+        if (state.room(gun) <= 0 || !creative(player) && Supply.take(player.getInventory(), gun.ammo(), Round.BALL, 1) == 0) {
             hand.reloading = null;
             return;
         }
         GunState next = state.addOneShell(gun);
         GunItem.setState(stack, next);
         sound(player, ModSounds.SHOTGUN_SHELL.get(), 0.8F, 0.97F + player.getRandom().nextFloat() * 0.08F);
-        if (AmmoRules.canReload(gun, next, creative(player), reserve(player, gun))) {
+        if (AmmoRules.canReload(gun, next, creative(player), reserve(player, gun, Round.BALL))) {
             hand.nextShell = clock + state.effectiveShellTicks(gun);
             return;
         }
@@ -508,18 +548,6 @@ public final class Guns {
         if (!hand.tactical) {
             sound(player, ModSounds.SHOTGUN_PUMP.get(), 0.85F, 1.0F);
         }
-    }
-
-    /** Envanterden en çok bu kadar mermi alır, aldığını döner. */
-    private static int take(ServerPlayer player, Item item, int wanted) {
-        Inventory inventory = player.getInventory();
-        int left = wanted;
-        for (int i = 0; i < inventory.getContainerSize() && left > 0; i++) {
-            if (inventory.getItem(i).is(item)) {
-                left -= inventory.removeItem(i, left).getCount();
-            }
-        }
-        return wanted - left;
     }
 
     // --- Atış
@@ -618,7 +646,7 @@ public final class Guns {
             double radius = gun.pellets() > 1 && i == 0 ? 0 : Math.tan(Math.toRadians(spread)) * Math.sqrt(level.getRandom().nextDouble());
             Vec3 dir = look.add(right.scale(Math.cos(angle) * radius)).add(up.scale(Math.sin(angle) * radius)).normalize();
             List<BlockHitResult> marks = new ArrayList<>(2);
-            Ballistics.ShotHit hit = Ballistics.trace(level, player, gun, eye, dir, seen, marks);
+            Ballistics.ShotHit hit = Ballistics.trace(level, player, gun, state.round(), eye, dir, seen, marks);
             if (i == 0) {
                 end = hit.end();
             }
@@ -626,12 +654,26 @@ public final class Guns {
             if (hit.target() != null) {
                 double protection = hit.target() instanceof LivingEntity living ? ArmorValues.protection(living, hit.zone()) : 0;
                 double damage = DamageTable.bullet(gun, hit.distance(), hit.zone()) * hit.penetration()
-                        * BulletArmor.passes(protection, gun.ammo().penetration());
+                        * state.round().damage() * state.round().passes(gun.ammo(), protection);
                 strikes.computeIfAbsent(hit.target(), key -> new Strike()).add(damage, protection, hit.distance(), hit.zone(), dir);
             }
         }
         strikes.forEach((target, strike) -> strike(player, gun, target, strike));
+        casing(player, gun, hand);
         shotFx(level, player, gun, state, muzzle, end);
+    }
+
+    /** Kovanlar beşer beşer yere düşer; tek tek düşseydi uzun taramada yüzlerce eşya olurdu. */
+    private static void casing(ServerPlayer player, Gun gun, Hand hand) {
+        if (!gun.ammo().varied() || creative(player) || !BarrelworksConfig.DROP_CASINGS.get() || ++hand.casings < 5) {
+            return;
+        }
+        Vec3 side = Vec3.directionFromRotation(0, player.getYRot() + 90);
+        ItemEntity item = new ItemEntity(player.level(), player.getX() + side.x * 0.5, player.getY() + 0.9, player.getZ() + side.z * 0.5,
+                new ItemStack(ModItems.CASING.get(), hand.casings), side.x * 0.1, 0.12, side.z * 0.1);
+        item.setPickUpDelay(20);
+        player.level().addFreshEntity(item);
+        hand.casings = 0;
     }
 
     /** Ayarlardaki çarpanlar: genel hasar ve bosslara azaltma. */
@@ -673,7 +715,7 @@ public final class Guns {
         }
         strike.zones.forEach(zone -> ArmorValues.wear(victim, zone, level.getGameTime()));
         // Tarama hedefi yerine çivilemesin diye yalnız yakındaki pompalı iter, değen saçma kadar.
-        if (gun == Gun.PG12 && strike.distance < gun.nearBlocks()) {
+        if (gun.weaponClass() == Gun.WeaponClass.SHOTGUN && strike.distance < gun.nearBlocks()) {
             double push = 0.65 * strike.hits / gun.pellets();
             victim.push(strike.direction.x * push, 0.08, strike.direction.z * push);
             victim.syncVelocity = true;
@@ -707,7 +749,7 @@ public final class Guns {
 
     /** Atışı duyabilecek ve görebilecek herkese bildirir. Ateş eden kendi sesini ve alevini beklemeden üretir. */
     private static void shotFx(ServerLevel level, ServerPlayer player, Gun gun, GunState state, Vec3 muzzle, Vec3 end) {
-        CombatEventPayload shot = CombatEventPayload.shotFx(player.getId(), gun.key(), state.suppressed(), muzzle.x, muzzle.y, muzzle.z, end.x, end.y, end.z);
+        CombatEventPayload shot = CombatEventPayload.shotFx(player.getId(), gun.key(), state.suppressed(), state.round() == Round.TRACER, muzzle.x, muzzle.y, muzzle.z, end.x, end.y, end.z);
         double reach = state.heardFrom();
         for (ServerPlayer viewer : level.players()) {
             if (viewer.distanceToSqr(player) <= reach * reach) {

@@ -1,0 +1,27 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "tier",
+  "cases": [
+   {
+    "when": "2",
+    "model": {
+     "type": "minecraft:model",
+     "model": "barrelworks:block/gun_bench_2"
+    }
+   },
+   {
+    "when": "3",
+    "model": {
+     "type": "minecraft:model",
+     "model": "barrelworks:block/gun_bench_3"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "barrelworks:block/gun_bench_1"
+  }
+ }
+}

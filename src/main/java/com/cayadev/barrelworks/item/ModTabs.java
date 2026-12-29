@@ -1,7 +1,7 @@
 package com.cayadev.barrelworks.item;
 
 import com.cayadev.barrelworks.Barrelworks;
-import com.cayadev.barrelworks.core.Ammo;
+import com.cayadev.barrelworks.block.ModBlocks;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.gun.GunItem;
 import java.util.function.Supplier;
@@ -22,9 +22,15 @@ public final class ModTabs {
                 for (Gun gun : Gun.values()) {
                     output.accept(GunItem.full(gun));
                 }
-                for (Ammo ammo : Ammo.values()) {
-                    output.accept(ModItems.ammo(ammo));
-                }
+                ModItems.allAmmo().forEach(output::accept);
+                output.accept(ModItems.AMMO_BOX.get());
+                output.accept(ModItems.CASING.get());
+                output.accept(ModBlocks.GUN_BENCH.get());
+                output.accept(ModItems.STEEL.get());
+                output.accept(ModItems.GUN_BARREL.get());
+                output.accept(ModItems.GUN_ACTION.get());
+                output.accept(ModItems.BALLISTIC_FABRIC.get());
+                ModItems.allAttachments().forEach(output::accept);
                 output.accept(ModItems.TARGET_DUMMY.get());
             }).build());
 

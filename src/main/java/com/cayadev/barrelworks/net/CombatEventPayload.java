@@ -73,9 +73,9 @@ public record CombatEventPayload(
         return new CombatEventPayload(KIND_DAMAGE_DIR, 0, 0, 0, attackerX, attackerZ, amount, 0, 0, 0, "");
     }
 
-    public static CombatEventPayload shotFx(int shooterId, String gunKey, boolean suppressed,
+    public static CombatEventPayload shotFx(int shooterId, String gunKey, boolean suppressed, boolean tracer,
                                             double mx, double my, double mz, double ex, double ey, double ez) {
-        return new CombatEventPayload(KIND_SHOT_FX, shooterId, suppressed ? 1 : 0, 0,
+        return new CombatEventPayload(KIND_SHOT_FX, shooterId, suppressed ? 1 : 0, tracer ? 1 : 0,
                 mx, my, mz, ex, ey, ez, gunKey);
     }
 

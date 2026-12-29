@@ -1,0 +1,49 @@
+{
+ "variants": {
+  "facing=north,tier=1": {
+   "model": "barrelworks:block/gun_bench_1"
+  },
+  "facing=north,tier=2": {
+   "model": "barrelworks:block/gun_bench_2"
+  },
+  "facing=north,tier=3": {
+   "model": "barrelworks:block/gun_bench_3"
+  },
+  "facing=east,tier=1": {
+   "model": "barrelworks:block/gun_bench_1",
+   "y": 90
+  },
+  "facing=east,tier=2": {
+   "model": "barrelworks:block/gun_bench_2",
+   "y": 90
+  },
+  "facing=east,tier=3": {
+   "model": "barrelworks:block/gun_bench_3",
+   "y": 90
+  },
+  "facing=south,tier=1": {
+   "model": "barrelworks:block/gun_bench_1",
+   "y": 180
+  },
+  "facing=south,tier=2": {
+   "model": "barrelworks:block/gun_bench_2",
+   "y": 180
+  },
+  "facing=south,tier=3": {
+   "model": "barrelworks:block/gun_bench_3",
+   "y": 180
+  },
+  "facing=west,tier=1": {
+   "model": "barrelworks:block/gun_bench_1",
+   "y": 270
+  },
+  "facing=west,tier=2": {
+   "model": "barrelworks:block/gun_bench_2",
+   "y": 270
+  },
+  "facing=west,tier=3": {
+   "model": "barrelworks:block/gun_bench_3",
+   "y": 270
+  }
+ }
+}

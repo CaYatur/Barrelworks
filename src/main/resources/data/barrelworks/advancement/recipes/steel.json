@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "esya0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_ingot"
+          }
+        ]
+      }
+    },
+    "esya1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:blast_furnace"
+          }
+        ]
+      }
+    },
+    "tarif": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "barrelworks:steel"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "esya0",
+      "esya1",
+      "tarif"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "barrelworks:steel"
+    ]
+  }
+}

@@ -48,7 +48,7 @@ public final class GunText {
         List<Component> lines = new ArrayList<>();
         String rounds = state.chambered() ? state.loaded() + "+1" : String.valueOf(state.loaded());
         lines.add(Component.translatable("barrelworks.dmg.tip.ammo", rounds, state.effectiveClip(gun),
-                new ItemStack(ModItems.ammo(gun.ammo())).getHoverName(),
+                new ItemStack(ModItems.ammo(gun.ammo(), state.round())).getHoverName(),
                 Component.translatable("barrelworks.firemode." + state.fireMode().key())).withStyle(ChatFormatting.GRAY));
         if (gun.isLauncher()) {
             lines.add(Component.translatable("barrelworks.dmg.rocket", number(DamageTable.ROCKET), number(DamageTable.ROCKET_REACH)).withStyle(ChatFormatting.GOLD));

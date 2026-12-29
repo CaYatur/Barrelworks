@@ -2,7 +2,7 @@
 import glob, os
 from silahlar import GUNS, OPTIC, attachments
 from kit import Model
-import esyalar
+import esyalar, parcalar
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/main/resources/assets/barrelworks')
 GRIPS = {}
@@ -30,10 +30,10 @@ def main():
         e = fn(); hide = ['shell']
         if OPTIC[key]: merge(e, attachments(), OPTIC[key]); hide.append('iron')
         e.bake().save(f'{tex}/{key}_esya.png', optimize=True)
-        third = .9 if key in ('nt9', 'baron') else .56
+        third = .9 if key in ('nt9', 'baron', 'bt1') else .56
         rh = m.anchor['rhand']
         n = e.write_item(os.path.join(R, f'models/item/gun_{key}.json'), f'barrelworks:block/gun/{key}_esya', third=third, grip=rh, hide=hide,
-                         gui=11.5 if key in ('nt9', 'baron') else 15.5)
+                         gui=11.5 if key in ('nt9', 'baron', 'bt1') else 15.5)
         if key == 'rk7':
             # Roket eşyası da namludaki roketin aynısıdır
             w = Model('roket'); w.boxes = [q for q in fn().boxes if q['part'] == 'rocket']
@@ -42,6 +42,8 @@ def main():
             w.write_item(os.path.join(R, 'models/item/rk7_rocket.json'), 'barrelworks:block/gun/roket_esya', third=.6, grip=tuple((lo + hi) / 2), gui=14.5)
         print(key, len(m.boxes), 'kutu,', n, 'eşya parçası')
     esyalar.yaz(R)
+    for d in ('models/block', 'blockstates'): os.makedirs(os.path.join(R, d), exist_ok=True)
+    parcalar.yaz(R, esyalar.cephane_konum)
 
 
 if __name__ == '__main__':

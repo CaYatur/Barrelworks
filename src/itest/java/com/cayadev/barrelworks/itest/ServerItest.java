@@ -20,6 +20,7 @@ public final class ServerItest {
     public ServerItest() {
         Map<String, Driver.Script> parts = Map.of(
                 "silah", driver -> new GunRange(driver, new Bot(driver.server, "nisanci"), new Bot(driver.server, "hedef")).run(),
+                "tezgah", driver -> new BenchRange(driver, new Bot(driver.server, "usta")).run(),
                 "istemci", ServerItest::client);
         Driver.Script script = parts.get(System.getProperty("barrelworks.itest", ""));
         if (script != null) {
@@ -58,6 +59,11 @@ public final class ServerItest {
                     dummy.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
                 }
                 level.addFreshEntity(dummy);
+            }
+            // Üç kademe tezgâh, oyuncunun arkasında yan yana.
+            for (int i = 0; i < 3; i++) {
+                level.setBlockAndUpdate(new net.minecraft.core.BlockPos(-3, GunRange.Y, 1 + i * 2), com.cayadev.barrelworks.block.ModBlocks.GUN_BENCH.get().defaultBlockState()
+                        .setValue(com.cayadev.barrelworks.block.GunBenchBlock.FACING, net.minecraft.core.Direction.EAST).setValue(com.cayadev.barrelworks.block.GunBenchBlock.TIER, i + 1));
             }
         });
         for (int i = 0; i < 6000 && d.get(() -> guest(d) != null); i++) {

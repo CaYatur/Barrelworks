@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "barrelworks:gun_bench",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "barrelworks:gun_bench",
+              "properties": [
+                "tier"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "barrelworks:blocks/gun_bench"
+}

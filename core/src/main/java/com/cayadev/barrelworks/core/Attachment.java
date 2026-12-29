@@ -1,10 +1,38 @@
 package com.cayadev.barrelworks.core;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /** 4 yuvalı fiziksel 3B silah eklenti sistemi. */
 public final class Attachment {
     private Attachment() {
+    }
+
+    /** Eşyası olan eklentilerin anahtarları; hiçbiri başka yuvadakiyle aynı değildir. */
+    public static List<String> items() {
+        List<String> keys = new ArrayList<>();
+        for (Optic optic : Optic.values()) {
+            if (optic != Optic.IRON) {
+                keys.add(optic.key());
+            }
+        }
+        for (Muzzle muzzle : Muzzle.values()) {
+            if (muzzle != Muzzle.NONE) {
+                keys.add(muzzle.key());
+            }
+        }
+        for (Mag mag : Mag.values()) {
+            if (mag != Mag.STANDARD) {
+                keys.add(mag.key());
+            }
+        }
+        for (Underbarrel under : Underbarrel.values()) {
+            if (under != Underbarrel.NONE) {
+                keys.add(under.key());
+            }
+        }
+        return keys;
     }
 
     public enum Slot {

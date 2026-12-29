@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "esya0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:hay_block"
+          }
+        ]
+      }
+    },
+    "tarif": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "barrelworks:target_dummy"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "esya0",
+      "tarif"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "barrelworks:target_dummy"
+    ]
+  }
+}

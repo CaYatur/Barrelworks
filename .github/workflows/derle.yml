@@ -49,14 +49,19 @@ jobs:
           cache-read-only: true
       - name: Silah denemesi
         run: |
-          mkdir -p run/itest
-          echo 'eula=true' > run/itest/eula.txt
-          cp src/itest/server.properties run/itest/
-          timeout 600 ./gradlew runItestServer -Pitest=silah --console=plain > run/silah.log 2>&1 || true
-          grep -E 'KALDI|ölçüm|sonucu' run/silah.log || true
-          grep -v 'DENEME geçti' run/silah.log | grep -E 'error:|ERROR|FATAL|Exception|Caused|Mixin|^\s+at (com.cayadev|TRANSFORMER/barrel)' | head -120 || true
-          tail -20 run/itest/sonuc.txt || { tail -80 run/silah.log; exit 1; }
-          grep -q '^TAMAM' run/itest/sonuc.txt
+          hata=0
+          for deney in silah tezgah; do
+            echo "== $deney"
+            rm -rf run/itest && mkdir -p run/itest
+            echo 'eula=true' > run/itest/eula.txt
+            cp src/itest/server.properties run/itest/
+            timeout 600 ./gradlew runItestServer -Pitest=$deney --console=plain > run/$deney.log 2>&1 || true
+            grep -E 'KALDI|ölçüm|sonucu' run/$deney.log || true
+            grep -v 'DENEME geçti' run/$deney.log | grep -E 'error:|ERROR|FATAL|Exception|Caused|Mixin|^\s+at (com.cayadev|TRANSFORMER/barrel)' | head -80 || true
+            tail -20 run/itest/sonuc.txt || tail -60 run/$deney.log
+            grep -q '^TAMAM' run/itest/sonuc.txt || hata=1
+          done
+          exit $hata
       - name: Mod dosyası gerçek sunucuda, tek başına
         run: |
           ./gradlew build -x test --console=plain > /dev/null

@@ -1,6 +1,7 @@
 package com.cayadev.barrelworks.client;
 
 import com.cayadev.barrelworks.Barrelworks;
+import com.cayadev.barrelworks.core.Ammo;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.GunState;
 import com.cayadev.barrelworks.item.ModParticles;
@@ -48,7 +49,7 @@ public final class GunFx {
     private static final double SOUND_SPEED = 340;
     private static final int MAX_TRACERS = 96;
 
-    private record Tracer(Vec3 from, Vec3 dir, double length, long born, float width) {
+    private record Tracer(Vec3 from, Vec3 dir, double length, long born, boolean bright, float width) {
     }
 
     private record Flash(Vec3 at, long born, float size, int variant) {
@@ -134,7 +135,8 @@ public final class GunFx {
 
     /** Kovanı ekrandaki kovan atma deliğinden sağa savurur. */
     static void ejectOwn(LocalPlayer player, Gun gun) {
-        if (gun.isLauncher()) {
+        // Kırma silahın kovanı doldururken çıkar.
+        if (gun.isLauncher() || gun.breakAction()) {
             return;
         }
         RandomSource random = player.getRandom();
@@ -149,7 +151,7 @@ public final class GunFx {
     }
 
     private static ParticleOptions casing(Gun gun) {
-        return gun == Gun.PG12 ? ModParticles.SHELL_HULL.get() : ModParticles.SHELL_CASING.get();
+        return gun.ammo() == Ammo.SHELL ? ModParticles.SHELL_HULL.get() : ModParticles.SHELL_CASING.get();
     }
 
     // --- Sunucudan gelen atış
@@ -169,7 +171,8 @@ public final class GunFx {
         Vec3 way = to.subtract(start);
         double length = way.length();
         if (length > 2 && !gun.isLauncher()) {
-            TRACERS.add(new Tracer(start, way.scale(1 / length), length, System.nanoTime(), gun.weaponClass() == Gun.WeaponClass.SNIPER ? .05F : quiet ? .018F : .03F));
+            boolean bright = p.intC() != 0;
+            TRACERS.add(new Tracer(start, way.scale(1 / length), length, System.nanoTime(), bright, bright ? .075F : gun.weaponClass() == Gun.WeaponClass.SNIPER ? .05F : quiet ? .018F : .03F));
             while (TRACERS.size() > MAX_TRACERS) {
                 TRACERS.remove(0);
             }
@@ -201,7 +204,7 @@ public final class GunFx {
         if (distance < 40) {
             Vec3 dir = way.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : way.normalize();
             add(ModParticles.GUN_SMOKE.get(), from, dir.scale(.08).add(jitter(random, .01)));
-            if (!gun.isLauncher()) {
+            if (!gun.isLauncher() && !gun.breakAction()) {
                 Vec3 side = dir.cross(new Vec3(0, 1, 0));
                 side = side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side.normalize();
                 add(casing(gun), from.subtract(dir.scale(.45)).add(side.scale(.12)),
@@ -365,10 +368,11 @@ public final class GunFx {
         SubmitNodeCollector collector = event.getSubmitNodeCollector();
         long now = System.nanoTime();
         List<float[]> streaks = new ArrayList<>();
+        List<float[]> bright = new ArrayList<>();
         for (Iterator<Tracer> it = TRACERS.iterator(); it.hasNext(); ) {
             Tracer t = it.next();
             double head = (now - t.born) / 1e9 * TRACER_SPEED;
-            double tail = Math.max(0, head - Math.min(9, 2 + t.length * .3));
+            double tail = Math.max(0, head - (t.bright ? 26 : Math.min(9, 2 + t.length * .3)));
             if (tail >= t.length) {
                 it.remove();
                 continue;
@@ -383,13 +387,14 @@ public final class GunFx {
             Vec3 side = t.dir.cross(middle);
             side = side.lengthSqr() < 1e-6 ? new Vec3(0, 1, 0) : side.normalize();
             side = side.scale(t.width * (1 + middle.length() * .035));
-            streaks.add(new float[] {
+            (t.bright ? bright : streaks).add(new float[] {
                     (float) (b.x - side.x), (float) (b.y - side.y), (float) (b.z - side.z),
                     (float) (a.x - side.x), (float) (a.y - side.y), (float) (a.z - side.z),
                     (float) (a.x + side.x), (float) (a.y + side.y), (float) (a.z + side.z),
                     (float) (b.x + side.x), (float) (b.y + side.y), (float) (b.z + side.z)});
         }
         draw(pose, collector, TRACER, streaks, 0xF0FFFFFF);
+        draw(pose, collector, GLOW, bright, 0xFFFF5A28);
 
         Vec3 look = look(player);
         Vec3 right = right(player);

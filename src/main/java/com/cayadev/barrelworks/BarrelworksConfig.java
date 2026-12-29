@@ -18,6 +18,8 @@ public final class BarrelworksConfig {
             .define("bullets_pierce_blocks", true);
     public static final ModConfigSpec.BooleanValue ROCKET_BREAKS_BLOCKS = S.comment("RK-7 roketi blok kırar")
             .define("rocket_breaks_blocks", true);
+    public static final ModConfigSpec.BooleanValue DROP_CASINGS = S.comment("Ateş edince yere boş kovan düşer")
+            .define("drop_casings", true);
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_DIMENSIONS = S
             .comment("Bu boyutlarda silahlar ateş etmez. Kule Savaşı'nın kendi silahları olduğu için arenası baştan listededir")
             .defineListAllowEmpty("disabled_dimensions", List.of("kulesavasi:arena"), () -> "minecraft:the_end",

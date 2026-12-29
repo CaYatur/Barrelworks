@@ -13,6 +13,8 @@ public final class ModSounds {
 
     // Yakın silah atışları
     public static final Supplier<SoundEvent> NT9 = sound("gun.nt9");
+    public static final Supplier<SoundEvent> BT1 = sound("gun.bt1");
+    public static final Supplier<SoundEvent> CT2 = sound("gun.ct2");
     public static final Supplier<SoundEvent> BARON = sound("gun.baron");
     public static final Supplier<SoundEvent> HM9 = sound("gun.hm9");
     public static final Supplier<SoundEvent> VX45 = sound("gun.vx45");
@@ -100,12 +102,14 @@ public final class ModSounds {
             case KX338 -> KX338.get();
             case LT60 -> LT60.get();
             case RK7 -> RK7_FIRE.get();
+            case BT1 -> BT1.get();
+            case CT2 -> CT2.get();
         };
     }
 
     public static SoundEvent distantOf(Gun gun) {
         return switch (gun) {
-            case NT9, HM9, VX45 -> DISTANT_LIGHT.get();
+            case NT9, HM9, VX45, BT1 -> DISTANT_LIGHT.get();
             case TK4, KZ47, LT60 -> DISTANT_RIFLE.get();
             default -> DISTANT_HEAVY.get();
         };

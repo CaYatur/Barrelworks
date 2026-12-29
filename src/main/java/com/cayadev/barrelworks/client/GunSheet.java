@@ -131,13 +131,13 @@ final class GunSheet {
         n = 0;
         for (Muzzle muzzle : Muzzle.values()) {
             cells.add(new Cell(1, muzzle.ordinal(), x + n++ * (each + 2), top + 10, each, CELL, GunUi.tr("barrelworks.attach.muzzle." + muzzle.key()),
-                    !gun.isLauncher() && (muzzle != Muzzle.SUPPRESSOR || gun.supportsSuppressor()), st.muzzle() == muzzle, st.withMuzzle(muzzle)));
+                    gun.takesParts() && (muzzle != Muzzle.SUPPRESSOR || gun.supportsSuppressor()), st.muzzle() == muzzle, st.withMuzzle(muzzle)));
         }
         top += 10 + CELL + 2 + gap;
         n = 0;
         for (Mag mag : Mag.values()) {
             cells.add(new Cell(2, mag.ordinal(), x + n++ * (each + 2), top + 10, each, CELL, GunUi.tr("barrelworks.attach.mag." + mag.key()),
-                    !gun.isLauncher(), st.mag() == mag, st.withMag(gun, mag)));
+                    gun.takesParts(), st.mag() == mag, st.withMag(gun, mag)));
         }
         top += 10 + CELL + 2 + gap;
         n = 0;

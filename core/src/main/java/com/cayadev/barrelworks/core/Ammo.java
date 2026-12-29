@@ -37,6 +37,11 @@ public enum Ammo {
         return power;
     }
 
+    /** Zırh delici, dağılan uçlu ve izli çeşitleri var mı. */
+    public boolean varied() {
+        return this != SHELL && this != ROCKET;
+    }
+
     public String key() {
         return name().toLowerCase(Locale.ROOT);
     }

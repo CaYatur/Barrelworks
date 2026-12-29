@@ -7,6 +7,7 @@ import com.cayadev.barrelworks.core.Attachment.Optic;
 import com.cayadev.barrelworks.core.Attachment.Underbarrel;
 import com.cayadev.barrelworks.core.FireMode;
 import com.cayadev.barrelworks.core.GunState;
+import com.cayadev.barrelworks.core.Round;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Supplier;
@@ -28,7 +29,11 @@ public final class ModComponents {
             Codec.STRING.optionalFieldOf("optic", "iron").xmap(Optic::parse, Optic::key).forGetter(GunState::optic),
             Codec.STRING.optionalFieldOf("muzzle", "none").xmap(Muzzle::parse, Muzzle::key).forGetter(GunState::muzzle),
             Codec.STRING.optionalFieldOf("mag", "standard").xmap(Mag::parse, Mag::key).forGetter(GunState::mag),
-            Codec.STRING.optionalFieldOf("underbarrel", "none").xmap(Underbarrel::parse, Underbarrel::key).forGetter(GunState::underbarrel)
+            Codec.STRING.optionalFieldOf("underbarrel", "none").xmap(Underbarrel::parse, Underbarrel::key).forGetter(GunState::underbarrel),
+            Codec.STRING.optionalFieldOf("round", "ball").xmap(Round::parse, Round::key).forGetter(GunState::round),
+            Codec.STRING.optionalFieldOf("pick", "ball").xmap(Round::parse, Round::key).forGetter(GunState::pick),
+            Codec.INT.optionalFieldOf("fired", 0).forGetter(GunState::fired),
+            Codec.INT.optionalFieldOf("charge", 0).forGetter(GunState::charge)
     ).apply(instance, GunState::new));
 
     private static final StreamCodec<RegistryFriendlyByteBuf, GunState> GUN_STATE_STREAM = StreamCodec.of(
@@ -40,6 +45,10 @@ public final class ModComponents {
                 buf.writeVarInt(state.muzzle().ordinal());
                 buf.writeVarInt(state.mag().ordinal());
                 buf.writeVarInt(state.underbarrel().ordinal());
+                buf.writeVarInt(state.round().ordinal());
+                buf.writeVarInt(state.pick().ordinal());
+                buf.writeVarInt(state.fired());
+                buf.writeVarInt(state.charge());
             },
             buf -> new GunState(
                     buf.readVarInt(),
@@ -48,7 +57,11 @@ public final class ModComponents {
                     Optic.values()[Math.clamp(buf.readVarInt(), 0, Optic.values().length - 1)],
                     Muzzle.values()[Math.clamp(buf.readVarInt(), 0, Muzzle.values().length - 1)],
                     Mag.values()[Math.clamp(buf.readVarInt(), 0, Mag.values().length - 1)],
-                    Underbarrel.values()[Math.clamp(buf.readVarInt(), 0, Underbarrel.values().length - 1)]
+                    Underbarrel.values()[Math.clamp(buf.readVarInt(), 0, Underbarrel.values().length - 1)],
+                    Round.values()[Math.clamp(buf.readVarInt(), 0, Round.values().length - 1)],
+                    Round.values()[Math.clamp(buf.readVarInt(), 0, Round.values().length - 1)],
+                    buf.readVarInt(),
+                    buf.readVarInt()
             )
     );
 

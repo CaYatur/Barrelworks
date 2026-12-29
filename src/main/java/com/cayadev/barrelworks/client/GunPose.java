@@ -192,7 +192,7 @@ final class GunPose {
                 moved.put("hammer", Mat.ID.rotXAt(-18 * back, 0, 3.0));
             }
             case LT60 -> moved.put("bolt", Mat.ID.move(0, 0, 2.6 * back));
-            case KX338, PG12, RK7 -> {
+            case KX338, PG12, RK7, BT1, CT2 -> {
             }
             default -> moved.put("bolt", Mat.ID.move(0, 0, 2.5 * back));
         }
@@ -238,6 +238,7 @@ final class GunPose {
         ReloadTimeline line = ReloadTimeline.of(g, v.tactical);
         return switch (g) {
             case RK7 -> rocket(line, lhand);
+            case BT1, CT2 -> hinge(line, lhand);
             case LT60 -> belt(line, lhand);
             default -> magazine(line, lhand, slide);
         };
@@ -461,6 +462,59 @@ final class GunPose {
         float hit = .014F * thud(in);
         rz += hit;
         rPitch += hit * 100;
+        return 0;
+    }
+
+    /** Kırma silah: namlu öne düşer, sol el fişeği arkadan sokar, namlu kapanır. */
+    private float hinge(ReloadTimeline line, float[] lhand) {
+        float t = v.reload;
+        float out = (float) line.out();
+        float in = (float) line.in();
+        float shut = (float) line.chamber();
+        boolean pistol = g.sidearm();
+        float hold = ramp(t, 0, out * .8F) - ramp(t, shut + .03F, 1);
+        rRoll += hold * (pistol ? -16 : -12);
+        rPitch += hold * (pistol ? 18 : 12);
+        rYaw += hold * (pistol ? 16 : 14);
+        rx -= hold * (pistol ? .05F : .035F);
+        ry += hold * (pistol ? .075F : .045F);
+        rz -= hold * .03F;
+
+        float[] pin = model.anchor("hinge");
+        float open = ramp(t, out * .5F, out + .04F) - ramp(t, shut - .08F, shut);
+        Mat barrel = Mat.ID.rotXAt(-38 * open, pin[1], pin[2]);
+        moved.put("barrel", barrel);
+        moved.put("hammer", Mat.ID.rotXAt(-22 * ramp(t, out * .3F, out), pin[1] + 1.4, pin[2] + 2.8));
+        // Eski kovan çıkar, el yenisini getirir.
+        Mat shell = track(t,
+                key(out, 0, 0, 0, 0, 0, 0),
+                key(out + .10, -1.2, 2.6, 7, -30, 0, -40),
+                key(out + .12, -6, -11, 8, 20, 0, -20),
+                key(in - .10, -.3, .5, 5.0, 4, 0, 0),
+                key(in - .04, 0, 0, 2.2, 0, 0, 0),
+                key(in, 0, 0, 0, 0, 0, 0));
+        Mat inBarrel = barrel.mul(shell);
+        moved.put("shell", inBarrel);
+        if (t < out * .6F || t > out + .09F && t < out + .15F || t > shut) {
+            hidden.add("shell");
+        }
+        Mat rest = left;
+        float[] breech = model.anchor("mag");
+        Mat onShell = Mat.ID.move(breech[0] - .3, breech[1] + .6, breech[2] + 1.6).rotX(10).rotZ(-14);
+        Mat onBarrel = barrel.mul(support(lhand));
+        if (t < out + .08F) {
+            left = pistol ? blend(rest, onBarrel, ramp(t, 0, out * .7F)) : onBarrel;
+        } else if (t < in + .02F) {
+            left = blend(onBarrel, inBarrel.mul(onShell), ramp(t, out + .08F, out + .16F));
+            leftShape = t > out + .12F ? Hands.Shape.PINCH : Hands.Shape.CUP;
+        } else {
+            Mat closing = blend(inBarrel.mul(onShell), onBarrel, ramp(t, in + .02F, shut - .06F));
+            left = blend(closing, rest, ramp(t, shut + .02F, .98F));
+            leftShape = t < in + .06F ? Hands.Shape.PINCH : t < shut + .06F ? Hands.Shape.CUP : leftShape;
+        }
+        float hit = .014F * (thud(in) * .6F + thud(shut) + .6F * thud(out));
+        ry += hit;
+        rPitch += hit * 170;
         return 0;
     }
 

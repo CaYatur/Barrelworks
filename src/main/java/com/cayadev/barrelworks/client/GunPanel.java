@@ -2,6 +2,7 @@ package com.cayadev.barrelworks.client;
 
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.GunState;
+import com.cayadev.barrelworks.core.Round;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -19,6 +20,16 @@ final class GunPanel {
     }
 
     private GunPanel() {
+    }
+
+    /** Mermi çeşidinin ucunun rengi, eşyanın resmindekiyle aynı. */
+    static int tip(Round round) {
+        return switch (round) {
+            case BALL -> 0xFFB87345;
+            case AP -> 0xFF3AA85C;
+            case HOLLOW -> 0xFFE2E4E8;
+            case TRACER -> 0xFFFF562C;
+        };
     }
 
     private static int free(int w) {
@@ -63,7 +74,7 @@ final class GunPanel {
         g.fill(right - 1, y, right, bottom, reloading ? GunUi.WARN : empty ? GunUi.BAD : GunUi.ACCENT);
 
         // Üst satır: silahın adı veya ne yapmak gerektiği
-        String line = ammo.name();
+        String line = state.round() == Round.BALL ? ammo.name() : GunUi.tr("barrelworks.round.short." + state.round().key()) + "  " + ammo.name();
         int lineColor = GunUi.DIM;
         if (reloading) {
             line = GunUi.tr("barrelworks.hud.reloading");
@@ -84,7 +95,7 @@ final class GunPanel {
             GunUi.right(g, font, spare, right - 5, y + 19, spareColor, true);
             int iconX = right - 5 - font.width(spare) - 9;
             boolean dark = ammo.reserve() == 0;
-            int tip = gun.isLauncher() || gun.isPumpAction() ? 0xFFC0392F : 0xFFB87345;
+            int tip = gun.isLauncher() || gun.ammo() == com.cayadev.barrelworks.core.Ammo.SHELL ? 0xFFC0392F : tip(state.pick());
             int body = gun.isLauncher() ? 0xFF6F7B48 : 0xFFD9B44A;
             GunUi.round(g, iconX + 2, y + 19, dark ? 0xFF6A3A3A : tip, dark ? 0xFF4A3030 : body);
             spareX = iconX - 1;

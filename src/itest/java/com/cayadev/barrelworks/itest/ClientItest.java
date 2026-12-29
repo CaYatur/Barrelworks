@@ -1,6 +1,7 @@
 package com.cayadev.barrelworks.itest;
 
 import com.cayadev.barrelworks.Barrelworks;
+import com.cayadev.barrelworks.client.BenchScreen;
 import com.cayadev.barrelworks.client.BulletHoleDecals;
 import com.cayadev.barrelworks.client.GunRefitScreen;
 import com.cayadev.barrelworks.core.Attachment;
@@ -24,11 +25,15 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
@@ -80,6 +85,7 @@ public final class ClientItest {
             gun(gun);
         }
         parts();
+        bench();
         target();
         survival();
     }
@@ -255,6 +261,81 @@ public final class ClientItest {
         Thread.sleep(900);
         shoot("nisan-eklentili");
         key(mc().options.keyUse, false);
+    }
+
+    private void click(String what) throws Exception {
+        get(() -> {
+            int[] at = ((BenchScreen) mc().gui.screen()).spot(what);
+            return mc().gui.screen().mouseClicked(new MouseButtonEvent(at[0], at[1], new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+        });
+        Thread.sleep(400);
+    }
+
+    private void language(String code) throws Exception {
+        get(() -> {
+            mc().getLanguageManager().setSelected(code);
+            mc().options.languageCode = code;
+            return mc().reloadResourcePacks();
+        }).get(120, TimeUnit.SECONDS);
+        Thread.sleep(1500);
+    }
+
+    /** Tezgâh: bloklar, ekran her türde, survivalda malzemeyle üretim, İngilizce ekran. */
+    private void bench() throws Exception {
+        put(0, ItemStack.EMPTY);
+        get(() -> {
+            mc().player.connection.sendCommand("tp @s 0.5 150 3.5 90 8");
+            return null;
+        });
+        Thread.sleep(1200);
+        report.check("tezgâh blokları çizilir", shoot("tezgah-bloklar") == 0);
+        get(() -> {
+            mc().player.connection.sendCommand("gamemode survival");
+            mc().player.connection.sendCommand("clear");
+            for (String give : new String[] {"steel 26", "gun_barrel 2", "gun_action 1", "ammo_556 45"}) {
+                mc().player.connection.sendCommand("give @s barrelworks:" + give);
+            }
+            for (String give : new String[] {"diamond 5", "redstone 12", "copper_ingot 20", "gunpowder 9", "oak_planks 32", "white_wool 6"}) {
+                mc().player.connection.sendCommand("give @s minecraft:" + give);
+            }
+            return null;
+        });
+        waitFor("malzeme", 10, () -> mc().player.getInventory().countItem(net.minecraft.world.item.Items.OAK_PLANKS) == 32);
+        BlockPos second = new BlockPos(-3, 150, 3);
+        get(() -> mc().gameMode.useItemOn(mc().player, InteractionHand.MAIN_HAND, new BlockHitResult(second.getCenter().add(0.5, 0, 0), Direction.EAST, second, false)));
+        waitFor("tezgâh ekranı", 5, () -> mc().gui.screen() instanceof BenchScreen);
+        Thread.sleep(500);
+        for (String group : new String[] {"gun", "ammo", "attachment", "part"}) {
+            click(group);
+            report.check("tezgâh ekranı çizilir: " + group, shoot("tezgah-" + group) == 0);
+        }
+        click("gun");
+        click("gun_tk4");
+        shoot("tezgah-tk4-eksik");
+        click("uret");
+        report.check("eksik malzemeyle üretmez", get(() -> mc().player.getInventory().countItem(ModItems.gun(Gun.TK4))) == 0);
+        click("part");
+        click("gun_action");
+        click("uret");
+        waitFor("mekanizma", 5, () -> mc().player.getInventory().countItem(ModItems.GUN_ACTION.get()) == 2);
+        click("gun");
+        click("gun_tk4");
+        shoot("tezgah-tk4-hazir");
+        click("uret");
+        waitFor("silah", 5, () -> mc().player.getInventory().countItem(ModItems.gun(Gun.TK4)) == 1);
+        report.check("düğmelerle parça ve silah üretilir", true);
+        language("en_us");
+        report.check("İngilizce tezgâh ekranı çizilir", shoot("tezgah-ingilizce") == 0);
+        language("tr_tr");
+        close();
+        get(() -> {
+            mc().player.connection.sendCommand("clear");
+            mc().player.connection.sendCommand("gamemode creative");
+            mc().player.connection.sendCommand("tp @s 0.5 150 0.5 -90 0");
+            return null;
+        });
+        waitFor("yaratıcı mod", 5, () -> mc().player.isCreative());
+        Thread.sleep(800);
     }
 
     /** Kuklaya ateş: üstünde hasar yazısı, ekranda isabet işareti. */

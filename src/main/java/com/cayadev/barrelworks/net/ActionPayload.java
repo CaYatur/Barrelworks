@@ -16,6 +16,8 @@ public record ActionPayload(int action) implements CustomPacketPayload {
     public static final int ADS_OFF = 2;
     public static final int FIRE = 3;
     public static final int FIRE_MODE = 4;
+    /** Sıradaki mermi çeşidi. */
+    public static final int ROUND = 5;
     public static final Type<ActionPayload> TYPE = new Type<>(Barrelworks.id("action"));
     public static final StreamCodec<ByteBuf, ActionPayload> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, ActionPayload::action, ActionPayload::new);
 
@@ -32,6 +34,7 @@ public record ActionPayload(int action) implements CustomPacketPayload {
                 case ADS_OFF -> Guns.get().setAds(player, false);
                 case FIRE -> Guns.get().shoot(player);
                 case FIRE_MODE -> Guns.get().cycleFireMode(player);
+                case ROUND -> Guns.get().cycleRound(player);
                 default -> {
                 }
             }

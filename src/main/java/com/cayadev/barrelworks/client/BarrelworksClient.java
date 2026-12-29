@@ -1,6 +1,7 @@
 package com.cayadev.barrelworks.client;
 
 import com.cayadev.barrelworks.Barrelworks;
+import com.cayadev.barrelworks.block.GunBenchBlock;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.entity.ModEntities;
 import com.cayadev.barrelworks.gun.GunItem;
@@ -62,6 +63,7 @@ public final class BarrelworksClient {
     static final KeyMapping ADS = key("ads", InputConstants.UNKNOWN.getValue());
     static final KeyMapping REFIT = key("refit", InputConstants.KEY_Z);
     static final KeyMapping FIRE_MODE = key("fire_mode", InputConstants.KEY_B);
+    static final KeyMapping ROUND = key("round", InputConstants.KEY_X);
     static final KeyMapping INSPECT = key("inspect", InputConstants.KEY_Y);
 
     public BarrelworksClient(IEventBus modBus) {
@@ -71,6 +73,7 @@ public final class BarrelworksClient {
         modBus.addListener(BarrelworksClient::registerRenderers);
         modBus.addListener(BarrelworksClient::registerParticles);
         modBus.addListener(BarrelworksClient::registerItemExtensions);
+        GunBenchBlock.opener = pos -> Minecraft.getInstance().gui.setScreen(new BenchScreen(pos.immutable()));
         NeoForge.EVENT_BUS.register(BarrelworksClient.class);
         NeoForge.EVENT_BUS.register(GunHud.class);
         NeoForge.EVENT_BUS.register(GunAnimator.class);
@@ -88,7 +91,7 @@ public final class BarrelworksClient {
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {
         event.registerCategory(CATEGORY);
-        for (KeyMapping key : new KeyMapping[] {RELOAD, ADS, REFIT, FIRE_MODE, INSPECT}) {
+        for (KeyMapping key : new KeyMapping[] {RELOAD, ADS, REFIT, FIRE_MODE, ROUND, INSPECT}) {
             event.register(key);
         }
     }
@@ -140,6 +143,9 @@ public final class BarrelworksClient {
         }
         while (FIRE_MODE.consumeClick()) {
             act(ActionPayload.FIRE_MODE);
+        }
+        while (ROUND.consumeClick()) {
+            act(ActionPayload.ROUND);
         }
         while (REFIT.consumeClick()) {
             if (holding() && mc.gui.screen() == null) {
