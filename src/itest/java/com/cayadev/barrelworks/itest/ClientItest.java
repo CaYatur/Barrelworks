@@ -302,7 +302,7 @@ public final class ClientItest {
         });
         waitFor("malzeme", 10, () -> mc().player.getInventory().countItem(net.minecraft.world.item.Items.OAK_PLANKS) == 32);
         BlockPos second = new BlockPos(-3, 150, 3);
-        get(() -> mc().gameMode.useItemOn(mc().player, InteractionHand.MAIN_HAND, new BlockHitResult(second.getCenter().add(0.5, 0, 0), Direction.EAST, second, false)));
+        get(() -> mc().gameMode.useItemOn(mc().player, InteractionHand.MAIN_HAND, new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(second).add(0.5, 0, 0), Direction.EAST, second, false)));
         waitFor("tezgâh ekranı", 5, () -> mc().gui.screen() instanceof BenchScreen);
         Thread.sleep(500);
         for (String group : new String[] {"gun", "ammo", "attachment", "part"}) {

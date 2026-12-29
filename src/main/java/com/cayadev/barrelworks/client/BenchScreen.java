@@ -144,7 +144,7 @@ public final class BenchScreen extends Screen {
     @Override
     public void tick() {
         clock++;
-        if (tier() == 0 || minecraft.player == null || !minecraft.player.isAlive() || minecraft.player.distanceToSqr(pos.getCenter()) > 64) {
+        if (tier() == 0 || minecraft.player == null || !minecraft.player.isAlive() || minecraft.player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) > 64) {
             onClose();
         }
     }

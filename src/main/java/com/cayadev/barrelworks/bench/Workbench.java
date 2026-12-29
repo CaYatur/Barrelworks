@@ -79,7 +79,7 @@ public final class Workbench {
     /** Oyuncunun başında durduğu tezgâhın kademesi, tezgâh yoksa 0. */
     private static int tier(ServerPlayer player, BlockPos pos) {
         ServerLevel level = player.level();
-        if (player.isSpectator() || !player.isAlive() || !level.isLoaded(pos) || player.distanceToSqr(pos.getCenter()) > 64) {
+        if (player.isSpectator() || !player.isAlive() || !level.isLoaded(pos) || player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) > 64) {
             return 0;
         }
         BlockState state = level.getBlockState(pos);
@@ -130,7 +130,7 @@ public final class Workbench {
     /** Çantaya koyar, sığmayanı ayağının dibine bırakır. */
     public static void give(ServerPlayer player, ItemStack stack) {
         if (!player.getInventory().add(stack) || !stack.isEmpty()) {
-            player.drop(stack, false);
+            player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
         }
     }
 }
