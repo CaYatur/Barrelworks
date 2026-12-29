@@ -130,4 +130,4 @@ The pictures come from a real game window opened by the automated tests and are 
 
 ## License
 
-Copyright (c) 2026 Çağan Turgut (CaYatur) — [CaYaDev](https://cayadev.com). All rights reserved. You may download the mod from here and use it in your own game and on your own server; uploading it elsewhere or reusing its parts needs written permission. Full text: [LICENSE](LICENSE).
+Copyright (c) 2026 ÇAĞAN TURGUT (CaYatur) — [CaYaDev](https://cayadev.com). All rights reserved. You may download the mod from here and use it in your own game and on your own server; uploading it elsewhere or reusing its parts needs written permission. Full text: [LICENSE](LICENSE).
