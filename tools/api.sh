@@ -9,7 +9,9 @@ fi
 yol=$(echo "$kod" | tr '\n' ':')
 for s in $SINIFLAR; do echo "=== $s"; javap -protected -cp "$yol" "$s"; done
 for s in $KAYNAK; do
-  f="${s//.//}.java"; echo "=== kaynak $s"
+  # Eğik çizgili ad, jar içindeki dosyanın kendisidir (doku tanımı, gölgeleyici gibi).
+  case "$s" in */*) f="$s" ;; *) f="${s//.//}.java" ;; esac
+  echo "=== kaynak $s"
   for j in $jarlar; do
     if unzip -Z1 "$j" 2>/dev/null | grep -qx "$f"; then unzip -p "$j" "$f"; break; fi
   done
