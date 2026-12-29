@@ -461,6 +461,15 @@ public final class ClientItest {
             shoot("kukla" + at[0]);
             Thread.sleep(700);
         }
+        // İzler 80 saniyede silinir; öncekilere güvenmeden yere yenileri açılır.
+        look(-90, 40);
+        for (int i = 0; i < 8; i++) {
+            key(mc().options.keyAttack, true);
+            Thread.sleep(150);
+            key(mc().options.keyAttack, false);
+            Thread.sleep(200);
+        }
+        Thread.sleep(400);
         report.check("mermi izleri çizilir: " + get(BulletHoleDecals::count), get(BulletHoleDecals::count) > 5);
     }
 
