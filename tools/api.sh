@@ -1,0 +1,17 @@
+#!/bin/bash
+# Oyun sınıflarının imzasını (SINIFLAR), adında ARA geçen sınıfları ve KAYNAK sınıfların kodunu yazar. .github/workflows/api.yml çağırır.
+jarlar=$(find build/moddev "$HOME/.gradle/caches/modules-2" "$HOME/.gradle/caches/neoformruntime" "$HOME/.neoformruntime" -name '*.jar' 2>/dev/null)
+kod=$(echo "$jarlar" | grep -v sources | grep -Ei 'moddev/artifacts|net.neoforged|com.mojang')
+echo "$jarlar" | grep moddev
+if [ -n "$ARA" ]; then
+  for j in $kod; do unzip -Z1 "$j" 2>/dev/null | grep '\.class$' | grep -E "$ARA"; done | sort -u | head -400
+fi
+yol=$(echo "$kod" | tr '\n' ':')
+for s in $SINIFLAR; do echo "=== $s"; javap -protected -cp "$yol" "$s"; done
+for s in $KAYNAK; do
+  f="${s//.//}.java"; echo "=== kaynak $s"
+  for j in $jarlar; do
+    if unzip -Z1 "$j" 2>/dev/null | grep -qx "$f"; then unzip -p "$j" "$f"; break; fi
+  done
+done
+exit 0
