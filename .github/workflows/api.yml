@@ -13,6 +13,9 @@ on:
       mc:
         description: 'Oyun sürümü, surumler/ içindeki ad'
         default: '26.3'
+      sertifika:
+        description: 'Doluysa çıktı bu sertifikayla şifrelenir (base64 PEM)'
+        required: false
       kaynak:
         description: 'Kaynağı yazılacak sınıflar'
         required: false
@@ -37,9 +40,15 @@ jobs:
           SINIFLAR: ${{ inputs.siniflar }}
           ARA: ${{ inputs.ara }}
           KAYNAK: ${{ inputs.kaynak }}
+          SERTIFIKA: ${{ inputs.sertifika }}
           ORG_GRADLE_PROJECT_mc: ${{ inputs.mc }}
         run: |
           # CI'da kaynak çıkarılmaz; istenirse açılır.
           if [ -n "$KAYNAK" ]; then export CI=false; fi
           ./gradlew createMinecraftArtifacts --console=plain > /dev/null 2>&1 || ./gradlew :core:classes compileJava --console=plain > /dev/null 2>&1 || true
-          bash tools/api.sh
+          if [ -n "$SERTIFIKA" ]; then
+            echo "$SERTIFIKA" | base64 -d > /tmp/s.pem
+            bash tools/api.sh | gzip | openssl cms -encrypt -binary -aes256 -outform DER /tmp/s.pem | base64 -w 160 | sed 's/^/##/'
+          else
+            bash tools/api.sh
+          fi
