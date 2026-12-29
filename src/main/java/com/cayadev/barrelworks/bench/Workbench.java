@@ -1,5 +1,6 @@
 package com.cayadev.barrelworks.bench;
 
+import com.cayadev.barrelworks.BarrelworksConfig;
 import com.cayadev.barrelworks.block.GunBenchBlock;
 import com.cayadev.barrelworks.core.Bench;
 import com.cayadev.barrelworks.core.Bench.Cost;
@@ -91,10 +92,15 @@ public final class Workbench {
         return state.getBlock() instanceof GunBenchBlock ? state.getValue(GunBenchBlock.TIER) : 0;
     }
 
+    /** Sunucunun kapattığı silah üretilemez. */
+    public static boolean allowed(Recipe recipe) {
+        return recipe.group() != Bench.Group.GUN || BarrelworksConfig.enabled(GunItem.of(result(recipe)));
+    }
+
     /** @return kaç kez üretildi */
     public static int craft(ServerPlayer player, BlockPos pos, String id, int times) {
         Recipe recipe = Bench.get(id);
-        if (recipe == null || times <= 0 || tier(player, pos) < recipe.tier()) {
+        if (recipe == null || !allowed(recipe) || times <= 0 || tier(player, pos) < recipe.tier()) {
             return 0;
         }
         Inventory inventory = player.getInventory();

@@ -313,5 +313,19 @@
   "barrelworks.scope.charge": "Battery %s s",
   "barrelworks.scope.no_redstone": "Battery empty, needs redstone",
   "barrelworks.scope.breath": "[%s] hold breath",
-  "barrelworks.scope.braced": "BRACED"
+  "barrelworks.scope.braced": "BRACED",
+  "barrelworks.gun.disabled": "This gun is turned off on this server",
+  "block.barrelworks.range_board": "Shooting Range Board",
+  "entity.barrelworks.range_target": "Range Target",
+  "tooltip.barrelworks.range_board": "Right-click: moving targets appear behind it for one minute",
+  "barrelworks.range.title": "SHOOTING RANGE",
+  "barrelworks.range.start": "Right-click: 60 seconds",
+  "barrelworks.range.running": "%s s   %s points",
+  "barrelworks.range.empty": "No scores yet",
+  "barrelworks.range.ready": "Get ready, targets appear behind the board",
+  "barrelworks.range.busy": "Someone else is using the range",
+  "barrelworks.range.status": "%s seconds, %s points",
+  "barrelworks.range.hit": "+%s %s, %s points in total",
+  "barrelworks.range.placed": "Range finished: %s points, you are number %s on the board",
+  "barrelworks.range.over": "Range finished: %s points"
 }

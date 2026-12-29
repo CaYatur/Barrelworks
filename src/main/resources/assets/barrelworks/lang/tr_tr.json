@@ -313,5 +313,19 @@
   "barrelworks.scope.charge": "Pil %s sn",
   "barrelworks.scope.no_redstone": "Pil bitti, kızıltaş gerek",
   "barrelworks.scope.breath": "[%s] nefes tut",
-  "barrelworks.scope.braced": "DAYALI"
+  "barrelworks.scope.braced": "DAYALI",
+  "barrelworks.gun.disabled": "Bu silah sunucuda kapalı",
+  "block.barrelworks.range_board": "Atış Poligonu Panosu",
+  "entity.barrelworks.range_target": "Poligon Hedefi",
+  "tooltip.barrelworks.range_board": "Sağ tıkla: arkasında bir dakika boyunca hareketli hedefler çıkar",
+  "barrelworks.range.title": "ATIŞ POLİGONU",
+  "barrelworks.range.start": "Sağ tık: 60 saniye",
+  "barrelworks.range.running": "%s sn   %s puan",
+  "barrelworks.range.empty": "Henüz sonuç yok",
+  "barrelworks.range.ready": "Hazırlan, hedefler panonun arkasında çıkacak",
+  "barrelworks.range.busy": "Poligonda başka biri atış yapıyor",
+  "barrelworks.range.status": "%s saniye, %s puan",
+  "barrelworks.range.hit": "+%s %s, toplam %s puan",
+  "barrelworks.range.placed": "Poligon bitti: %s puan, panoda %s. sıradasın",
+  "barrelworks.range.over": "Poligon bitti: %s puan"
 }

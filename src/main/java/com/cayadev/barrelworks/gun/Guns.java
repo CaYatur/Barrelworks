@@ -17,7 +17,6 @@ import com.cayadev.barrelworks.core.GunState;
 import com.cayadev.barrelworks.core.ReloadTimeline;
 import com.cayadev.barrelworks.core.Round;
 import com.cayadev.barrelworks.core.SpreadModel;
-import com.cayadev.barrelworks.effect.ModEffects;
 import com.cayadev.barrelworks.item.ModItems;
 import com.cayadev.barrelworks.item.ModSounds;
 import com.cayadev.barrelworks.net.CombatEventPayload;
@@ -115,31 +114,6 @@ public final class Guns {
         }
     }
 
-    /** Bir atışın tek hedefe değen bütün mermileri. */
-    private static final class Strike {
-        double damage;
-        double protection;
-        int hits;
-        int heads;
-        double distance;
-        Vec3 direction;
-        final Set<HitZone> zones = EnumSet.noneOf(HitZone.class);
-
-        void add(double damage, double protection, double distance, HitZone zone, Vec3 direction) {
-            this.damage += damage;
-            this.protection += protection;
-            this.distance = distance;
-            this.direction = direction;
-            hits++;
-            heads += zone == HitZone.HEAD ? 1 : 0;
-            zones.add(zone);
-        }
-
-        HitZone zone() {
-            return heads * 2 >= hits && heads > 0 ? HitZone.HEAD : zones.contains(HitZone.BODY) ? HitZone.BODY : zones.iterator().next();
-        }
-    }
-
     private final MinecraftServer server;
     private final Map<UUID, Hand> hands = new HashMap<>();
     /** Atış saatleri, tick. Sunucu yavaşlayınca gerçek zamana yetişir; yoksa hızlı silahların mermileri yutulurdu. */
@@ -203,18 +177,19 @@ public final class Guns {
 
     /** Sunucu bu oyuncunun atışını şu an kabul eder mi. İstemci aynı cevaba bakar, boşuna alev ve ses üretmez. */
     private static boolean ready(ServerPlayer player) {
-        return player.isAlive() && !player.isSpectator() && !player.isSleeping() && allowed(player.level());
+        return BarrelworksConfig.enabled(GunItem.of(player.getMainHandItem())) && player.isAlive() && !player.isSpectator() && !player.isSleeping() && allowed(player.level());
     }
 
     /** Silah neden çalışmıyor: sessizce yok saymak yerine oyuncuya yazılır, en çok iki saniyede bir. */
     private void refuse(ServerPlayer player) {
         Hand hand = hand(player);
         long time = server.getTickCount();
-        if (allowed(player.level()) || hand.toldAt != Long.MIN_VALUE && time - hand.toldAt < 40) {
+        boolean off = !BarrelworksConfig.enabled(GunItem.of(player.getMainHandItem()));
+        if (!off && allowed(player.level()) || hand.toldAt != Long.MIN_VALUE && time - hand.toldAt < 40) {
             return;
         }
         hand.toldAt = time;
-        player.sendOverlayMessage(Component.translatable("barrelworks.gun.disabled_here").withStyle(ChatFormatting.RED));
+        player.sendOverlayMessage(Component.translatable(off ? "barrelworks.gun.disabled" : "barrelworks.gun.disabled_here").withStyle(ChatFormatting.RED));
     }
 
     /** Doldurunca takılacak mermi çeşidi; yedek yoksa null. */
@@ -716,7 +691,7 @@ public final class Guns {
             double radius = gun.pellets() > 1 && i == 0 ? 0 : Math.tan(Math.toRadians(spread)) * Math.sqrt(level.getRandom().nextDouble());
             Vec3 dir = look.add(right.scale(Math.cos(angle) * radius)).add(up.scale(Math.sin(angle) * radius)).normalize();
             List<BlockHitResult> marks = new ArrayList<>(2);
-            Ballistics.ShotHit hit = Ballistics.trace(level, player, gun, state.round(), eye, dir, seen, marks);
+            Ballistics.ShotHit hit = Ballistics.trace(level, player, entity -> false, gun, state.round(), eye, dir, seen, marks);
             if (i == 0) {
                 end = hit.end();
             }
@@ -752,7 +727,7 @@ public final class Guns {
         return damage * BarrelworksConfig.DAMAGE.get() * (Ballistics.tagged(whole, Ballistics.BOSSES) ? BarrelworksConfig.BOSS_DAMAGE.get() : 1);
     }
 
-    private static DamageSource source(ServerLevel level, ResourceKey<DamageType> type, Entity direct, Entity shooter) {
+    static DamageSource source(ServerLevel level, ResourceKey<DamageType> type, Entity direct, Entity shooter) {
         return new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type), direct, shooter);
     }
 
@@ -768,41 +743,20 @@ public final class Guns {
             hitmarker(shooter, strike.zone() == HitZone.HEAD ? CombatEventPayload.HIT_HEADSHOT : CombatEventPayload.HIT_BODY);
             return;
         }
-        DamageSource source = source(level, BULLET, shooter, shooter);
         if (!(target instanceof LivingEntity victim)) {
-            if (target.hurtServer(level, source, damage)) {
+            if (target.hurtServer(level, source(level, BULLET, shooter, shooter), damage)) {
                 hitmarker(shooter, target.isAlive() ? CombatEventPayload.HIT_BODY : CombatEventPayload.HIT_KILL);
             }
             return;
         }
-        // Her mermi işler; merminin kendisi de sonraki kılıç darbesine karşı koruma vermez.
-        var cooldown = victim.damageCooldownTime;
-        victim.damageCooldownTime = 0;
-        float before = victim.getHealth();
-        boolean hurt = victim.hurtServer(level, source, damage);
-        victim.damageCooldownTime = cooldown;
-        if (!hurt) {
-            return;
+        if (strike.land(level, source(level, BULLET, shooter, shooter), gun, victim, damage, shooter.position())) {
+            hitmarker(shooter, victim.isDeadOrDying() ? CombatEventPayload.HIT_KILL : strike.zone() == HitZone.HEAD ? CombatEventPayload.HIT_HEADSHOT : CombatEventPayload.HIT_BODY);
         }
-        ModEffects.wound(victim, before - victim.getHealth());
-        strike.zones.forEach(zone -> ArmorValues.wear(victim, zone, level.getGameTime()));
-        // Tarama hedefi yerine çivilemesin diye yalnız yakındaki pompalı iter, değen saçma kadar.
-        if (gun.weaponClass() == Gun.WeaponClass.SHOTGUN && strike.distance < gun.nearBlocks()) {
-            double push = 0.65 * strike.hits / gun.pellets();
-            victim.push(strike.direction.x * push, 0.08, strike.direction.z * push);
-            victim.syncVelocity = true;
-        }
-        if (victim instanceof ServerPlayer player) {
-            hurtFrom(player, shooter.position(), damage);
-        }
-        boolean head = strike.zone() == HitZone.HEAD;
-        level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(head ? 0.9 : 0.55), victim.getZ(), head ? 10 : 5, 0.25, 0.25, 0.25, 0.12);
-        hitmarker(shooter, victim.isDeadOrDying() ? CombatEventPayload.HIT_KILL : head ? CombatEventPayload.HIT_HEADSHOT : CombatEventPayload.HIT_BODY);
     }
 
     // --- Bildirimler
 
-    private static void mark(ServerLevel level, ServerPlayer player, Gun gun, BlockHitResult mark) {
+    static void mark(ServerLevel level, Entity player, Gun gun, BlockHitResult mark) {
         Vec3 at = mark.getLocation();
         BlockPos block = mark.getBlockPos();
         int size = switch (gun.weaponClass()) {
@@ -821,10 +775,13 @@ public final class Guns {
 
     /** Atışı duyabilecek ve görebilecek herkese bildirir. Ateş eden kendi sesini ve alevini beklemeden üretir. */
     private static void shotFx(ServerLevel level, ServerPlayer player, Gun gun, GunState state, Vec3 muzzle, Vec3 end) {
-        CombatEventPayload shot = CombatEventPayload.shotFx(player.getId(), gun.key(), state.suppressed(), state.round() == Round.TRACER, muzzle.x, muzzle.y, muzzle.z, end.x, end.y, end.z);
-        double reach = state.heardFrom();
+        shotFx(level, player.getId(), gun, state.suppressed(), state.round() == Round.TRACER, state.heardFrom(), muzzle, end);
+    }
+
+    static void shotFx(ServerLevel level, int id, Gun gun, boolean suppressed, boolean tracer, double reach, Vec3 muzzle, Vec3 end) {
+        CombatEventPayload shot = CombatEventPayload.shotFx(id, gun.key(), suppressed, tracer, muzzle.x, muzzle.y, muzzle.z, end.x, end.y, end.z);
         for (ServerPlayer viewer : level.players()) {
-            if (viewer.distanceToSqr(player) <= reach * reach) {
+            if (viewer.distanceToSqr(muzzle) <= reach * reach) {
                 tell(viewer, shot);
             }
         }

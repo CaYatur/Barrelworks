@@ -34,6 +34,7 @@ public final class ModTabs {
                 ModItems.allArmor().forEach(output::accept);
                 output.accept(ModItems.BANDAGE.get());
                 output.accept(ModItems.TARGET_DUMMY.get());
+                output.accept(ModBlocks.RANGE_BOARD.get());
             }).build());
 
     private ModTabs() {

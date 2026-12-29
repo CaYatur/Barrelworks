@@ -93,7 +93,14 @@ public final class BenchScreen extends Screen {
 
     private static Recipe chosen() {
         Recipe recipe = Bench.get(CHOSEN.getOrDefault(group, ""));
-        return recipe == null ? Bench.of(group).get(0) : recipe;
+        return recipe == null ? listed().get(0) : recipe;
+    }
+
+    /** Sunucunun kapattığı silah listede görünmez; hepsi kapalıysa liste boş kalmasın diye hepsi görünür. */
+    private static List<Recipe> listed() {
+        List<Recipe> all = Bench.of(group);
+        List<Recipe> open = all.stream().filter(Workbench::allowed).toList();
+        return open.isEmpty() ? all : open;
     }
 
     /** Çantadaki ve giyilen, tezgâhta onarılabilen yıpranmış eşyaların yerleri. */
@@ -155,7 +162,7 @@ public final class BenchScreen extends Screen {
                 return tab(i).middle();
             }
         }
-        List<Recipe> recipes = Bench.of(group);
+        List<Recipe> recipes = listed();
         for (int i = 0; i < recipes.size(); i++) {
             if (recipes.get(i).id().equals(what)) {
                 return cell(i).middle();
@@ -225,7 +232,7 @@ public final class BenchScreen extends Screen {
                 }
                 return true;
             }
-            List<Recipe> recipes = Bench.of(group);
+            List<Recipe> recipes = listed();
             for (int i = 0; i < recipes.size(); i++) {
                 if (cell(i).over(event.x(), event.y())) {
                     CHOSEN.put(group, recipes.get(i).id());
@@ -296,7 +303,7 @@ public final class BenchScreen extends Screen {
     /** Türün bütün eşyaları; kademesi yetmeyen soluk ve kilit rengindedir. */
     private List<Component> recipes(GuiGraphicsExtractor g, Recipe chosen, int tier, int mouseX, int mouseY) {
         List<Component> hover = null;
-        List<Recipe> recipes = Bench.of(group);
+        List<Recipe> recipes = listed();
         for (int i = 0; i < recipes.size(); i++) {
             Recipe recipe = recipes.get(i);
             Box box = cell(i);

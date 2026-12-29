@@ -1,5 +1,6 @@
 package com.cayadev.barrelworks;
 
+import com.cayadev.barrelworks.core.Gun;
 import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -29,6 +30,16 @@ public final class BarrelworksConfig {
             .defineListAllowEmpty("disabled_dimensions", List.of("kulesavasi:arena"), () -> "minecraft:the_end",
                     value -> value instanceof String text && text.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"));
 
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_GUNS = S
+            .comment("Bu silahlar ateş etmez ve tezgâhta yapılmaz: nt9, baron, hm9, vx45, tk4, kz47, pg12, dm14, kx338, lt60, rk7, bt1, ct2")
+            .defineListAllowEmpty("disabled_guns", List.of(), () -> "rk7", value -> value instanceof String text && Gun.parse(text) != null);
+    public static final ModConfigSpec.DoubleValue ARMED_PILLAGERS = S.comment("Doğan yağmacıların ne kadarı silahlı olur, 0 kapatır")
+            .defineInRange("armed_pillagers", 0.25, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue PILLAGER_DAMAGE = S.comment("Yağmacının mermisi, silahın hasarının bu kadarını vurur")
+            .defineInRange("pillager_damage", 0.5, 0.0, 10.0);
+    public static final ModConfigSpec.BooleanValue LOOT = S.comment("Yağmacı karakolunun sandıklarında mermi ve silah parçası çıkar, silahlı yağmacılar mermi düşürür")
+            .define("loot", true);
+
     public static final ModConfigSpec.IntValue AIM_SENSITIVITY = C
             .comment("Nişan alırken fare hızı, yüzde. 100: yakınlaşma ne olursa olsun ekrandaki hız aynı kalır")
             .defineInRange("aim_sensitivity", 100, 20, 1000);
@@ -37,5 +48,10 @@ public final class BarrelworksConfig {
     public static final ModConfigSpec CLIENT = C.build();
 
     private BarrelworksConfig() {
+    }
+
+    /** Sunucu bu silahı kapatmamış. Silah olmayan eşya (null) için true. */
+    public static boolean enabled(Gun gun) {
+        return gun == null || !DISABLED_GUNS.get().contains(gun.key());
     }
 }

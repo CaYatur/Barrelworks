@@ -1,0 +1,8 @@
+{
+  "type": "barrelworks:gun_loot",
+  "table": "barrelworks:chests/pillager_outpost",
+  "condition": {
+    "type": "neoforge:loot_table_id",
+    "loot_table_id": "minecraft:chests/pillager_outpost"
+  }
+}

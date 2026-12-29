@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -24,6 +25,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
@@ -36,6 +38,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
@@ -68,10 +71,12 @@ final class Ballistics {
     }
 
     /**
+     * @param shooter ateş eden; taret gibi canlı olmayanlarda null
+     * @param spares  merminin zarar vermeden içinden geçtikleri
      * @param seen  her oyuncunun, ateş edenin gördüğü andaki kutusu
      * @param marks merminin iz bıraktığı yüzeyler buraya eklenir
      */
-    static ShotHit trace(ServerLevel level, ServerPlayer shooter, Gun gun, Round round, Vec3 eye, Vec3 dir, Map<UUID, AABB> seen, List<BlockHitResult> marks) {
+    static ShotHit trace(ServerLevel level, LivingEntity shooter, Predicate<Entity> spares, Gun gun, Round round, Vec3 eye, Vec3 dir, Map<UUID, AABB> seen, List<BlockHitResult> marks) {
         double step = gun.range() / (double) STEPS;
         double power = round.power(gun.ammo());
         double spent = 0;
@@ -81,10 +86,10 @@ final class Ballistics {
             Vec3 way = to.subtract(from).normalize();
             // Delinen her blok yolu kısaltır; sınır yalnız sonsuz döngüye karşı.
             for (int blocks = 0; blocks < 24; blocks++) {
-                BlockHitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter));
+                BlockHitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter == null ? CollisionContext.empty() : CollisionContext.of(shooter)));
                 boolean open = wall.getType() == HitResult.Type.MISS;
                 double left = Cover.left(power, spent);
-                ShotHit hit = entity(level, shooter, eye, from, open ? to : wall.getLocation(), left, seen);
+                ShotHit hit = entity(level, shooter, spares, eye, from, open ? to : wall.getLocation(), left, seen);
                 if (hit != null) {
                     return hit;
                 }
@@ -130,7 +135,12 @@ final class Ballistics {
     }
 
     /** Camı, oyuncu onu eliyle kırabiliyorsa kırar: macera modu, korumalı bölge ve başka modların koruması geçerlidir. */
-    private static boolean shatter(ServerLevel level, ServerPlayer shooter, BlockPos pos, BlockState state) {
+    private static boolean shatter(ServerLevel level, LivingEntity by, BlockPos pos, BlockState state) {
+        if (!(by instanceof ServerPlayer shooter)) {
+            // Yağmacının mermisi, canlıların blok bozmasına izin veren oyun kuralına uyar; taret cam kırmaz.
+            return by instanceof Mob mob && BarrelworksConfig.BREAK_GLASS.get() && net.neoforged.neoforge.event.EventHooks.canEntityGrief(level, mob)
+                    && level.destroyBlock(pos, false, mob);
+        }
         if (!BarrelworksConfig.BREAK_GLASS.get() || !level.mayInteract(shooter, pos)
                 || shooter.blockActionRestricted(level, pos, shooter.gameMode.getGameModeForPlayer())
                 || NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, pos, state, shooter)).isCanceled()) {
@@ -140,14 +150,15 @@ final class Ballistics {
     }
 
     /** Bu parçada mermiye en yakın varlık. */
-    private static ShotHit entity(ServerLevel level, ServerPlayer shooter, Vec3 eye, Vec3 from, Vec3 to, double left, Map<UUID, AABB> seen) {
+    private static ShotHit entity(ServerLevel level, LivingEntity shooter, Predicate<Entity> spares, Vec3 eye, Vec3 from, Vec3 to, double left, Map<UUID, AABB> seen) {
         double best = from.distanceToSqr(to) + 1e-6;
         Entity target = null;
         AABB hitBox = null;
         Vec3 at = to;
         for (ServerPlayer player : level.players()) {
             // Takım arkadaşı ve PvP kapalıyken herkes: mermi içinden geçer.
-            if (player == shooter || !player.isAlive() || player.isSpectator() || player.isCreative() || !shooter.canHarmPlayer(player)) {
+            if (player == shooter || !player.isAlive() || player.isSpectator() || player.isCreative() || spares.test(player)
+                    || shooter instanceof ServerPlayer own && !own.canHarmPlayer(player)) {
                 continue;
             }
             AABB box = seen.getOrDefault(player.getUUID(), player.getBoundingBox()).inflate(0.10);
@@ -160,7 +171,7 @@ final class Ballistics {
             }
         }
         for (Entity entity : level.getEntities(shooter, new AABB(from, to).inflate(1), Ballistics::shootable)) {
-            if (entity.isPassengerOfSameVehicle(shooter)) {
+            if (shooter != null && entity.isPassengerOfSameVehicle(shooter) || spares.test(entity)) {
                 continue;
             }
             AABB box = entity.getBoundingBox().inflate(0.10);

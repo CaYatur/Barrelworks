@@ -25,7 +25,7 @@ import net.minecraft.world.level.Level;
  * Vurulan hasarı gösteren hedef kuklası. Boyu ve isabet bölgeleri oyuncununkiyle aynıdır, ölmez. Üstüne zırh giydirilir
  * ve hasar ona göre azalır; zırhı yıpranmaz. Eğilip vurunca eşyalarıyla birlikte yerinden kalkar.
  */
-public final class TargetDummyEntity extends ArmorStand {
+public class TargetDummyEntity extends ArmorStand {
     /** Sayaç (üst bitler) | güç 0..15 | bölge; her isabette değişir ki istemci sallanmayı baştan oynatsın. */
     private static final EntityDataAccessor<Integer> HIT = SynchedEntityData.defineId(TargetDummyEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> HIT_YAW = SynchedEntityData.defineId(TargetDummyEntity.class, EntityDataSerializers.FLOAT);

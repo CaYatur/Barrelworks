@@ -10,7 +10,8 @@ public final class Bracing {
     public static final double STILL = 0.06;
     /** Göz hizasının bu kadar altındaki yüzeye dayanılır. Ayakta tam bloğun üstü 0,62 aşağıdadır. */
     public static final double[] BELOW = {0.25, 0.45, 0.66};
-    public static final double AHEAD = 0.75;
+    /** Çit gibi ince siperler de tutulsun diye öne üç yerde bakılır. */
+    public static final double[] AHEAD = {0.45, 0.70, 0.95};
     public static final double SIDE = 0.55;
 
     /** Verilen nokta bir bloğun içinde mi. */
@@ -28,17 +29,21 @@ public final class Bracing {
     public static boolean rests(double x, double y, double z, double yaw, Solid solid) {
         double sin = -Math.sin(Math.toRadians(yaw));
         double cos = Math.cos(Math.toRadians(yaw));
-        double ax = x + sin * AHEAD;
-        double az = z + cos * AHEAD;
-        if (solid.at(ax, y, az)) {
-            // Önü kapalı: dayanacak yer değil, duvar.
-            return false;
-        }
-        for (double below : BELOW) {
-            if (solid.at(ax, y - below, az)) {
-                return true;
+        for (double ahead : AHEAD) {
+            double ax = x + sin * ahead;
+            double az = z + cos * ahead;
+            if (solid.at(ax, y, az)) {
+                // Önü kapalı: dayanacak yer değil, duvar.
+                return false;
+            }
+            for (double below : BELOW) {
+                if (solid.at(ax, y - below, az)) {
+                    return true;
+                }
             }
         }
+        double ax = x + sin * AHEAD[1];
+        double az = z + cos * AHEAD[1];
         for (int side = -1; side <= 1; side += 2) {
             if (solid.at(ax - cos * SIDE * side, y, az + sin * SIDE * side)) {
                 return true;

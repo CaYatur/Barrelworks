@@ -3,6 +3,7 @@ package com.cayadev.barrelworks.client;
 import com.cayadev.barrelworks.Barrelworks;
 import com.cayadev.barrelworks.block.GunBenchBlock;
 import com.cayadev.barrelworks.core.Gun;
+import com.cayadev.barrelworks.block.ModBlocks;
 import com.cayadev.barrelworks.entity.ModEntities;
 import com.cayadev.barrelworks.gun.GunItem;
 import com.cayadev.barrelworks.item.ModItems;
@@ -15,13 +16,17 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.PillagerRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.client.renderer.entity.state.IllagerRenderState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.illager.AbstractIllager;
+import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -33,6 +38,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -73,6 +79,7 @@ public final class BarrelworksClient {
         modBus.addListener(BarrelworksClient::registerRenderers);
         modBus.addListener(BarrelworksClient::registerParticles);
         modBus.addListener(BarrelworksClient::registerItemExtensions);
+        modBus.addListener(BarrelworksClient::registerPoses);
         GunBenchBlock.opener = pos -> Minecraft.getInstance().gui.setScreen(new BenchScreen(pos.immutable()));
         NeoForge.EVENT_BUS.register(BarrelworksClient.class);
         NeoForge.EVENT_BUS.register(GunHud.class);
@@ -125,6 +132,17 @@ public final class BarrelworksClient {
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.RK7_ROCKET.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.TARGET_DUMMY.get(), TargetDummyRenderer::new);
+        event.registerEntityRenderer(ModEntities.RANGE_TARGET.get(), TargetDummyRenderer::new);
+        event.registerBlockEntityRenderer(ModBlocks.RANGE_BOARD_ENTITY.get(), RangeBoardRenderer::new);
+    }
+
+    /** Silahlı yağmacı silahını arbalet gibi iki elle doğrultur. */
+    private static void registerPoses(RegisterRenderStateModifiersEvent event) {
+        event.registerEntityModifier(PillagerRenderer.class, (Pillager pillager, IllagerRenderState state) -> {
+            if (GunItem.of(pillager.getMainHandItem()) != null) {
+                state.armPose = AbstractIllager.IllagerArmPose.CROSSBOW_HOLD;
+            }
+        });
     }
 
     private static void registerLayers(RegisterGuiLayersEvent event) {

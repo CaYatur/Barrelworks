@@ -35,6 +35,7 @@ sekilli('gun_ct2', ['CCC', 'CCF', 'PPP'], {'C': BAKIR, 'F': CAKMAK, 'P': KALAS},
 sekilsiz('ammo_9mm_by_hand', [BAKIR, BARUT], 'barrelworks:ammo_9mm', 8, 'barrelworks:gun_bt1', BARUT)
 sekilsiz('ammo_shell_by_hand', [CAKMAK, 'minecraft:paper', BARUT], 'barrelworks:ammo_shell', 2, 'barrelworks:gun_ct2', BARUT)
 sekilli('target_dummy', [' R ', 'SHS', ' P '], {'R': 'minecraft:red_dye', 'S': 'minecraft:stick', 'H': 'minecraft:hay_block', 'P': KALAS}, 'barrelworks:target_dummy', 1, 'minecraft:hay_block', tur='misc')
+sekilli('range_board', ['PIP', 'RHR', 'S S'], {'P': KALAS, 'I': 'minecraft:ink_sac', 'R': 'minecraft:redstone', 'H': 'barrelworks:target_dummy', 'S': 'minecraft:stick'}, 'barrelworks:range_board', 1, 'barrelworks:target_dummy', tur='misc')
 sekilsiz('bandage', ['#minecraft:wool', 'minecraft:string'], 'barrelworks:bandage', 2, 'minecraft:string')
 
 yaz('barrelworks/loot_table/blocks/gun_bench.json', {
@@ -43,4 +44,29 @@ yaz('barrelworks/loot_table/blocks/gun_bench.json', {
                'entries': [{'type': 'minecraft:item', 'name': 'barrelworks:gun_bench',
                             'modifier': {'type': 'minecraft:copy_state', 'block': 'barrelworks:gun_bench', 'properties': ['tier']}}]}],
     'random_sequence': 'barrelworks:blocks/gun_bench'})
+yaz('barrelworks/loot_table/blocks/range_board.json', {
+    'type': 'minecraft:block',
+    'pools': [{'rolls': 1, 'bonus_rolls': 0, 'condition': {'type': 'minecraft:survives_explosion'}, 'entries': [{'type': 'minecraft:item', 'name': 'barrelworks:range_board'}]}],
+    'random_sequence': 'barrelworks:blocks/range_board'})
+yaz('minecraft/tags/block/mineable/axe.json', {'values': ['barrelworks:range_board']})
 yaz('minecraft/tags/block/mineable/pickaxe.json', {'values': ['barrelworks:gun_bench']})
+
+
+def kac(az, cok): return {'type': 'minecraft:uniform', 'min': az, 'max': cok}
+
+
+def esya(ad, agirlik, az, cok): return {'type': 'minecraft:item', 'name': 'barrelworks:' + ad, 'weight': agirlik, 'modifier': {'type': 'minecraft:set_count', 'count': kac(az, cok)}}
+
+
+# Yağmacı karakolunun sandığı: mermi ve parça, hazır silah yok.
+yaz('barrelworks/loot_table/chests/pillager_outpost.json', {
+    'type': 'minecraft:chest',
+    'pools': [{'rolls': kac(2, 4), 'bonus_rolls': 0, 'entries': [
+                  esya('ammo_9mm', 24, 8, 20), esya('ammo_556', 16, 6, 16), esya('ammo_762', 16, 6, 14), esya('ammo_shell', 16, 3, 8),
+                  esya('ammo_338', 4, 2, 4), esya('casing', 10, 6, 18), esya('bandage', 10, 1, 3)]},
+              {'rolls': kac(1, 2), 'bonus_rolls': 0, 'entries': [
+                  esya('steel', 10, 1, 4), esya('ballistic_fabric', 5, 1, 3), esya('gun_barrel', 4, 1, 1), esya('gun_action', 4, 1, 1)]}],
+    'random_sequence': 'barrelworks:chests/pillager_outpost'})
+yaz('barrelworks/loot_modifiers/pillager_outpost.json', {'type': 'barrelworks:gun_loot', 'table': 'barrelworks:chests/pillager_outpost',
+    'condition': {'type': 'neoforge:loot_table_id', 'loot_table_id': 'minecraft:chests/pillager_outpost'}})
+yaz('neoforge/loot_modifiers/global_loot_modifiers.json', {'replace': False, 'entries': ['barrelworks:pillager_outpost']})

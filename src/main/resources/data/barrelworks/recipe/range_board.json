@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PIP",
+    "RHR",
+    "S S"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "I": "minecraft:ink_sac",
+    "R": "minecraft:redstone",
+    "H": "barrelworks:target_dummy",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "barrelworks:range_board",
+    "count": 1
+  }
+}
