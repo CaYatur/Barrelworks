@@ -7,8 +7,11 @@ import com.cayadev.barrelworks.world.RangeBoardEntity;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -85,6 +88,12 @@ public final class RangeTargetEntity extends TargetDummyEntity {
         if (shooter != null) {
             board.scored(shooter, zone, shooter.position().distanceTo(position()));
         }
+    }
+
+    /** Zırh giydirilmez: hedef kaybolunca eşya da kaybolurdu. */
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 at) {
+        return InteractionResult.PASS;
     }
 
     @Override

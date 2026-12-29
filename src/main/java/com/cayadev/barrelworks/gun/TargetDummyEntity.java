@@ -130,7 +130,7 @@ public class TargetDummyEntity extends ArmorStand {
             return true;
         }
         if (source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player) {
-            if (player.isShiftKeyDown()) {
+            if (player.isShiftKeyDown() && player.mayBuild()) {
                 pickUp(level, player);
                 return true;
             }
