@@ -128,4 +128,4 @@ Resimler otomatik denemenin açtığı gerçek oyun penceresinden alındı, üze
 
 ## Lisans
 
-© 2026 ÇAĞAN TURGUT (CaYatur). Tüm hakları saklıdır. Modu buradan indirip kendi oyununda ve sunucunda kullanabilirsin; başka yere yüklemek veya parçalarını kullanmak yazılı izin ister. Tam metin: [LICENSE](LICENSE).
+Copyright (c) 2026 Çağan Turgut (CaYatur) — [CaYaDev](https://cayadev.com). Tüm hakları saklıdır. Modu buradan indirip kendi oyununda ve sunucunda kullanabilirsin; başka yere yüklemek veya parçalarını kullanmak yazılı izin ister. Tam metin: [LICENSE](LICENSE).
