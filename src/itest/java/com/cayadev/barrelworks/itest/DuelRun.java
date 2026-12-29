@@ -37,7 +37,6 @@ final class DuelRun {
         double lift;
         int next;
         int wins;
-        int shots;
 
         Fighter(Bot bot) {
             this.bot = bot;
@@ -102,13 +101,23 @@ final class DuelRun {
         player.getInventory().setItem(10, new ItemStack(ModItems.ammo(kit.gun().ammo()), 64));
         player.getInventory().setItem(11, new ItemStack(ModItems.ammo(kit.gun().ammo()), 64));
         Guns.get().setAds(player, true);
-        one.shots = 0;
         one.next = 10 + random.nextInt(10);
         one.side = random.nextBoolean() ? 0.12 : -0.12;
     }
 
     private int rounds(Fighter one, Kit kit) {
         return GunItem.state(one.bot.player.getMainHandItem()).totalRounds() + one.bot.player.getInventory().countItem(ModItems.ammo(kit.gun().ammo()));
+    }
+
+    /** Çantadaki ve silahtaki mermi toplamı yalnız azalır, bir tickte en çok bir. @return kurala uymayan değişim */
+    private int watch(Fighter one, Kit kit, int[] count, int at) {
+        if (one.bot.player.isDeadOrDying()) {
+            return 0;
+        }
+        int now = rounds(one, kit);
+        int spent = count[at] - now;
+        count[at] = now;
+        return spent < 0 || spent > 1 ? 1 : 0;
     }
 
     /** Bir tick: kaçar, nişan alır, zamanı gelince ateş eder, bitince doldurur. */
@@ -130,14 +139,12 @@ final class DuelRun {
         if (--me.next > 0) {
             return;
         }
-        int before = GunItem.state(player.getMainHandItem()).totalRounds();
-        if (before == 0) {
+        if (GunItem.state(player.getMainHandItem()).totalRounds() == 0) {
             Guns.get().reload(player);
             me.next = kit.gun().emptyReloadTicks() + (kit.gun().shellByShell() ? kit.gun().clip() * 14 : 4);
             return;
         }
         Guns.get().shoot(player);
-        me.shots += before - GunItem.state(player.getMainHandItem()).totalRounds();
         me.next = Math.max(1, (int) Math.ceil(kit.gun().ticksPerShot())) + (kit.gun().sidearm() || kit.gun() == Gun.KX338 ? 4 : 0);
     }
 
@@ -147,7 +154,6 @@ final class DuelRun {
         int longest = 0;
         boolean fair = true;
         boolean ended = true;
-        boolean named = true;
         for (int round = 0; round < ROUNDS; round++) {
             d.run(() -> {
                 level().getEntities(a.bot.player, new AABB(a.bot.player.blockPosition()).inflate(80)).stream().filter(entity -> entity != b.bot.player).forEach(net.minecraft.world.entity.Entity::discard);
@@ -159,17 +165,12 @@ final class DuelRun {
             int startB = d.get(() -> rounds(b, kit));
             int time = 0;
             boolean turn = round % 2 == 0;
-            int[] count = new int[2];
+            int[] count = {startA, startB, 0};
             for (; time < 2400; time++) {
                 boolean over = d.get(() -> {
                     act(turn ? a : b, turn ? b : a, kit);
                     act(turn ? b : a, turn ? a : b, kit);
-                    if (!a.bot.player.isDeadOrDying()) {
-                        count[0] = rounds(a, kit);
-                    }
-                    if (!b.bot.player.isDeadOrDying()) {
-                        count[1] = rounds(b, kit);
-                    }
+                    count[2] += watch(a, kit, count, 0) + watch(b, kit, count, 1);
                     return a.bot.player.isDeadOrDying() || b.bot.player.isDeadOrDying();
                 });
                 if (over) {
@@ -179,23 +180,18 @@ final class DuelRun {
             }
             boolean aLives = d.get(() -> a.bot.player.isAlive());
             boolean bLives = d.get(() -> b.bot.player.isAlive());
+            fair &= count[2] == 0 && (count[0] < startA || count[1] < startB);
             ended &= time < 2400;
             Fighter winner = aLives ? a : bLives ? b : null;
             if (winner != null) {
                 winner.wins++;
-                int start = winner == a ? startA : startB;
-                int left = count[winner == a ? 0 : 1];
-                fair &= start - left == winner.shots;
-                if (start - left != winner.shots) {
-                    d.note("mermi hesabı tutmadı: " + kit.name() + " başta " + start + ", kaldı " + left + ", atılan " + winner.shots);
-                }
             }
             total += time;
             longest = Math.max(longest, time);
         }
         d.note("ölçüm düello " + kit.name() + ", " + Math.round(kit.far()) + " blok: ortalama " + Math.round(total / 2.0 / ROUNDS) / 10.0 + " sn, en uzun " + longest / 20 + " sn, " + a.wins + "-" + b.wins);
         d.check("düellolar biter: " + kit.name(), ended);
-        d.check("mermi ne kaybolur ne çoğalır: " + kit.name(), fair && named);
+        d.check("mermi ne kaybolur ne çoğalır: " + kit.name(), fair);
         d.check("iki taraf da kazanabilir: " + kit.name(), a.wins > 0 && b.wins > 0);
     }
 }

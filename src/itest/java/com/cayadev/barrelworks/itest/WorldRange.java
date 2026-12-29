@@ -192,7 +192,7 @@ final class WorldRange {
                 }
             }
             d.note("ölçüm yağmacı " + gun.key() + ": ilk isabet " + first / 20.0 + " sn, ölüm " + (health <= 0 ? time / 20.0 + " sn" : "yok, kalan can " + health) + ", en büyük kayıp " + biggest);
-            d.check(gun.key() + " taşıyan yağmacı oyuncuyu vurur ama hemen öldürmez", first >= 0 && (health > 0 || time > 60));
+            d.check(gun.key() + " taşıyan yağmacı oyuncuyu vurur ama tek seferde öldürmez", first >= 0 && biggest < 15 && (health > 0 || time - first >= 20));
             d.run(() -> {
                 if (a.player.isDeadOrDying()) {
                     a.respawn();
