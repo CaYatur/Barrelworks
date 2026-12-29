@@ -1,0 +1,176 @@
+package com.cayadev.barrelworks.gun;
+
+import com.cayadev.barrelworks.Barrelworks;
+import com.cayadev.barrelworks.BarrelworksConfig;
+import com.cayadev.barrelworks.core.BallisticsMath;
+import com.cayadev.barrelworks.core.BallisticsMath.HitZone;
+import com.cayadev.barrelworks.core.Gun;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.StainedGlassBlock;
+import net.minecraft.world.level.block.StainedGlassPaneBlock;
+import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.entity.PartEntity;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+
+/**
+ * Merminin yolu: yerçekimiyle eğilen iz adım adım taranır, cam kırılır, yaprak ve yün gibi ince bloklar delinir.
+ * Oyuncular, ateş edenin ekranında oldukları yerde vurulur (gecikme kadar eski kutuları).
+ */
+final class Ballistics {
+    private static final int STEPS = 8;
+    /** Kafa ve bacak bölgesi olan canlılar: insan biçimliler, golemler, creeper, enderman. Ötekilerin her yeri gövdedir. */
+    static final TagKey<EntityType<?>> ZONED = TagKey.create(Registries.ENTITY_TYPE, Barrelworks.id("has_hit_zones"));
+    /** Merminin ayarla azaltılan hasarı vurduğu bosslar. */
+    static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, Barrelworks.id("bosses"));
+
+    /** @param target vurulan varlık, yoksa null */
+    record ShotHit(Vec3 end, double distance, double penetration, Entity target, HitZone zone) {
+    }
+
+    private Ballistics() {
+    }
+
+    static boolean tagged(Entity entity, TagKey<EntityType<?>> tag) {
+        return BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(entity.getType()).is(tag);
+    }
+
+    /**
+     * @param seen  her oyuncunun, ateş edenin gördüğü andaki kutusu
+     * @param marks merminin iz bıraktığı yüzeyler buraya eklenir
+     */
+    static ShotHit trace(ServerLevel level, ServerPlayer shooter, Gun gun, Vec3 eye, Vec3 dir, Map<UUID, AABB> seen, List<BlockHitResult> marks) {
+        double step = gun.range() / (double) STEPS;
+        int soft = 0;
+        Vec3 from = eye;
+        for (int s = 1; s <= STEPS; s++) {
+            Vec3 to = eye.add(dir.scale(s * step)).add(0, -BallisticsMath.gravityDropAtDistance(gun, s * step), 0);
+            BlockHitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter));
+            boolean open = wall.getType() == HitResult.Type.MISS;
+            ShotHit hit = entity(level, shooter, eye, from, open ? to : wall.getLocation(), soft, seen);
+            if (hit != null) {
+                return hit;
+            }
+            if (open) {
+                from = to;
+                continue;
+            }
+            BlockState state = level.getBlockState(wall.getBlockPos());
+            if (glass(state)) {
+                if (!shatter(level, shooter, wall.getBlockPos(), state)) {
+                    level.playSound(null, wall.getBlockPos(), SoundEvents.GLASS_HIT, SoundSource.BLOCKS, 0.7F, 1.2F);
+                    marks.add(wall);
+                    return new ShotHit(wall.getLocation(), eye.distanceTo(wall.getLocation()), BallisticsMath.penetrationMultiplier(soft), null, HitZone.BODY);
+                }
+                from = wall.getLocation().add(dir.scale(0.18));
+            } else {
+                marks.add(wall);
+                if (soft >= 1 || !soft(state)) {
+                    return new ShotHit(wall.getLocation(), eye.distanceTo(wall.getLocation()), BallisticsMath.penetrationMultiplier(soft), null, HitZone.BODY);
+                }
+                soft++;
+                level.sendParticles(ParticleTypes.SMOKE, wall.getLocation().x, wall.getLocation().y, wall.getLocation().z, 2, 0.05, 0.05, 0.05, 0.02);
+                from = wall.getLocation().add(dir.scale(0.45));
+            }
+        }
+        return new ShotHit(from, gun.range(), BallisticsMath.penetrationMultiplier(soft), null, HitZone.BODY);
+    }
+
+    /** Camı, oyuncu onu eliyle kırabiliyorsa kırar: macera modu, korumalı bölge ve başka modların koruması geçerlidir. */
+    private static boolean shatter(ServerLevel level, ServerPlayer shooter, BlockPos pos, BlockState state) {
+        if (!BarrelworksConfig.BREAK_GLASS.get() || !level.mayInteract(shooter, pos)
+                || shooter.blockActionRestricted(level, pos, shooter.gameMode.getGameModeForPlayer())
+                || NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, pos, state, shooter)).isCanceled()) {
+            return false;
+        }
+        return level.destroyBlock(pos, false, shooter);
+    }
+
+    /** Bu parçada mermiye en yakın varlık. */
+    private static ShotHit entity(ServerLevel level, ServerPlayer shooter, Vec3 eye, Vec3 from, Vec3 to, int soft, Map<UUID, AABB> seen) {
+        double best = from.distanceToSqr(to) + 1e-6;
+        Entity target = null;
+        AABB hitBox = null;
+        Vec3 at = to;
+        for (ServerPlayer player : level.players()) {
+            // Takım arkadaşı ve PvP kapalıyken herkes: mermi içinden geçer.
+            if (player == shooter || !player.isAlive() || player.isSpectator() || player.isCreative() || !shooter.canHarmPlayer(player)) {
+                continue;
+            }
+            AABB box = seen.getOrDefault(player.getUUID(), player.getBoundingBox()).inflate(0.10);
+            Optional<Vec3> clip = box.contains(from) ? Optional.of(from) : box.clip(from, to);
+            if (clip.isPresent() && from.distanceToSqr(clip.get()) < best) {
+                best = from.distanceToSqr(clip.get());
+                target = player;
+                hitBox = box;
+                at = clip.get();
+            }
+        }
+        for (Entity entity : level.getEntities(shooter, new AABB(from, to).inflate(1), Ballistics::shootable)) {
+            if (entity.isPassengerOfSameVehicle(shooter)) {
+                continue;
+            }
+            AABB box = entity.getBoundingBox().inflate(0.10);
+            Optional<Vec3> clip = box.contains(from) ? Optional.of(from) : box.clip(from, to);
+            if (clip.isPresent() && from.distanceToSqr(clip.get()) < best) {
+                best = from.distanceToSqr(clip.get());
+                target = entity;
+                hitBox = box;
+                at = clip.get();
+            }
+        }
+        if (target == null) {
+            return null;
+        }
+        HitZone zone = tagged(target, ZONED) ? BallisticsMath.classifyHitZone(hitBox.minY, hitBox.maxY, at.y) : HitZone.BODY;
+        return new ShotHit(at, eye.distanceTo(at), BallisticsMath.penetrationMultiplier(soft), target, zone);
+    }
+
+    private static boolean shootable(Entity entity) {
+        return !(entity instanceof ServerPlayer) && entity.isAlive() && entity.isPickable()
+                && (entity instanceof LivingEntity || entity instanceof PartEntity<?> || entity instanceof EndCrystal);
+    }
+
+    private static boolean glass(BlockState state) {
+        return state.is(Blocks.GLASS)
+                || state.is(Blocks.GLASS_PANE)
+                || state.is(Blocks.TINTED_GLASS)
+                || state.getBlock() instanceof StainedGlassBlock
+                || state.getBlock() instanceof StainedGlassPaneBlock
+                || state.getBlock() instanceof TransparentBlock && state.getBlock().getExplosionResistance() <= 0.5F;
+    }
+
+    private static boolean soft(BlockState state) {
+        return state.is(BlockTags.LEAVES)
+                || state.is(BlockTags.WOOL)
+                || state.is(BlockTags.WOOL_CARPETS)
+                || state.is(BlockTags.WOODEN_TRAPDOORS)
+                || state.is(BlockTags.WOODEN_FENCES)
+                || state.getBlock() instanceof IronBarsBlock;
+    }
+}

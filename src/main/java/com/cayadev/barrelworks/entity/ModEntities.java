@@ -1,0 +1,29 @@
+package com.cayadev.barrelworks.entity;
+
+import com.cayadev.barrelworks.Barrelworks;
+import com.cayadev.barrelworks.gun.RocketEntity;
+import com.cayadev.barrelworks.gun.TargetDummyEntity;
+import java.util.function.Supplier;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModEntities {
+    public static final DeferredRegister.Entities TYPES = DeferredRegister.createEntities(Barrelworks.ID);
+
+    public static final Supplier<EntityType<RocketEntity>> RK7_ROCKET = TYPES.registerEntityType("rk7_rocket", RocketEntity::new, MobCategory.MISC,
+            builder -> builder.sized(0.35F, 0.35F).clientTrackingRange(96).updateInterval(1));
+
+    /** Oyuncuyla aynı boyda. */
+    public static final Supplier<EntityType<TargetDummyEntity>> TARGET_DUMMY = TYPES.registerEntityType("target_dummy", TargetDummyEntity::new, MobCategory.MISC,
+            builder -> builder.sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(96).updateInterval(4));
+
+    private ModEntities() {
+    }
+
+    public static void attributes(EntityAttributeCreationEvent event) {
+        event.put(TARGET_DUMMY.get(), ArmorStand.createAttributes().build());
+    }
+}

@@ -1,0 +1,33 @@
+package com.cayadev.barrelworks;
+
+import java.util.List;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/** Sunucu ayarları dünyanın serverconfig klasöründedir, oyuncuya kendiliğinden gider. İstemci ayarları kişiye özeldir. */
+public final class BarrelworksConfig {
+    private static final ModConfigSpec.Builder S = new ModConfigSpec.Builder();
+    private static final ModConfigSpec.Builder C = new ModConfigSpec.Builder();
+
+    public static final ModConfigSpec.DoubleValue DAMAGE = S.comment("Bütün silahların hasarı bununla çarpılır")
+            .defineInRange("damage_multiplier", 1.0, 0.0, 10.0);
+    public static final ModConfigSpec.DoubleValue BOSS_DAMAGE = S.comment("Mermi ve roketin bosslara (barrelworks:bosses etiketi) hasarı bununla çarpılır")
+            .defineInRange("boss_damage", 0.35, 0.0, 10.0);
+    public static final ModConfigSpec.BooleanValue BREAK_GLASS = S.comment("Mermi camı kırar")
+            .define("bullets_break_glass", true);
+    public static final ModConfigSpec.BooleanValue ROCKET_BREAKS_BLOCKS = S.comment("RK-7 roketi blok kırar")
+            .define("rocket_breaks_blocks", true);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_DIMENSIONS = S
+            .comment("Bu boyutlarda silahlar ateş etmez. Kule Savaşı'nın kendi silahları olduğu için arenası baştan listededir")
+            .defineListAllowEmpty("disabled_dimensions", List.of("kulesavasi:arena"), () -> "minecraft:the_end",
+                    value -> value instanceof String text && text.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"));
+
+    public static final ModConfigSpec.IntValue AIM_SENSITIVITY = C
+            .comment("Nişan alırken fare hızı, yüzde. 100: yakınlaşma ne olursa olsun ekrandaki hız aynı kalır")
+            .defineInRange("aim_sensitivity", 100, 20, 1000);
+
+    public static final ModConfigSpec SERVER = S.build();
+    public static final ModConfigSpec CLIENT = C.build();
+
+    private BarrelworksConfig() {
+    }
+}

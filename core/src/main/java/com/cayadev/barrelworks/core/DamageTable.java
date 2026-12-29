@@ -1,0 +1,54 @@
+package com.cayadev.barrelworks.core;
+
+import com.cayadev.barrelworks.core.BallisticsMath.HitZone;
+
+/**
+ * Bir isabetin ne kadar vurduğu. Sunucu hasarı buradan hesaplar, ekran ve eşya açıklaması aynı sayıyı yazar;
+ * görünen sayı ile oyundaki hasar ayrılmaz.
+ */
+public final class DamageTable {
+    /** Roket tam merkezde bu kadar can götürür; uzaklaştıkça düzgün azalır ve {@link #ROCKET_REACH} blokta biter. */
+    public static final double ROCKET = 30.0;
+    public static final double ROCKET_REACH = 6.0;
+    /** Oyuncunun canı. */
+    public static final double FULL_HEALTH = 20.0;
+
+    /** Oyunun kendi setlerinin mermiye karşı koruması; ekrandaki karşılaştırma satırı bunları yazar. */
+    public enum Set {
+        NONE(0), IRON(0.18), DIAMOND(0.30), NETHERITE(0.36);
+
+        private final double protection;
+
+        Set(double protection) {
+            this.protection = protection;
+        }
+
+        public double protection() {
+            return protection;
+        }
+    }
+
+    private DamageTable() {
+    }
+
+    /** Tek merminin (pompalıda tek saçmanın) zırhsız hedeften götürdüğü can. */
+    public static double bullet(Gun gun, double distance, HitZone zone) {
+        return gun.damage(distance) * BallisticsMath.zoneMultiplier(gun, zone) / gun.pellets();
+    }
+
+    /** Bir atışın, bütün saçmalar değerse, zırhsız hedeften götürdüğü can. */
+    public static double shot(Gun gun, double distance, HitZone zone) {
+        return bullet(gun, distance, zone) * gun.pellets();
+    }
+
+    /** Canı dolu oyuncuyu deviren atış sayısı. */
+    public static int shotsToKill(Gun gun, double distance, HitZone zone, double protection) {
+        double each = shot(gun, distance, zone) * BulletArmor.passes(protection, gun.ammo().penetration());
+        return (int) Math.ceil(FULL_HEALTH / each - 1e-6);
+    }
+
+    /** Roketin patladığı yerden uzaklığa göre hasarı. */
+    public static double rocket(double distance) {
+        return distance >= ROCKET_REACH ? 0 : ROCKET * (1 - Math.max(0, distance) / ROCKET_REACH);
+    }
+}
