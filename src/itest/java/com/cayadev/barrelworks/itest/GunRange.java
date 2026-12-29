@@ -138,7 +138,8 @@ final class GunRange {
         double part = switch (zone) {
             case HEAD -> 0.88;
             case BODY -> 0.55;
-            case LIMB -> 0.18;
+            // Sapma en çok olduğunda da gövdeye taşmayacak kadar aşağı.
+            case LIMB -> 0.08;
         };
         return new Vec3(target.getX(), target.getY(part), target.getZ());
     }
