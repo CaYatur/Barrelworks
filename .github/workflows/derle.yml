@@ -15,12 +15,12 @@ concurrency:
 
 # Aynı denemeler her oyun sürümünde baştan sona koşar.
 jobs:
-  '26-3':
+  mc263:
     name: '26.3'
     uses: ./.github/workflows/denemeler.yml
     with:
       mc: '26.3'
-  '26-4':
+  mc264:
     name: '26.4'
     uses: ./.github/workflows/denemeler.yml
     with:
