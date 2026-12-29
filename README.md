@@ -126,4 +126,6 @@ Resimler otomatik denemenin açtığı gerçek oyun penceresinden alındı, üze
 
 `./gradlew build`, dosya `build/libs` içine çıkar. Kod durumu: [docs/DURUM.md](docs/DURUM.md). Neyin denendiği: [docs/DENEMELER.md](docs/DENEMELER.md).
 
-Tüm hakları saklıdır.
+## Lisans
+
+© 2026 ÇAĞAN TURGUT (CaYatur). Tüm hakları saklıdır. Modu buradan indirip kendi oyununda ve sunucunda kullanabilirsin; başka yere yüklemek veya parçalarını kullanmak yazılı izin ister. Tam metin: [LICENSE](LICENSE).

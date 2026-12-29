@@ -128,4 +128,6 @@ The pictures come from a real game window opened by the automated tests and are 
 
 `./gradlew build` writes the mod file to `build/libs`. The notes for developers are in Turkish: [docs/DURUM.md](docs/DURUM.md) for the state of the code, [docs/DENEMELER.md](docs/DENEMELER.md) for what has been tested.
 
-All rights reserved.
+## License
+
+© 2026 ÇAĞAN TURGUT (CaYatur). All rights reserved. You may download the mod from here and use it in your own game and on your own server; uploading it elsewhere or reusing its parts needs written permission. Full text: [LICENSE](LICENSE).
