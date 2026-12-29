@@ -104,7 +104,7 @@ Eklentiler tezgâhta yapılan eşyalardır. Z ekranında takılır, çıkınca �
 
 ![Gece dürbünüyle gece yarısı atış alanı](docs/resimler/gece-durbunu.png)
 
-![Termal dürbünde canlıların çevresi parlıyor](docs/resimler/termal.png)
+![Termal dürbün sis bulutunun arkasındaki üç canavarı gösteriyor](docs/resimler/termal.png)
 
 ### Nişan, destek ve yıpranma
 
@@ -174,7 +174,7 @@ Sağ tıkla atılır, eğilerek atınca yakına düşer.
 
 Yere koy, 5.56 mermiyle sağ tıklayıp doldur. 24 bloktaki canavarlara ateş eder; oyunculara, hayvanlara ve kızmamış canavarlara etmez. Kızıltaş sinyali alırken susar. Boş elle eğilip sağ tıklayınca mermisini geri verir.
 
-![Nöbetçi taret](docs/resimler/taret.png)
+![Nöbetçi taret gelen canavarlara ateş ediyor](docs/resimler/taret.png)
 
 ## Atış poligonu ve hedef kuklası
 

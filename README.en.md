@@ -104,7 +104,7 @@ The **night scope** lights up the dark. The **thermal scope** draws a bright lin
 
 ![The range at midnight through the night scope](docs/resimler/gece-durbunu.png)
 
-![Living things outlined in the thermal scope](docs/resimler/termal.png)
+![The thermal scope shows three monsters behind a cloud of smoke](docs/resimler/termal.png)
 
 ### Aim, bracing and wear
 
@@ -174,7 +174,7 @@ Right-click throws them, sneaking makes the throw short.
 
 Place it and right-click with 5.56 rounds to load it. It shoots monsters within 24 blocks, but not players, animals or monsters that are not angry. A redstone signal silences it. Sneak and right-click with an empty hand to take the rounds back.
 
-![The sentry turret](docs/resimler/taret.png)
+![The sentry turret firing at approaching monsters](docs/resimler/taret.png)
 
 ## Shooting range and target dummy
 
