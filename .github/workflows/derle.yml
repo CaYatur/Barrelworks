@@ -36,6 +36,11 @@ jobs:
 
   sunucu:
     needs: derle
+    name: sunucu ${{ matrix.deney }}
+    strategy:
+      fail-fast: false
+      matrix:
+        deney: [silah, tezgah, zirh]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -47,21 +52,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: true
-      - name: Silah denemesi
+      - name: Oyunculu deneme
+        env:
+          DENEY: ${{ matrix.deney }}
         run: |
-          hata=0
-          for deney in silah tezgah zirh; do
-            echo "== $deney"
-            rm -rf run/itest && mkdir -p run/itest
-            echo 'eula=true' > run/itest/eula.txt
-            cp src/itest/server.properties run/itest/
-            timeout 600 ./gradlew runItestServer -Pitest=$deney --console=plain > run/$deney.log 2>&1 || true
-            grep -E 'KALDI|ölçüm|sonucu' run/$deney.log || true
-            grep -v 'DENEME geçti' run/$deney.log | grep -E 'error:|ERROR|FATAL|Exception|Caused|Mixin|^\s+at (com.cayadev|TRANSFORMER/barrel)' | head -80 || true
-            tail -20 run/itest/sonuc.txt || tail -60 run/$deney.log
-            grep -q '^TAMAM' run/itest/sonuc.txt || hata=1
-          done
-          exit $hata
+          mkdir -p run/itest
+          echo 'eula=true' > run/itest/eula.txt
+          cp src/itest/server.properties run/itest/
+          timeout 900 ./gradlew runItestServer -Pitest=$DENEY --console=plain > run/$DENEY.log 2>&1 || true
+          grep -E 'KALDI|ölçüm|sonucu' run/$DENEY.log || true
+          grep -v 'DENEME geçti' run/$DENEY.log | grep -E 'error:|ERROR|FATAL|Exception|Caused|Mixin|^\s+at (com.cayadev|TRANSFORMER/barrel)' | head -80 || true
+          tail -20 run/itest/sonuc.txt || tail -60 run/$DENEY.log
+          grep -q '^TAMAM' run/itest/sonuc.txt
+
+  gercek:
+    needs: derle
+    name: gerçek sunucu
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
       - name: Mod dosyası gerçek sunucuda, tek başına
         run: |
           ./gradlew build -x test --console=plain > /dev/null
@@ -126,7 +143,7 @@ jobs:
           if-no-files-found: ignore
       # Resimler ve mod dosyası ayrı bir dalda durur: her çalışmada baştan yazılır, ana dalı büyütmez.
       - name: Çıktıları deneme-ciktilari dalına koy
-        if: always() && github.ref == 'refs/heads/main'
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
