@@ -1,6 +1,7 @@
 package com.cayadev.barrelworks;
 
 import com.cayadev.barrelworks.block.ModBlocks;
+import com.cayadev.barrelworks.effect.ModEffects;
 import com.cayadev.barrelworks.entity.ModEntities;
 import com.cayadev.barrelworks.gun.Guns;
 import com.cayadev.barrelworks.item.ModComponents;
@@ -27,6 +28,7 @@ public final class Barrelworks {
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModComponents.TYPES.register(modBus);
+        ModEffects.EFFECTS.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModParticles.TYPES.register(modBus);
         ModTabs.TABS.register(modBus);

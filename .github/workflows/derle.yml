@@ -50,7 +50,7 @@ jobs:
       - name: Silah denemesi
         run: |
           hata=0
-          for deney in silah tezgah; do
+          for deney in silah tezgah zirh; do
             echo "== $deney"
             rm -rf run/itest && mkdir -p run/itest
             echo 'eula=true' > run/itest/eula.txt

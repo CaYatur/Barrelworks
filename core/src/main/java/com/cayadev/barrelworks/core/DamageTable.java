@@ -15,7 +15,8 @@ public final class DamageTable {
 
     /** Oyunun kendi setlerinin mermiye karşı koruması; ekrandaki karşılaştırma satırı bunları yazar. */
     public enum Set {
-        NONE(0), IRON(0.18), DIAMOND(0.30), NETHERITE(0.36);
+        NONE(0), IRON(0.18), DIAMOND(0.30), NETHERITE(0.36),
+        BALLISTIC_1(BallisticSet.ONE.protection()), BALLISTIC_2(BallisticSet.TWO.protection()), BALLISTIC_3(BallisticSet.THREE.protection());
 
         private final double protection;
 

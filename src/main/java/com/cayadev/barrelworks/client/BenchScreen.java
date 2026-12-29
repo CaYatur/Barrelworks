@@ -11,6 +11,7 @@ import com.cayadev.barrelworks.core.DamageTable;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.gun.GunItem;
 import com.cayadev.barrelworks.gun.GunText;
+import com.cayadev.barrelworks.item.BallisticArmorItem;
 import com.cayadev.barrelworks.net.BenchPayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
@@ -40,7 +41,11 @@ public final class BenchScreen extends Screen {
 
     /** Tür başına son seçilen tarif, ekran kapanınca da hatırlanır. */
     private static final Map<Group, String> CHOSEN = new EnumMap<>(Group.class);
+    /** null: onarım sekmesi. */
     private static Group group = Group.GUN;
+    private static final String STEEL = "barrelworks:steel";
+    /** Onarılmak üzere seçilen eşyanın çantadaki yeri. */
+    private int chosenSlot = -1;
 
     private final BlockPos pos;
     /** Malzeme örneklerinin (her türlü kalas gibi) sırayla dönen resmi için. */
@@ -89,6 +94,24 @@ public final class BenchScreen extends Screen {
         return recipe == null ? Bench.of(group).get(0) : recipe;
     }
 
+    /** Çantadaki ve giyilen, tezgâhta onarılabilen yıpranmış eşyaların yerleri. */
+    private List<Integer> worn() {
+        List<Integer> slots = new ArrayList<>();
+        Inventory inventory = minecraft.player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (Workbench.repairSteel(inventory.getItem(i)) > 0) {
+                slots.add(i);
+            }
+        }
+        return slots;
+    }
+
+    /** Onarılacak eşya; seçilen onarıldıysa sıradaki, hiç yoksa -1. */
+    private int repairing() {
+        List<Integer> worn = worn();
+        return worn.isEmpty() ? -1 : worn.contains(chosenSlot) ? chosenSlot : worn.get(0);
+    }
+
     // --- Yerleşim
 
     private Box tab(int i) {
@@ -113,8 +136,11 @@ public final class BenchScreen extends Screen {
         return new Box(left() + W - RIGHT + 2, top() + 4, RIGHT - 8, 14);
     }
 
-    /** Denemenin tıklayacağı yer: tür, tarif, "uret" veya "yukselt". */
+    /** Denemenin tıklayacağı yer: tür, "onarim", tarif, "uret" veya "yukselt". */
     public int[] spot(String what) {
+        if (what.equals("onarim")) {
+            return tab(groups().size()).middle();
+        }
         if (what.equals("uret")) {
             return make(0).middle();
         }
@@ -174,6 +200,29 @@ public final class BenchScreen extends Screen {
                     return true;
                 }
             }
+            if (tab(groups.size()).over(event.x(), event.y())) {
+                group = null;
+                return true;
+            }
+            if (upgrade().over(event.x(), event.y())) {
+                List<Cost> costs = Bench.upgrade(tier());
+                if (!costs.isEmpty() && times(costs) > 0) {
+                    send(BenchPayload.UPGRADE, 1);
+                }
+                return true;
+            }
+            if (group == null) {
+                List<Integer> worn = worn();
+                for (int i = 0; i < worn.size(); i++) {
+                    if (cell(i).over(event.x(), event.y())) {
+                        chosenSlot = worn.get(i);
+                    }
+                }
+                if (make(0).over(event.x(), event.y()) && repairing() >= 0) {
+                    send(BenchPayload.REPAIR, repairing());
+                }
+                return true;
+            }
             List<Recipe> recipes = Bench.of(group);
             for (int i = 0; i < recipes.size(); i++) {
                 if (cell(i).over(event.x(), event.y())) {
@@ -190,13 +239,6 @@ public final class BenchScreen extends Screen {
                     }
                     return true;
                 }
-            }
-            if (upgrade().over(event.x(), event.y())) {
-                List<Cost> costs = Bench.upgrade(tier());
-                if (!costs.isEmpty() && times(costs) > 0) {
-                    send(BenchPayload.UPGRADE, 1);
-                }
-                return true;
             }
         }
         return super.mouseClicked(event, doubled);
@@ -224,10 +266,16 @@ public final class BenchScreen extends Screen {
         for (int i = 0; i < groups.size(); i++) {
             button(g, tab(i), GunUi.tr("barrelworks.bench.group." + groups.get(i).key()), groups.get(i) == group, true, mouseX, mouseY);
         }
-        Recipe recipe = chosen();
-        List<Component> hover = recipes(g, recipe, tier, mouseX, mouseY);
-        details(g, recipe, tier);
-        costs(g, recipe, tier, mouseX, mouseY);
+        button(g, tab(groups.size()), GunUi.tr("barrelworks.bench.group.repair"), group == null, true, mouseX, mouseY);
+        List<Component> hover;
+        if (group == null) {
+            hover = repairs(g, mouseX, mouseY);
+        } else {
+            Recipe recipe = chosen();
+            hover = recipes(g, recipe, tier, mouseX, mouseY);
+            details(g, Workbench.result(recipe), about(Workbench.result(recipe)));
+            costs(g, recipe, tier, mouseX, mouseY);
+        }
         List<Component> above = upgradeButton(g, tier, mouseX, mouseY);
         if (above != null || hover != null) {
             List<Component> lines = above != null ? above : hover;
@@ -271,9 +319,46 @@ public final class BenchScreen extends Screen {
         return hover;
     }
 
+    private List<Component> repairs(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        List<Component> hover = null;
+        Inventory inventory = minecraft.player.getInventory();
+        List<Integer> worn = worn();
+        int chosen = repairing();
+        for (int i = 0; i < worn.size(); i++) {
+            Box box = cell(i);
+            boolean on = worn.get(i) == chosen;
+            GunUi.cut(g, box.x(), box.y(), box.w(), box.h(), on ? GunUi.ACCENT : GunUi.LINE);
+            GunUi.cut(g, box.x() + 1, box.y() + 1, box.w() - 2, box.h() - 2, on ? 0xFF1C3A4A : box.over(mouseX, mouseY) ? GunUi.BOX_HOVER : GunUi.BOX);
+            ItemStack stack = inventory.getItem(worn.get(i));
+            g.fakeItem(stack, box.x() + 1, box.y() + 1);
+            if (box.over(mouseX, mouseY)) {
+                hover = List.of(stack.getHoverName());
+            }
+        }
+        int x = left() + W - RIGHT + 2;
+        if (chosen < 0) {
+            int y = top() + 32;
+            for (String part : GunSheet.wrap(font, GunUi.tr("barrelworks.bench.nothing_worn"), W - LEFT - RIGHT - 16)) {
+                g.text(font, part, left() + LEFT + 8, y, GunUi.DIM, false);
+                y += 10;
+            }
+            return hover;
+        }
+        ItemStack stack = inventory.getItem(chosen);
+        int steel = Workbench.repairSteel(stack);
+        details(g, stack, List.of(GunUi.tr("barrelworks.bench.condition", Workbench.condition(stack)), GunUi.tr("barrelworks.bench.repair_rule")));
+        g.text(font, GunUi.tr("barrelworks.bench.costs"), x, top() + 28, GunUi.ACCENT, false);
+        list(g, List.of(new Cost(STEEL, steel)), x, top() + 39, left() + W - 8, 18);
+        boolean any = free() || Workbench.count(inventory, STEEL) > 0;
+        if (!any) {
+            g.text(font, GunUi.tr("barrelworks.bench.missing"), x, top() + H - 38, GunUi.BAD, false);
+        }
+        button(g, make(0), GunUi.tr("barrelworks.bench.repair"), false, any, mouseX, mouseY);
+        return hover;
+    }
+
     /** Seçilen eşya: büyük resmi, adı ve işe yarar iki satır. */
-    private void details(GuiGraphicsExtractor g, Recipe recipe, int tier) {
-        ItemStack stack = Workbench.result(recipe);
+    private void details(GuiGraphicsExtractor g, ItemStack stack, List<String> about) {
         int x = left() + LEFT + 6;
         int w = W - LEFT - RIGHT - 16;
         int y = top() + 27;
@@ -285,14 +370,14 @@ public final class BenchScreen extends Screen {
         g.pose().popMatrix();
         int tx = x + 58;
         int room = x + w - tx - 3;
-        String name = stack.getHoverName().getString() + (recipe.count() > 1 ? " x" + recipe.count() : "");
+        String name = stack.getHoverName().getString() + (stack.getCount() > 1 ? " x" + stack.getCount() : "");
         int line = y + 5;
         for (String part : GunSheet.wrap(font, name, room)) {
             g.text(font, part, tx, line, GunUi.TEXT, true);
             line += 10;
         }
         line += 2;
-        for (String text : about(stack)) {
+        for (String text : about) {
             for (String part : GunSheet.wrap(font, text, room)) {
                 if (line + 8 > y + 71) {
                     return;
@@ -310,6 +395,12 @@ public final class BenchScreen extends Screen {
             lines.add(GunUi.tr("barrelworks.bench.clip", gun.clip()));
             lines.add(gun.isLauncher() ? GunUi.tr("barrelworks.sheet.rocket", GunText.number(DamageTable.ROCKET))
                     : GunUi.tr("barrelworks.bench.kills", GunText.kills(gun, HitZone.BODY, DamageTable.Set.NONE), GunText.kills(gun, HitZone.HEAD, DamageTable.Set.NONE)));
+            return lines;
+        }
+        if (stack.getItem() instanceof BallisticArmorItem armor) {
+            List<String> lines = new ArrayList<>();
+            lines.add(GunUi.tr("tooltip.barrelworks.ballistic", Math.round(armor.set().protection() * 100)));
+            lines.add(armor.set().level() == 1 ? GunUi.tr("barrelworks.bench.armor_free") : GunUi.tr("barrelworks.bench.armor_slow", Math.round(armor.set().slowdown() * 100)));
             return lines;
         }
         String key = "tooltip.barrelworks." + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();

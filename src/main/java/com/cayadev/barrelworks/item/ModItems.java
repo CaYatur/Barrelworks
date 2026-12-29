@@ -3,6 +3,7 @@ package com.cayadev.barrelworks.item;
 import com.cayadev.barrelworks.Barrelworks;
 import com.cayadev.barrelworks.core.Ammo;
 import com.cayadev.barrelworks.core.Attachment;
+import com.cayadev.barrelworks.core.BallisticSet;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.Round;
 import com.cayadev.barrelworks.gun.GunItem;
@@ -33,6 +34,10 @@ public final class ModItems {
     public static final DeferredItem<Item> GUN_ACTION = ITEMS.registerItem("gun_action", Item::new);
     public static final DeferredItem<Item> BALLISTIC_FABRIC = ITEMS.registerItem("ballistic_fabric", Item::new);
 
+    /** Kimliğine göre balistik setin bütün parçaları. */
+    private static final Map<String, DeferredItem<BallisticArmorItem>> ARMOR = armor();
+    public static final DeferredItem<BandageItem> BANDAGE = ITEMS.registerItem("bandage", properties -> new BandageItem(properties.stacksTo(16)));
+
     /** Eklenti anahtarına göre eklenti eşyaları. */
     private static final Map<String, DeferredItem<Item>> ATTACHMENTS = attachments();
 
@@ -60,6 +65,24 @@ public final class ModItems {
             }
         }
         return all;
+    }
+
+    private static Map<String, DeferredItem<BallisticArmorItem>> armor() {
+        Map<String, DeferredItem<BallisticArmorItem>> all = new LinkedHashMap<>();
+        for (BallisticSet set : BallisticSet.values()) {
+            for (BallisticSet.Piece piece : BallisticSet.Piece.values()) {
+                all.put(set.item(piece), ITEMS.registerItem(set.item(piece), properties -> BallisticArmorItem.create(set, piece, properties)));
+            }
+        }
+        return all;
+    }
+
+    public static Item armor(BallisticSet set, BallisticSet.Piece piece) {
+        return ARMOR.get(set.item(piece)).get();
+    }
+
+    public static List<Item> allArmor() {
+        return ARMOR.values().stream().map(item -> (Item) item.get()).toList();
     }
 
     private static Map<String, DeferredItem<Item>> attachments() {

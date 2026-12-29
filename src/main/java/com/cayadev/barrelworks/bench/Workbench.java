@@ -4,8 +4,11 @@ import com.cayadev.barrelworks.block.GunBenchBlock;
 import com.cayadev.barrelworks.core.Bench;
 import com.cayadev.barrelworks.core.Bench.Cost;
 import com.cayadev.barrelworks.core.Bench.Recipe;
+import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.GunState;
+import com.cayadev.barrelworks.core.Repairs;
 import com.cayadev.barrelworks.gun.GunItem;
+import com.cayadev.barrelworks.item.BallisticArmorItem;
 import com.cayadev.barrelworks.item.ModSounds;
 import java.util.List;
 import java.util.function.Predicate;
@@ -15,6 +18,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Inventory;
@@ -27,6 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Workbench {
     /** Tek istekte en çok bu kadar kez üretilir. */
     public static final int MOST = 64;
+    private static final String STEEL = "barrelworks:steel";
 
     private Workbench() {
     }
@@ -98,6 +103,9 @@ public final class Workbench {
         if (done <= 0) {
             return 0;
         }
+        if (recipe.base() != null) {
+            return raise(player, pos, recipe, free) ? 1 : 0;
+        }
         if (!free) {
             take(inventory, recipe.costs(), done);
         }
@@ -106,6 +114,73 @@ public final class Workbench {
         }
         player.level().playSound(null, pos, ModSounds.ATTACH_SNAP.get(), SoundSource.BLOCKS, 0.8F, 0.9F);
         return done;
+    }
+
+    /** Zırh parçasını üst seviyeye çevirir: büyüleri, adı ve yıpranması kalır, giyiliyse üstünde kalır. */
+    private static boolean raise(ServerPlayer player, BlockPos pos, Recipe recipe, boolean free) {
+        Inventory inventory = player.getInventory();
+        Predicate<ItemStack> base = matches(recipe.base());
+        int slot = -1;
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            // Aynı parçadan birkaç tane varsa büyülü olan yükselir.
+            if (base.test(inventory.getItem(i)) && (slot < 0 || inventory.getItem(i).isEnchanted() && !inventory.getItem(slot).isEnchanted())) {
+                slot = i;
+            }
+        }
+        if (slot < 0) {
+            if (free) {
+                give(player, result(recipe));
+            }
+            return free;
+        }
+        if (!free) {
+            take(inventory, recipe.costs().stream().filter(cost -> !cost.item().equals(recipe.base())).toList(), 1);
+        }
+        inventory.setItem(slot, inventory.getItem(slot).transmuteCopy(result(recipe).getItem(), 1));
+        player.level().playSound(null, pos, ModSounds.ATTACH_SNAP.get(), SoundSource.BLOCKS, 0.8F, 0.8F);
+        return true;
+    }
+
+    /** Eşyayı yepyeni yapmanın çeliği; tezgâhta onarılmayan veya sağlam eşyada 0. */
+    public static int repairSteel(ItemStack stack) {
+        if (stack.getItem() instanceof BallisticArmorItem) {
+            return Repairs.steel(stack.getDamageValue(), stack.getMaxDamage());
+        }
+        Gun gun = GunItem.of(stack);
+        return gun == null ? 0 : Repairs.steel(GunItem.state(stack).fired(), gun.life());
+    }
+
+    /** Kalan sağlamlık, yüzde. */
+    public static int condition(ItemStack stack) {
+        Gun gun = GunItem.of(stack);
+        double worn = gun != null ? (double) GunItem.state(stack).fired() / gun.life() : stack.getMaxDamage() <= 0 ? 0 : (double) stack.getDamageValue() / stack.getMaxDamage();
+        return (int) Math.round(100 * (1 - Math.min(1, worn)));
+    }
+
+    /** Çantadaki veya giyilen eşyayı onarır; çelik tam yetmezse yettiği kadar. */
+    public static boolean repair(ServerPlayer player, BlockPos pos, int slot) {
+        Inventory inventory = player.getInventory();
+        if (tier(player, pos) == 0 || slot < 0 || slot >= inventory.getContainerSize()) {
+            return false;
+        }
+        ItemStack stack = inventory.getItem(slot);
+        int need = repairSteel(stack);
+        int steel = player.getAbilities().instabuild ? need : Math.min(need, count(inventory, STEEL));
+        if (steel <= 0) {
+            return false;
+        }
+        Gun gun = GunItem.of(stack);
+        if (gun != null) {
+            GunState state = GunItem.state(stack);
+            GunItem.setState(stack, state.withFired(Repairs.after(state.fired(), gun.life(), steel)));
+        } else {
+            stack.setDamageValue(Repairs.after(stack.getDamageValue(), stack.getMaxDamage(), steel));
+        }
+        if (!player.getAbilities().instabuild) {
+            take(inventory, List.of(new Cost(STEEL, steel)), 1);
+        }
+        player.level().playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.8F, 1);
+        return true;
     }
 
     public static boolean upgrade(ServerPlayer player, BlockPos pos) {

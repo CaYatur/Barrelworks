@@ -2,6 +2,7 @@ package com.cayadev.barrelworks.gun;
 
 import com.cayadev.barrelworks.core.BallisticsMath.HitZone;
 import com.cayadev.barrelworks.core.BulletArmor;
+import com.cayadev.barrelworks.item.BallisticArmorItem;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +43,9 @@ public final class ArmorValues {
         if (stack.isEmpty()) {
             return 0;
         }
+        if (stack.getItem() instanceof BallisticArmorItem ballistic) {
+            return enchanted(wearer, stack, ballistic.set().protection());
+        }
         double[] sum = new double[2];
         stack.forEachModifier(slot, (attribute, modifier) -> {
             if (modifier.operation() == AttributeModifier.Operation.ADD_VALUE) {
@@ -52,7 +56,10 @@ public final class ArmorValues {
                 }
             }
         });
-        double plain = BulletArmor.piece(SLOTS.get(slot), sum[0], sum[1]);
+        return enchanted(wearer, stack, BulletArmor.piece(SLOTS.get(slot), sum[0], sum[1]));
+    }
+
+    private static double enchanted(LivingEntity wearer, ItemStack stack, double plain) {
         return BulletArmor.enchanted(plain, level(wearer, stack, Enchantments.PROTECTION), level(wearer, stack, Enchantments.PROJECTILE_PROTECTION));
     }
 

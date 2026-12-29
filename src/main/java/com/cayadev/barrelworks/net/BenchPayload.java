@@ -14,6 +14,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record BenchPayload(BlockPos pos, String recipe, int times) implements CustomPacketPayload {
     /** Tarif yerine yükseltme. */
     public static final String UPGRADE = "+";
+    /** Tarif yerine onarım; sayı, çantadaki yerin numarasıdır. */
+    public static final String REPAIR = "=";
     public static final Type<BenchPayload> TYPE = new Type<>(Barrelworks.id("bench"));
     public static final StreamCodec<RegistryFriendlyByteBuf, BenchPayload> CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, BenchPayload::pos,
@@ -30,6 +32,8 @@ public record BenchPayload(BlockPos pos, String recipe, int times) implements Cu
         if (context.player() instanceof ServerPlayer player) {
             if (payload.recipe().equals(UPGRADE)) {
                 Workbench.upgrade(player, payload.pos());
+            } else if (payload.recipe().equals(REPAIR)) {
+                Workbench.repair(player, payload.pos(), payload.times());
             } else {
                 Workbench.craft(player, payload.pos(), payload.recipe(), payload.times());
             }

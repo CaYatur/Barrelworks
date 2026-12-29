@@ -31,6 +31,8 @@ public final class ModTabs {
                 output.accept(ModItems.GUN_ACTION.get());
                 output.accept(ModItems.BALLISTIC_FABRIC.get());
                 ModItems.allAttachments().forEach(output::accept);
+                ModItems.allArmor().forEach(output::accept);
+                output.accept(ModItems.BANDAGE.get());
                 output.accept(ModItems.TARGET_DUMMY.get());
             }).build());
 

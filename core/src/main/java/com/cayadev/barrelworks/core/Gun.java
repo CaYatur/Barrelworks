@@ -238,6 +238,11 @@ public enum Gun {
     }
 
     /** Çalışma masasında yapılan ilkel silah. */
+    /** Tutukluk yapana kadar atış: yüz şarjör. TK-4 için 3.000. */
+    public int life() {
+        return clip() * 100;
+    }
+
     public boolean makeshift() {
         return this == BT1 || this == CT2;
     }

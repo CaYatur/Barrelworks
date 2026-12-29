@@ -26,8 +26,14 @@ public final class Bench {
     public record Cost(String item, int count) {
     }
 
-    /** @param item çıkan eşyanın kimliği, bu modun ad alanında değilse tam yazılır */
-    public record Recipe(String id, Group group, int tier, String item, int count, List<Cost> costs) {
+    /**
+     * @param item çıkan eşyanın kimliği, bu modun ad alanında değilse tam yazılır
+     * @param base yükseltilen eşya: büyüsü, adı ve yıpranması çıkana geçer; yükseltme değilse null
+     */
+    public record Recipe(String id, Group group, int tier, String item, int count, List<Cost> costs, String base) {
+        Recipe(String id, Group group, int tier, String item, int count, List<Cost> costs) {
+            this(id, group, tier, item, count, costs, null);
+        }
     }
 
     private static final String STEEL = own("steel");
@@ -93,6 +99,17 @@ public final class Bench {
         attach(1, "vertical_grip", STEEL, 2, "minecraft:leather", 1);
         attach(2, "laser_sight", STEEL, 1, REDSTONE, 2, AMETHYST, 1);
 
+        for (BallisticSet.Piece piece : BallisticSet.Piece.values()) {
+            add(Group.ARMOR, 2, own(BallisticSet.ONE.item(piece)), 1, STEEL, piece.steel, FABRIC, piece.fabric, DIAMOND, 1);
+        }
+        // Yükseltme: alt seviyenin parçası üst seviyeye döner, büyüleri ve yıpranması üstünde kalır.
+        for (BallisticSet.Piece piece : BallisticSet.Piece.values()) {
+            raise(2, piece, BallisticSet.ONE, BallisticSet.TWO, STEEL);
+        }
+        for (BallisticSet.Piece piece : BallisticSet.Piece.values()) {
+            raise(3, piece, BallisticSet.TWO, BallisticSet.THREE, SCRAP);
+        }
+
         add(Group.PART, 1, BARREL, 1, STEEL, 3);
         add(Group.PART, 1, ACTION, 1, STEEL, 2, REDSTONE, 1);
         add(Group.PART, 1, FABRIC, 1, WOOL, 2, "minecraft:iron_nugget", 1);
@@ -142,6 +159,11 @@ public final class Bench {
 
     private static void varied(int tier, Ammo ammo, Round round, int count, String extra) {
         add(Group.AMMO, tier, own(round.item(ammo)), count, own(ammo.item()), count, extra, 1);
+    }
+
+    private static void raise(int tier, BallisticSet.Piece piece, BallisticSet from, BallisticSet to, String extra) {
+        String id = to.item(piece);
+        ALL.put(id, new Recipe(id, Group.ARMOR, tier, own(id), 1, costs(own(from.item(piece)), 1, extra, 2, DIAMOND, 2), own(from.item(piece))));
     }
 
     private static void attach(int tier, String key, Object... costs) {

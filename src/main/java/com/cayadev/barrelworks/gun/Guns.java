@@ -17,6 +17,7 @@ import com.cayadev.barrelworks.core.GunState;
 import com.cayadev.barrelworks.core.ReloadTimeline;
 import com.cayadev.barrelworks.core.Round;
 import com.cayadev.barrelworks.core.SpreadModel;
+import com.cayadev.barrelworks.effect.ModEffects;
 import com.cayadev.barrelworks.item.ModItems;
 import com.cayadev.barrelworks.item.ModSounds;
 import com.cayadev.barrelworks.net.CombatEventPayload;
@@ -708,11 +709,13 @@ public final class Guns {
         // Her mermi işler; merminin kendisi de sonraki kılıç darbesine karşı koruma vermez.
         var cooldown = victim.damageCooldownTime;
         victim.damageCooldownTime = 0;
+        float before = victim.getHealth();
         boolean hurt = victim.hurtServer(level, source, damage);
         victim.damageCooldownTime = cooldown;
         if (!hurt) {
             return;
         }
+        ModEffects.wound(victim, before - victim.getHealth());
         strike.zones.forEach(zone -> ArmorValues.wear(victim, zone, level.getGameTime()));
         // Tarama hedefi yerine çivilemesin diye yalnız yakındaki pompalı iter, değen saçma kadar.
         if (gun.weaponClass() == Gun.WeaponClass.SHOTGUN && strike.distance < gun.nearBlocks()) {

@@ -60,7 +60,8 @@ final class GunSheet {
         }
         y += 2;
         String sets = GunUi.tr("barrelworks.sheet.armor") + " " + GunUi.tr("barrelworks.sheet.armor_line", GunText.kills(gun, HitZone.BODY, Set.IRON),
-                GunText.kills(gun, HitZone.BODY, Set.DIAMOND), GunText.kills(gun, HitZone.BODY, Set.NETHERITE));
+                GunText.kills(gun, HitZone.BODY, Set.DIAMOND), GunText.kills(gun, HitZone.BODY, Set.NETHERITE),
+                GunText.kills(gun, HitZone.BODY, Set.BALLISTIC_1), GunText.kills(gun, HitZone.BODY, Set.BALLISTIC_2), GunText.kills(gun, HitZone.BODY, Set.BALLISTIC_3));
         for (String line : wrap(font, sets, w)) {
             g.text(font, line, x, y, GunUi.WARN, false);
             y += 9;

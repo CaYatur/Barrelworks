@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "esya0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:string"
+          }
+        ]
+      }
+    },
+    "tarif": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": [
+          "barrelworks:bandage"
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "esya0",
+      "tarif"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "barrelworks:bandage"
+    ]
+  }
+}

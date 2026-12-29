@@ -6,16 +6,26 @@ import com.cayadev.barrelworks.gun.TargetDummyEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.List;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.Equippable;
 import org.joml.Matrix4f;
 
 /**
@@ -27,6 +37,8 @@ final class TargetDummyRenderer extends EntityRenderer<TargetDummyEntity, Target
     private static final Identifier TEXTURE = Barrelworks.id("textures/block/gun/target_dummy_esya.png");
     /** Model birimi 2,5 cm: 72 birim 1,8 blok. */
     private static final float UNIT = 0.025F;
+    /** Giysi modeli iki blok boyundadır, kukla 1,8. */
+    private static final float ARMOR = 0.9F;
 
     static final class State extends EntityRenderState {
         float yaw;
@@ -34,10 +46,17 @@ final class TargetDummyRenderer extends EntityRenderer<TargetDummyEntity, Target
         float leanZ;
         HitZone zone;
         boolean red;
+        /** Üstündeki zırh, oyunun kendi giysi modeliyle çizilir. */
+        final HumanoidRenderState worn = new HumanoidRenderState();
     }
+
+    private final ArmorModelSet<HumanoidModel<HumanoidRenderState>> armor;
+    private final EquipmentLayerRenderer equipment;
 
     TargetDummyRenderer(EntityRendererProvider.Context context) {
         super(context);
+        armor = ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(), HumanoidModel::new);
+        equipment = context.getEquipmentRenderer();
         shadowRadius = 0.45F;
     }
 
@@ -57,6 +76,10 @@ final class TargetDummyRenderer extends EntityRenderer<TargetDummyEntity, Target
         state.leanX = (float) (-swing * Math.cos(push));
         state.leanZ = (float) (-swing * Math.sin(push));
         state.zone = dummy.hitZone();
+        state.worn.chestEquipment = dummy.getItemBySlot(EquipmentSlot.CHEST).copy();
+        state.worn.legsEquipment = dummy.getItemBySlot(EquipmentSlot.LEGS).copy();
+        state.worn.feetEquipment = dummy.getItemBySlot(EquipmentSlot.FEET).copy();
+        state.worn.headEquipment = dummy.getItemBySlot(EquipmentSlot.HEAD).copy();
         state.red = since >= 0 && since < 5;
     }
 
@@ -71,8 +94,23 @@ final class TargetDummyRenderer extends EntityRenderer<TargetDummyEntity, Target
         pose.mulPose(new Matrix4f().rotate(Axis.XP.rotationDegrees(state.leanX)).rotate(Axis.ZP.rotationDegrees(state.leanZ)));
         pose.translate(0F, -0.055F, 0F);
         draw(state, pose, collector, light, false);
+        pose.scale(-ARMOR, -ARMOR, ARMOR);
+        pose.translate(0F, -1.501F, 0F);
+        piece(state.worn.chestEquipment, EquipmentSlot.CHEST, state, pose, collector, light);
+        piece(state.worn.legsEquipment, EquipmentSlot.LEGS, state, pose, collector, light);
+        piece(state.worn.feetEquipment, EquipmentSlot.FEET, state, pose, collector, light);
+        piece(state.worn.headEquipment, EquipmentSlot.HEAD, state, pose, collector, light);
         pose.popPose();
         super.submit(state, pose, collector, camera);
+    }
+
+    private void piece(ItemStack stack, EquipmentSlot slot, State state, PoseStack pose, SubmitNodeCollector collector, int light) {
+        Equippable worn = stack.get(DataComponents.EQUIPPABLE);
+        if (worn == null || worn.slot() != slot || worn.assetId().isEmpty()) {
+            return;
+        }
+        equipment.renderLayers(slot == EquipmentSlot.LEGS ? EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS : EquipmentClientInfo.LayerType.HUMANOID,
+                worn.assetId().get(), armor.get(slot), state.worn, stack, pose, collector, light, state.outlineColor);
     }
 
     private static void draw(State state, PoseStack pose, SubmitNodeCollector collector, int light, boolean base) {

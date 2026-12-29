@@ -21,6 +21,7 @@ public final class ServerItest {
         Map<String, Driver.Script> parts = Map.of(
                 "silah", driver -> new GunRange(driver, new Bot(driver.server, "nisanci"), new Bot(driver.server, "hedef")).run(),
                 "tezgah", driver -> new BenchRange(driver, new Bot(driver.server, "usta")).run(),
+                "zirh", driver -> new ArmorRange(driver, new Bot(driver.server, "tetik"), new Bot(driver.server, "zirhli")).run(),
                 "istemci", ServerItest::client);
         Driver.Script script = parts.get(System.getProperty("barrelworks.itest", ""));
         if (script != null) {

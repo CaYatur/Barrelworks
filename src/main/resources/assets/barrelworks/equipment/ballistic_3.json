@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "barrelworks:ballistic_3"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "barrelworks:ballistic_3"
+      }
+    ]
+  }
+}

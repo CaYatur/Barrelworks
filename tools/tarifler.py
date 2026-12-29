@@ -35,6 +35,7 @@ sekilli('gun_ct2', ['CCC', 'CCF', 'PPP'], {'C': BAKIR, 'F': CAKMAK, 'P': KALAS},
 sekilsiz('ammo_9mm_by_hand', [BAKIR, BARUT], 'barrelworks:ammo_9mm', 8, 'barrelworks:gun_bt1', BARUT)
 sekilsiz('ammo_shell_by_hand', [CAKMAK, 'minecraft:paper', BARUT], 'barrelworks:ammo_shell', 2, 'barrelworks:gun_ct2', BARUT)
 sekilli('target_dummy', [' R ', 'SHS', ' P '], {'R': 'minecraft:red_dye', 'S': 'minecraft:stick', 'H': 'minecraft:hay_block', 'P': KALAS}, 'barrelworks:target_dummy', 1, 'minecraft:hay_block', tur='misc')
+sekilsiz('bandage', ['#minecraft:wool', 'minecraft:string'], 'barrelworks:bandage', 2, 'minecraft:string')
 
 yaz('barrelworks/loot_table/blocks/gun_bench.json', {
     'type': 'minecraft:block',

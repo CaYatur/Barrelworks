@@ -3,6 +3,7 @@ package com.cayadev.barrelworks.itest;
 import com.cayadev.barrelworks.BarrelworksConfig;
 import com.cayadev.barrelworks.core.Ammo;
 import com.cayadev.barrelworks.core.BallisticsMath.HitZone;
+import com.cayadev.barrelworks.core.BallisticSet;
 import com.cayadev.barrelworks.core.BulletArmor;
 import com.cayadev.barrelworks.core.Cover;
 import com.cayadev.barrelworks.core.DamageTable;
@@ -49,7 +50,14 @@ final class GunRange {
             new Kit("zırhsız", DamageTable.Set.NONE, List.of(Items.AIR, Items.AIR, Items.AIR, Items.AIR)),
             new Kit("demir", DamageTable.Set.IRON, List.of(Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS)),
             new Kit("elmas", DamageTable.Set.DIAMOND, List.of(Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS)),
-            new Kit("netherit", DamageTable.Set.NETHERITE, List.of(Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS)));
+            new Kit("netherit", DamageTable.Set.NETHERITE, List.of(Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS)),
+            new Kit("balistik 1", DamageTable.Set.BALLISTIC_1, ballistic(BallisticSet.ONE)),
+            new Kit("balistik 2", DamageTable.Set.BALLISTIC_2, ballistic(BallisticSet.TWO)),
+            new Kit("balistik 3", DamageTable.Set.BALLISTIC_3, ballistic(BallisticSet.THREE)));
+
+    static List<Item> ballistic(BallisticSet set) {
+        return java.util.Arrays.stream(BallisticSet.Piece.values()).map(piece -> ModItems.armor(set, piece)).toList();
+    }
 
     private final Driver d;
     private final Bot a;
@@ -138,6 +146,7 @@ final class GunRange {
     private void full(LivingEntity target) {
         target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400);
         target.setHealth(400);
+        target.removeAllEffects();
     }
 
     private void dress(Bot bot, List<Item> items) {
@@ -177,9 +186,10 @@ final class GunRange {
                     }
                 }
             }
-            d.note(gun.key() + " gövdeden öldüren atış (zırhsız, demir, elmas, netherit):" + line);
+            d.note(gun.key() + " gövdeden öldüren atış (zırhsız, demir, elmas, netherit, balistik 1-2-3):" + line);
             String table = " " + DamageTable.shotsToKill(gun, 2, HitZone.BODY, 0) + " " + DamageTable.shotsToKill(gun, 2, HitZone.BODY, 0.18)
-                    + " " + DamageTable.shotsToKill(gun, 2, HitZone.BODY, 0.30) + " " + DamageTable.shotsToKill(gun, 2, HitZone.BODY, 0.36);
+                    + " " + DamageTable.shotsToKill(gun, 2, HitZone.BODY, 0.30) + " " + DamageTable.shotsToKill(gun, 2, HitZone.BODY, 0.36)
+                    + " " + DamageTable.shotsToKill(gun, 2, HitZone.BODY, 0.50) + " " + DamageTable.shotsToKill(gun, 2, HitZone.BODY, 0.60) + " " + DamageTable.shotsToKill(gun, 2, HitZone.BODY, 0.70);
             d.check(gun.key() + " gerçek oyuncuyu tablodaki sayıda atışla öldürür:" + table, line.toString().equals(table));
         }
         // Uzaktan: hasar düşer
