@@ -5,6 +5,7 @@ import com.cayadev.barrelworks.gun.TargetDummyEntity;
 import java.util.Map;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -40,8 +41,12 @@ public final class ServerItest {
         d.console("gamerule advance_time false");
         d.console("time set 6000");
         d.waitFor("istemci", 6000, () -> guest(d) != null);
+        Stage.build(d);
+        Bot model = new Bot(d.server, "nobetci");
         d.run(() -> {
-            GunRange.platform(level);
+            model.join();
+            // Oyuncunun solunda, yandan görünecek yöne bakar; elindeki silah hep oyuncununkidir.
+            model.player.teleportTo(level, -1.3, GunRange.Y, -1.7, java.util.Set.of(), -129.3F, 0, true);
             d.server.getPlayerList().op(guest(d).nameAndId());
             guest(d).setGameMode(GameType.CREATIVE);
             guest(d).teleportTo(level, 0.5, GunRange.Y, 0.5, java.util.Set.of(), -90, 0, true);
@@ -55,6 +60,14 @@ public final class ServerItest {
                 level.addFreshEntity(dummy);
             }
         });
-        d.waitFor("istemcinin çıkması", 16000, () -> guest(d) == null);
+        for (int i = 0; i < 6000 && d.get(() -> guest(d) != null); i++) {
+            d.run(() -> {
+                ItemStack held = guest(d) == null ? ItemStack.EMPTY : guest(d).getMainHandItem();
+                if (!ItemStack.matches(held, model.player.getMainHandItem())) {
+                    model.player.setItemInHand(InteractionHand.MAIN_HAND, held.copy());
+                }
+            });
+            d.ticks(4);
+        }
     }
 }

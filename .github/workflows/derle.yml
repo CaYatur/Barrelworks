@@ -74,6 +74,7 @@ jobs:
            echo 'summon barrelworks:target_dummy 0 100 0'; sleep 1; echo stop) | timeout 240 bash run.sh nogui > gunluk.log 2>&1 || true
           grep -vE 'Ambiguity|Loading|DEBUG' gunluk.log | tail -30
           grep -q 'Done (' gunluk.log && grep -q 'barrelworks:gun_tk4' gunluk.log
+          find . -name '*barrelworks*' -not -name '*.jar'
           ! grep -E 'ERROR.*barrelworks|Couldn.t (load|parse).*barrelworks' gunluk.log
 
   istemci:

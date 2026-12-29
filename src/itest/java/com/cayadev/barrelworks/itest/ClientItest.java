@@ -8,6 +8,7 @@ import com.cayadev.barrelworks.core.FireMode;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.gun.GunItem;
 import com.cayadev.barrelworks.item.ModItems;
+import com.cayadev.barrelworks.item.ModTabs;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.io.File;
@@ -16,14 +17,15 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
-import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -56,6 +58,12 @@ public final class ClientItest {
                 }
             }
             report.write();
+            try {
+                // Son resmin dosyası arka planda yazılır.
+                Thread.sleep(3000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
             Runtime.getRuntime().halt(0);
         }, "istemci-deneme");
         thread.setDaemon(true);
@@ -64,7 +72,8 @@ public final class ClientItest {
 
     private void play() throws Exception {
         waitFor("sunucuya giriş", 120, () -> mc().player != null && mc().level != null && mc().player.isCreative() && mc().player.getY() > 149);
-        Thread.sleep(4000);
+        // Giriş bildirimleri resimlere girmesin.
+        Thread.sleep(16000);
         texts();
         inventory();
         for (Gun gun : Gun.values()) {
@@ -110,6 +119,7 @@ public final class ClientItest {
         }
         Thread.sleep(800);
         get(() -> {
+            tab();
             mc().gui.setScreen(new InventoryScreen(mc().player));
             return null;
         });
@@ -118,6 +128,20 @@ public final class ClientItest {
         close();
         for (int i = 9; i < 36; i++) {
             put(i, ItemStack.EMPTY);
+        }
+    }
+
+    /** Yaratıcı menüsü bu modun sekmesinde açılsın. */
+    private static void tab() {
+        try {
+            for (var field : CreativeModeInventoryScreen.class.getDeclaredFields()) {
+                if (field.getType() == CreativeModeTab.class) {
+                    field.setAccessible(true);
+                    field.set(null, ModTabs.MAIN.get());
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
         }
     }
 
@@ -197,16 +221,9 @@ public final class ClientItest {
         missing += shoot("doldurma-" + name);
         Thread.sleep(3800);
         report.check("doldurma tuşu çalışır: " + name, rounds() >= before);
-        get(() -> {
-            mc().options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-            return null;
-        });
-        Thread.sleep(500);
+        look(140.7F, 12);
+        Thread.sleep(400);
         missing += shoot("disaridan-" + name);
-        get(() -> {
-            mc().options.setCameraType(CameraType.FIRST_PERSON);
-            return null;
-        });
         report.check("eksik doku yok: " + name, missing == 0);
     }
 
