@@ -241,6 +241,8 @@ final class GunRange {
             full(b.player);
             b.vulnerable();
         });
+        // Önceki denemede vurulan parçanın on saniyesi dolsun.
+        d.ticks(BulletArmor.WEAR_EVERY);
         for (int i = 0; i < 10; i++) {
             shot(a, () -> zone(b.player, HitZone.BODY), () -> null);
         }

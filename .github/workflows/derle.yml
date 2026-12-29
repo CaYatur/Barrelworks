@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        deney: [silah, tezgah, zirh]
+        deney: [silah, tezgah, zirh, eklenti]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

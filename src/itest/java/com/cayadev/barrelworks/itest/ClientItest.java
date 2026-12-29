@@ -85,6 +85,7 @@ public final class ClientItest {
             gun(gun);
         }
         parts();
+        scopes();
         bench();
         armor();
         target();
@@ -262,6 +263,53 @@ public final class ClientItest {
         Thread.sleep(900);
         shoot("nisan-eklentili");
         key(mc().options.keyUse, false);
+    }
+
+    /** Pilli dürbünler gece, siperden destek ve nefes göstergesi. */
+    private void scopes() throws Exception {
+        command("time set 18000");
+        for (int[] mob : new int[][] {{16, 2}, {24, -1}, {30, 3}}) {
+            command("summon minecraft:zombie " + mob[0] + " 150 " + mob[1] + " {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"deneme\"]}");
+        }
+        command("summon minecraft:cow 20 150 4 {NoAI:1b,Silent:1b,Tags:[\"deneme\"]}");
+        for (Attachment.Optic optic : new Attachment.Optic[] {Attachment.Optic.SCOPE_4X, Attachment.Optic.NIGHT_SCOPE, Attachment.Optic.THERMAL_SCOPE}) {
+            put(0, GunItem.full(Gun.KX338));
+            put(0, scoped(optic));
+            look(-88, 3);
+            Thread.sleep(1200);
+            key(mc().options.keyUse, true);
+            Thread.sleep(2600);
+            report.check("dürbün gece çizilir: " + optic.key(), shoot("gece-" + optic.key()) == 0);
+            key(mc().options.keyUse, false);
+            Thread.sleep(500);
+        }
+        command("time set 6000");
+        Thread.sleep(800);
+        key(mc().options.keyUse, true);
+        Thread.sleep(1500);
+        report.check("termal gündüz çizilir", shoot("gunduz-termal") == 0);
+        key(mc().options.keyUse, false);
+        command("kill @e[tag=deneme]");
+        // Siper: önündeki bloğa dayanınca yazı çıkar, nefes tutunca çubuk azalır.
+        command("setblock 1 150 0 minecraft:stone");
+        put(0, GunItem.full(Gun.KX338));
+        look(-90, 0);
+        Thread.sleep(1200);
+        key(mc().options.keyUse, true);
+        key(mc().options.keySprint, true);
+        Thread.sleep(2600);
+        report.check("siperden destek ve nefes göstergesi çizilir", shoot("destek-nefes") == 0);
+        key(mc().options.keySprint, false);
+        key(mc().options.keyUse, false);
+        command("setblock 1 150 0 minecraft:air");
+        put(0, ItemStack.EMPTY);
+        Thread.sleep(400);
+    }
+
+    private static ItemStack scoped(Attachment.Optic optic) {
+        ItemStack stack = GunItem.full(Gun.KX338);
+        GunItem.setState(stack, GunItem.state(stack).withOptic(optic).withCharge(60));
+        return stack;
     }
 
     private void click(String what) throws Exception {

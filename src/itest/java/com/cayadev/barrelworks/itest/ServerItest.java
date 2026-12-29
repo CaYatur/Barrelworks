@@ -22,6 +22,7 @@ public final class ServerItest {
                 "silah", driver -> new GunRange(driver, new Bot(driver.server, "nisanci"), new Bot(driver.server, "hedef")).run(),
                 "tezgah", driver -> new BenchRange(driver, new Bot(driver.server, "usta")).run(),
                 "zirh", driver -> new ArmorRange(driver, new Bot(driver.server, "tetik"), new Bot(driver.server, "zirhli")).run(),
+                "eklenti", driver -> new PartRange(driver, new Bot(driver.server, "ustabasi")).run(),
                 "istemci", ServerItest::client);
         Driver.Script script = parts.get(System.getProperty("barrelworks.itest", ""));
         if (script != null) {
