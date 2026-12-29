@@ -62,6 +62,7 @@ neoForge {
             client()
             gameDirectory = file('run/itest-client')
             systemProperty 'barrelworks.itest', 'client'
+            systemProperty 'barrelworks.part', providers.gradleProperty('bolum').getOrElse('silah')
             programArguments.addAll '--username', 'Deneme', '--width', '1280', '--height', '720', '--quickPlayMultiplayer', 'localhost:25565'
         }
     }

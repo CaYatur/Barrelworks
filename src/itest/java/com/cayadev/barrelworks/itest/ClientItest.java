@@ -43,7 +43,7 @@ import net.neoforged.neoforge.common.NeoForge;
 /** Gerçek istemci: her silahı ele alır, ateş eder, nişan alır, doldurur; ekranları açar ve resim çeker. */
 @Mod(value = "barrelworks_itest", dist = Dist.CLIENT)
 public final class ClientItest {
-    private final Report report = new Report();
+    final Report report = new Report();
     private volatile CompletableFuture<Integer> picture = new CompletableFuture<>();
 
     public ClientItest() {
@@ -79,6 +79,10 @@ public final class ClientItest {
         waitFor("sunucuya giriş", 120, () -> mc().player != null && mc().level != null && mc().player.isCreative() && mc().player.getY() > 149);
         // Giriş bildirimleri resimlere girmesin.
         Thread.sleep(16000);
+        if (System.getProperty("barrelworks.part", "").equals("ozellik")) {
+            new FeatureShots(this).run();
+            return;
+        }
         texts();
         inventory();
         for (Gun gun : Gun.values()) {
@@ -112,7 +116,7 @@ public final class ClientItest {
         }
     }
 
-    private void put(int slot, ItemStack stack) throws Exception {
+    void put(int slot, ItemStack stack) throws Exception {
         get(() -> {
             mc().player.getInventory().setItem(slot, stack.copy());
             mc().gameMode.handleCreativeModeItemAdd(stack.copy(), slot < 9 ? 36 + slot : slot);
@@ -153,7 +157,7 @@ public final class ClientItest {
         }
     }
 
-    private void close() throws Exception {
+    void close() throws Exception {
         get(() -> {
             mc().gui.setScreen(null);
             return null;
@@ -163,14 +167,14 @@ public final class ClientItest {
 
     // --- Silahlar
 
-    private void key(KeyMapping key, boolean down) throws Exception {
+    void key(KeyMapping key, boolean down) throws Exception {
         get(() -> {
             key.setDown(down);
             return null;
         });
     }
 
-    private void look(float yaw, float pitch) throws Exception {
+    void look(float yaw, float pitch) throws Exception {
         get(() -> {
             mc().player.setYRot(yaw);
             mc().player.setXRot(pitch);
@@ -179,12 +183,12 @@ public final class ClientItest {
         Thread.sleep(200);
     }
 
-    private int rounds() throws Exception {
+    int rounds() throws Exception {
         return get(() -> GunItem.loaded(mc().player.getMainHandItem()));
     }
 
     /** Kendi tuşuna basılmış gibi. */
-    private void press(String name) throws Exception {
+    void press(String name) throws Exception {
         get(() -> {
             for (KeyMapping key : mc().options.keyMappings) {
                 if (key.getName().equals(name)) {
@@ -312,7 +316,7 @@ public final class ClientItest {
         return stack;
     }
 
-    private void click(String what) throws Exception {
+    void click(String what) throws Exception {
         get(() -> {
             int[] at = ((BenchScreen) mc().gui.screen()).spot(what);
             return mc().gui.screen().mouseClicked(new MouseButtonEvent(at[0], at[1], new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
@@ -356,7 +360,7 @@ public final class ClientItest {
         get(() -> mc().gameMode.useItemOn(mc().player, InteractionHand.MAIN_HAND, new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(second).add(0.5, 0, 0), Direction.EAST, second, false)));
         waitFor("tezgâh ekranı", 5, () -> mc().gui.screen() instanceof BenchScreen);
         Thread.sleep(500);
-        for (String group : new String[] {"gun", "ammo", "attachment", "armor", "part"}) {
+        for (String group : new String[] {"gun", "ammo", "attachment", "armor", "gear", "part"}) {
             click(group);
             report.check("tezgâh ekranı çizilir: " + group, shoot("tezgah-" + group) == 0);
         }
@@ -395,7 +399,7 @@ public final class ClientItest {
         Thread.sleep(800);
     }
 
-    private void command(String command) throws Exception {
+    void command(String command) throws Exception {
         get(() -> {
             mc().player.connection.sendCommand(command);
             return null;
@@ -482,15 +486,15 @@ public final class ClientItest {
 
     // --- Yardımcılar
 
-    private static Minecraft mc() {
+    static Minecraft mc() {
         return Minecraft.getInstance();
     }
 
-    private static <T> T get(Supplier<T> work) throws Exception {
+    static <T> T get(Supplier<T> work) throws Exception {
         return CompletableFuture.supplyAsync(work, mc()).get(60, TimeUnit.SECONDS);
     }
 
-    private static void waitFor(String what, int seconds, BooleanSupplier condition) throws Exception {
+    static void waitFor(String what, int seconds, BooleanSupplier condition) throws Exception {
         for (int i = 0; i < seconds * 5; i++) {
             if (mc() != null && get(condition::getAsBoolean)) {
                 return;
@@ -501,7 +505,7 @@ public final class ClientItest {
     }
 
     /** Resmi kaydeder. @return eksik dokunun mor noktalarının sayısı */
-    private int shoot(String name) throws Exception {
+    int shoot(String name) throws Exception {
         picture = new CompletableFuture<>();
         get(() -> {
             Screenshot.grab(new File("resimler"), name + ".png", mc().gameRenderer.mainRenderTarget(), 1, message -> { });

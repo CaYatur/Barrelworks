@@ -110,7 +110,7 @@ public final class GunHud {
     }
 
     /** Ekranın şu anki beyazlığı, 0..1. */
-    static float flashNow() {
+    public static float flashNow() {
         return flashTicks <= 0 ? 0 : flash * Math.min(1, (float) flashTicks / flashTotal * 1.45F);
     }
 

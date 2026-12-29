@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        deney: [silah, tezgah, zirh, eklenti, dunya]
+        deney: [silah, tezgah, zirh, eklenti, dunya, bomba]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -101,6 +101,11 @@ jobs:
 
   istemci:
     needs: derle
+    name: istemci ${{ matrix.bolum }}
+    strategy:
+      fail-fast: false
+      matrix:
+        bolum: [silah, ozellik]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -115,6 +120,8 @@ jobs:
         with:
           cache-read-only: false
       - name: Gerçek istemciyle deneme
+        env:
+          BOLUM: ${{ matrix.bolum }}
         run: |
           ./gradlew build itestClasses -x test --console=plain > /dev/null
           sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 mesa-vulkan-drivers > /dev/null
@@ -125,7 +132,7 @@ jobs:
           timeout 900 ./gradlew runItestServer -Pitest=istemci --console=plain > run/sunucu.log 2>&1 &
           for i in $(seq 90); do grep -q 'Done (' run/sunucu.log && break; sleep 2; done
           # Ses kartı yokken de ses dosyaları okunup çalınsın diye sessiz aygıt.
-          ALSOFT_DRIVERS=null timeout 720 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runItestClient --console=plain > run/istemci.log 2>&1 || true
+          ALSOFT_DRIVERS=null timeout 720 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runItestClient -Pbolum=$BOLUM --console=plain > run/istemci.log 2>&1 || true
           wait
           for log in istemci sunucu; do
             echo "== $log"
@@ -136,7 +143,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: deneme-resimleri
+          name: deneme-resimleri-${{ matrix.bolum }}
           path: |
             run/itest-client/resimler
             run/*.log
@@ -146,6 +153,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          DAL: deneme-ciktilari-${{ matrix.bolum }}
         run: |
           cikti=$(mktemp -d)
           cp -r run/itest-client/resimler run/itest-client/sonuc.txt "$cikti" || true
@@ -153,8 +161,8 @@ jobs:
           cp build/libs/*.jar "$cikti" || true
           echo "$GITHUB_SHA $GITHUB_RUN_ID" > "$cikti/KAYNAK.txt"
           cd "$cikti"
-          git init -q -b deneme-ciktilari
+          git init -q -b $DAL
           git config user.name "$(git -C "$GITHUB_WORKSPACE" log -1 --format=%an)"
           git config user.email "$(git -C "$GITHUB_WORKSPACE" log -1 --format=%ae)"
           git add -A && git commit -qm "Deneme çıktıları [skip ci]"
-          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" deneme-ciktilari
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" $DAL

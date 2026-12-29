@@ -24,6 +24,7 @@ public final class ServerItest {
                 "zirh", driver -> new ArmorRange(driver, new Bot(driver.server, "tetik"), new Bot(driver.server, "zirhli")).run(),
                 "eklenti", driver -> new PartRange(driver, new Bot(driver.server, "ustabasi")).run(),
                 "dunya", driver -> new WorldRange(driver, new Bot(driver.server, "gezgin")).run(),
+                "bomba", driver -> new BombRange(driver, new Bot(driver.server, "atici"), new Bot(driver.server, "komsu")).run(),
                 "istemci", ServerItest::client);
         Driver.Script script = parts.get(System.getProperty("barrelworks.itest", ""));
         if (script != null) {
