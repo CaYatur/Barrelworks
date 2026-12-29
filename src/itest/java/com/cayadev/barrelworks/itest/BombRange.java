@@ -385,8 +385,11 @@ final class BombRange {
                 rounds += item.getItem().is(ModItems.ammo(Ammo.NATO_556)) ? item.getItem().getCount() : 0;
                 turrets += item.getItem().is(ModBlocks.TURRET.get().asItem()) ? 1 : 0;
             }
-            rounds += a.player.getInventory().countItem(ModItems.ammo(Ammo.NATO_556));
-            turrets += a.player.getInventory().countItem(ModBlocks.TURRET.get().asItem());
+            // Yere düşeni yakındaki oyuncu hemen toplayabilir.
+            for (Bot bot : List.of(a, b)) {
+                rounds += bot.player.getInventory().countItem(ModItems.ammo(Ammo.NATO_556));
+                turrets += bot.player.getInventory().countItem(ModBlocks.TURRET.get().asItem());
+            }
             return rounds == left && turrets == 1;
         });
         d.check("kapasite aşılmaz", () -> {
