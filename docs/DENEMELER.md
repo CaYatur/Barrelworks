@@ -39,7 +39,7 @@ Otomatik denemenin söyleyemediği: seslerin nasıl hissettirdiği, silahın eld
 | Denenen | Denetim | Sonuç |
 |---|---|---|
 | 18 silah: elde, nişanda, ateşte, doldururken, dışarıdan; dürbünler, tezgâh ekranı, onarım, zırh üstte | 190 | 0 sorun |
-| Yeni eşyalar: elde, giyilince, yere konunca; el dürbününün ölçtüğü uzaklık, gözlük tuşu, paraşütün inişi, rehberin 14 konusu, silah boyaları, köylünün takas ekranı, JEI'de 101 tarif | 65 | 0 sorun |
+| Yeni eşyalar: elde, giyilince, yere konunca; el dürbününün ölçtüğü uzaklık, gözlük tuşu, paraşütün inişi, rehberin 14 konusu, silah boyaları, köylünün takas ekranı, JEI'de 101 tarif | 66 | 0 sorun |
 | Bombalar, sis, taret, poligon, yağmacılar | 28 | 0 sorun |
 | Kule Savaşı ile birlikte (26.3) | 6 | 0 sorun |
 | İki sürümün resimlerine tek tek bakmak | | Eksik doku yok |

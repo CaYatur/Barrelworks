@@ -12,7 +12,7 @@ A realistic gun mod for NeoForge (Minecraft 26.3 and 26.4.1). 18 guns, a three-t
 2. Put the file whose name ends with your game version (`mc26.3` or `mc26.4.1`) into the `mods` folder.
 3. In multiplayer the file must be on the server and on every player's computer.
 
-In creative mode everything is in the **Barrelworks** tab. The **Field Guide** (a book and a copper ingot on a crafting table) is a short version of this page inside the game. With [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) installed, every bench recipe shows up there too. The game texts are in Turkish and English and follow the game's language; the pictures below were taken in Turkish.
+In creative mode everything is in the **Barrelworks** tab. The **Field Guide** (a book and a copper ingot on a crafting table) is a short version of this page inside the game. With [JEI](https://github.com/mezz/JustEnoughItems) installed, every bench recipe shows up there too. The game texts are in Turkish and English and follow the game's language; the pictures below were taken in Turkish.
 
 ![The Barrelworks tab in creative mode](docs/resimler/esyalar.png)
 

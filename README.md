@@ -12,7 +12,7 @@ NeoForge (Minecraft 26.3 ve 26.4.1) için gerçekçi silah modu. 18 silah, survi
 2. Adının sonunda oyununun sürümü yazan dosyayı (`mc26.3` veya `mc26.4.1`) `mods` klasörüne koy.
 3. Çok oyunculu oyunda dosya hem sunucuda hem her oyuncuda bulunmalıdır.
 
-Yaratıcı modda her şey **Barrelworks** sekmesindedir. Oyunda **Saha Rehberi** (çalışma masasında bir kitap ve bir bakır külçe) bu sayfanın kısasını anlatır. [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) kuruluysa tezgâhın bütün tarifleri orada da görünür.
+Yaratıcı modda her şey **Barrelworks** sekmesindedir. Oyunda **Saha Rehberi** (çalışma masasında bir kitap ve bir bakır külçe) bu sayfanın kısasını anlatır. [JEI](https://github.com/mezz/JustEnoughItems) kuruluysa tezgâhın bütün tarifleri orada da görünür.
 
 ![Yaratıcı moddaki Barrelworks sekmesi](docs/resimler/esyalar.png)
 
