@@ -189,9 +189,13 @@ jobs:
       - name: Gerçek istemciyle deneme
         env:
           BOLUM: ${{ matrix.bolum }}
+          # 26.4 işlemciyle çizen Vulkan'ı kabul etmez; pencere OpenGL ile EGL üzerinden açılır. Böylece iki çizim yolu da denenir.
+          SDL_VIDEO_FORCE_EGL: ${{ inputs.mc == '26.3' && '0' || '1' }}
+          SDL_VIDEO_X11_FORCE_EGL: ${{ inputs.mc == '26.3' && '0' || '1' }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
           ./gradlew build itestClasses -x test --console=plain > /dev/null
-          sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 mesa-vulkan-drivers > /dev/null
+          sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 libgles2 mesa-vulkan-drivers > /dev/null
           mkdir -p run/itest run/itest-client/resimler
           echo 'eula=true' > run/itest/eula.txt
           cp src/itest/server.properties run/itest/
