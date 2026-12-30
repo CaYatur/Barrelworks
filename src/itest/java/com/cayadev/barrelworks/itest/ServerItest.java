@@ -51,6 +51,13 @@ public final class ServerItest {
     }
 
     private static void client(Driver d) throws Exception {
+        // İstemci denemesinde beklenmeyen bir yaralanma olursa nedeni günlükte dursun.
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player && player == guest(d)) {
+                d.note("yaralandı: " + event.getSource().type().msgId() + " " + event.getAmount() + " yer " + player.position() + " düşüş " + player.fallDistance
+                        + " yerde " + player.onGround() + " kubbe " + com.cayadev.barrelworks.item.Gear.gliding(player));
+            }
+        });
         ServerLevel level = d.server.overworld();
         d.console("gamerule spawn_mobs false");
         d.console("gamerule advance_time false");

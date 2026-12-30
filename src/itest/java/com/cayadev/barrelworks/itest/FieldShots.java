@@ -210,7 +210,7 @@ final class FieldShots {
     private void parachute() throws Exception {
         wear("chest", ModItems.PARACHUTE.get());
         c.command("gamemode survival @s");
-        c.command("tp @s 0.5 200 0.5 -90 10");
+        c.command("tp @s 0.5 195 0.5 -90 10");
         Thread.sleep(900);
         c.key(mc().options.keyJump, true);
         waitFor("paraşütün açılması", 5, () -> Gear.gliding(mc().player));
@@ -226,9 +226,16 @@ final class FieldShots {
         camera(CameraType.FIRST_PERSON);
         c.look(-90, -50);
         shot("parasut-icerden");
-        waitFor("yere iniş", 60, () -> mc().player.onGround());
+        // Kubbe yere değene kadar açık kalmalı; erken toplanırsa kısa bir düşüş olur ve can gider.
+        double early = 0;
+        for (int i = 0; i < 1200 && !get(() -> mc().player.onGround()); i++) {
+            early = Math.max(early, get(() -> Gear.gliding(mc().player) ? 0 : mc().player.getY() - 150));
+            Thread.sleep(25);
+        }
         Thread.sleep(500);
-        c.report.check("inişte can gitmez", get(() -> mc().player.getHealth() >= 20));
+        double health = get(() -> mc().player.getHealth());
+        c.report.check("kubbe yere kadar açık kalır, erken toplandığı yükseklik: " + early, early < 0.6);
+        c.report.check("inişte can gitmez: " + health, health >= 20);
         c.command("gamemode creative @s");
         wear("chest", null);
     }
@@ -272,6 +279,7 @@ final class FieldShots {
             Thread.sleep(500);
         }
         hold(ItemStack.EMPTY);
+        at(1.7, 150, 0.5, -90, 34);
         shot("silah-rafi");
         at(2.0, 150, 2.2, -150, 20);
         shot("silah-rafi-yandan");

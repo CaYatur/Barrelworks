@@ -35,7 +35,7 @@
 | RV-44, LK-30 | İlk kademe, ağır tabanca mermisi; yavaş ama iki isabet | `disabled_guns` |
 | YS-12, FS-45, BL-40 | Son kademe. FS-45 susturucusu çıkmaz, BL-40 22 can ve 5 blok | `disabled_guns`, `grenades_break_blocks` |
 | Savaş bıçağı | Arkadan 6 can fazla | `disabled_items` |
-| Sağlık çantası, adrenalin | 4 sn'de 10 can; 10 sn hız ve yenilenme, 30 sn bekleme | `disabled_items` |
+| Sağlık çantası, adrenalin | 4 sn'de 10 can; 10 sn hız, 5 sn yenilenme, 30 sn bekleme | `disabled_items` |
 | Gece gözlüğü, maske, yelek, kamuflaj, paraşüt | Hepsi zırhın yerini tutar, koruması azdır: rahatlık karşılığında dayanıklılık gider | `disabled_items` |
 | Mayın, uzaktan patlayıcı | 20 can 4 blok; 28 can 6 blok. Mayın sahibinde ve takımında tetiklenmez | `mines_and_charges_break_blocks`, `disabled_items` |
 | Kum torbası, dikenli tel, raf, sandık | Kum torbası her mermiyi durdurur | `disabled_items` |

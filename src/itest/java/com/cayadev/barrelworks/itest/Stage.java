@@ -5,10 +5,12 @@ final class Stage {
     private Stage() {
     }
 
-    static void build(Driver d) {
+    static void build(Driver d) throws Exception {
         int y = GunRange.Y;
+        // Yeni yüklenen bölgenin ışığı hazır olmadan konan bloklar karanlık kalır.
+        d.console("forceload add -32 -48 64 48");
+        d.ticks(100);
         String[] steps = {
-                "forceload add -32 -48 64 48",
                 "fill -24 %1$d -32 40 %1$d 32 minecraft:grass_block",
                 "fill 41 %1$d -32 56 %1$d 32 minecraft:grass_block",
                 "fill -10 %1$d -2 42 %1$d 5 minecraft:dirt_path",

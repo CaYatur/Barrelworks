@@ -161,7 +161,7 @@ The **ballistic set** has three levels. Each piece protects what it covers: the 
 |---|---|
 | Bandage | Stops bleeding |
 | Medkit | Gives 5 hearts in four seconds and stops bleeding |
-| Adrenaline shot | 10 seconds of speed and regeneration, once every half minute |
+| Adrenaline shot | 10 seconds of speed, 5 seconds of regeneration, once every half minute |
 | Combat knife | Faster than a sword; 3 extra hearts from behind |
 | Binoculars | 7x zoom, shows distance and bearing |
 | Night-vision goggles | Light up the dark, 2 minutes per redstone |

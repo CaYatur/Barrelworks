@@ -78,7 +78,17 @@ public final class Gear {
         }
         Worn.turn(chute, true);
         player.resetFallDistance();
+        slow(player);
         player.level().playSound(null, player.blockPosition(), ModSounds.PARACHUTE.get(), SoundSource.PLAYERS, 1, 1);
+    }
+
+    /**
+     * Sunucu, oyuncunun hareketini her tick kendisi de yürütür ve sonra istemcinin yerine geri koyar. Süzüldüğünü bilmezse
+     * serbest düşüş hızıyla yere değmiş sayar ve kubbe dört blok yukarıda toplanır.
+     */
+    private static void slow(ServerPlayer player) {
+        net.minecraft.world.phys.Vec3 speed = player.getDeltaMovement();
+        player.setDeltaMovement(speed.x, Math.max(speed.y, -0.2), speed.z);
     }
 
     private static boolean flies(LivingEntity player) {
@@ -100,6 +110,7 @@ public final class Gear {
         if (gliding(player)) {
             if (flies(player)) {
                 player.resetFallDistance();
+                slow(player);
             } else {
                 ItemStack chute = player.getItemBySlot(EquipmentSlot.CHEST);
                 Worn.turn(chute, false);

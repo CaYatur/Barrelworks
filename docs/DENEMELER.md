@@ -23,7 +23,7 @@ Otomatik denemenin söyleyemediği: seslerin nasıl hissettirdiği, silahın eld
 |---|---|---|
 | Kural testleri: bütün sayılar, 101 tezgâh tarifi, yeni silahların değerleri, bıçak, kamuflaj, paraşüt, onarım seti | | 0 sorun |
 | Silahlar: 18 silahın öldürme sayısı zırhsız ve altı sette, siper, doldurma, bosslar | 75 | 0 sorun |
-| Yeni eşyalar (`saha`): kollu tüfeğin tek tek dolması, toplu tabanca, gövdeden susturucu, 40 mm bomba, bıçak, sağlık çantası, iğne, gözlük, maske, kamuflaj, yelek, paraşüt, onarım seti, boya, kum torbası, tel, mayın, uzaktan patlayıcı, raf, sandık, köylü, gelişimler, kapatılan eşyalar | @SAHA@ | 0 sorun |
+| Yeni eşyalar (`saha`): kollu tüfeğin tek tek dolması, toplu tabanca, gövdeden susturucu, 40 mm bomba, bıçak, sağlık çantası, iğne, gözlük, maske, kamuflaj, yelek, paraşüt, onarım seti, boya, kum torbası, tel, mayın, uzaktan patlayıcı, raf, sandık, köylü, gelişimler, kapatılan eşyalar | 75 | 0 sorun |
 | Sağlamlık (`saglam`): eşya kopyalama, istek yağmuru, macera modu, çok uzağa ateş, boyut değiştirme, sunucunun takılıp toparlanması | 41 | 0 sorun |
 | Tezgâh: 101 tarif tek tek üretildi, yükseltme, kırınca kademesi kalır | 33 | 0 sorun |
 | Zırh, eklentiler, yağmacılar, bombalar ve taret | 95 | 0 sorun |
@@ -39,7 +39,7 @@ Otomatik denemenin söyleyemediği: seslerin nasıl hissettirdiği, silahın eld
 | Denenen | Denetim | Sonuç |
 |---|---|---|
 | 18 silah: elde, nişanda, ateşte, doldururken, dışarıdan; dürbünler, tezgâh ekranı, onarım, zırh üstte | 190 | 0 sorun |
-| Yeni eşyalar: elde, giyilince, yere konunca; el dürbününün ölçtüğü uzaklık, gözlük tuşu, paraşütün inişi, rehberin 14 konusu, silah boyaları, köylünün takas ekranı, JEI'de 101 tarif | @ISAHA@ | 0 sorun |
+| Yeni eşyalar: elde, giyilince, yere konunca; el dürbününün ölçtüğü uzaklık, gözlük tuşu, paraşütün inişi, rehberin 14 konusu, silah boyaları, köylünün takas ekranı, JEI'de 101 tarif | 65 | 0 sorun |
 | Bombalar, sis, taret, poligon, yağmacılar | 28 | 0 sorun |
 | Kule Savaşı ile birlikte (26.3) | 6 | 0 sorun |
 | İki sürümün resimlerine tek tek bakmak | | Eksik doku yok |
@@ -59,7 +59,7 @@ Otomatik denemenin söyleyemediği: seslerin nasıl hissettirdiği, silahın eld
 
 26.4.1'e geçerken: gece ve termal dürbün açılmıyordu.
 
-Yeni eşyalarda, yayımlanmadan: yan yana mayınlar birbirini patlatmıyordu; macera modundaki oyuncu rafa koyduğu silahı geri alamıyordu.
+Yeni eşyalarda, yayımlanmadan: yan yana mayınlar birbirini patlatmıyordu; macera modundaki oyuncu rafa koyduğu silahı geri alamıyordu; paraşüt yere dört blok kala toplanıyordu.
 
 ## 0.6.0
 

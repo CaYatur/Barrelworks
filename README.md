@@ -161,7 +161,7 @@ Eklentiler tezgâhta yapılan eşyalardır. Z ekranında takılır, çıkınca �
 |---|---|
 | Bandaj | Kanamayı durdurur |
 | Sağlık çantası | Dört saniyede 5 kalp verir, kanamayı durdurur |
-| Adrenalin iğnesi | 10 saniye hız ve can yenilenmesi, yarım dakikada bir |
+| Adrenalin iğnesi | 10 saniye hız, 5 saniye can yenilenmesi, yarım dakikada bir |
 | Savaş bıçağı | Kılıçtan hızlı; arkadan vurunca fazladan 3 kalp |
 | El dürbünü | 7 kat yaklaştırır, uzaklığı ve yönü yazar |
 | Gece görüş gözlüğü | Karanlığı açar, bir kızıltaşla 2 dakika |
