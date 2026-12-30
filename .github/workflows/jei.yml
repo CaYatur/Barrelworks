@@ -1,0 +1,17 @@
+name: JEI imzaları
+on:
+  push:
+    branches: [ek-jei]
+jobs:
+  bak:
+    runs-on: ubuntu-latest
+    steps:
+      - shell: bash
+        run: |
+          set +e
+          B=https://maven.blamejared.com/mezz
+          for mv in 26.3/31.25.0.136 26.4.1/32.5.0.18; do M=${mv%/*}; V=${mv#*/}; echo "#### $M"
+          curl -sL $B/jei/jei-$M-neoforge/$V/jei-$M-neoforge-$V.pom
+          curl -sLo j.jar $B/jei/jei-$M-neoforge/$V/jei-$M-neoforge-$V.jar; ls -l j.jar; unzip -l j.jar | grep -iE "jarjar|config.*jar|META-INF/[^/]*$"; unzip -p j.jar META-INF/neoforge.mods.toml; done
+          for p in $B/ $B/config/ $B/jei/ $B/mezz_config/ $B/mezzconfig/; do echo "== $p"; curl -sL $p | sed 's/<[^>]*>/ /g' | grep -i config | head; done
+          true
