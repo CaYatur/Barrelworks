@@ -215,7 +215,7 @@ Sağ tıkla atılır, eğilerek atınca yakına düşer.
 
 | Blok | İş |
 |---|---|
-| Mayın | 3 saniyede kurulur, üstüne basanda patlar: merkezde 20 can, 4 blokta biter. Sahibine ve takımına patlamaz. Sahibi eğilip sağ tıklayınca geri alır, yabancı kırmaya kalkarsa patlar |
+| Mayın | 3 saniyede kurulur, üstüne basanda patlar: merkezde 20 can, 4 blokta biter. Sahibine ve takımına patlamaz. Sahibi boş elle eğilip sağ tıklayınca geri alır, yabancı kırmaya kalkarsa patlar |
 | Uzaktan patlayıcı | Her yüzeye yapışır, kumandaya basınca 64 bloktan patlar: merkezde 28 can, 6 blokta biter |
 | Dikenli tel | İçinden geçeni yavaşlatır ve yaralar |
 | Silah rafı | Üç silahı duvarda gösterir. Boş elle alınır |

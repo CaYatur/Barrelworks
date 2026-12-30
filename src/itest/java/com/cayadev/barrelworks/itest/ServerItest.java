@@ -56,6 +56,7 @@ public final class ServerItest {
         d.console("gamerule advance_time false");
         d.console("time set 6000");
         d.console("gamerule send_command_feedback false");
+        d.console("gamerule show_advancement_messages false");
         d.waitFor("istemci", 6000, () -> guest(d) != null);
         Stage.build(d);
         Bot model = new Bot(d.server, "nobetci");

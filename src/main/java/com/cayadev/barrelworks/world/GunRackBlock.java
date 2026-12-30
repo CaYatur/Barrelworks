@@ -75,7 +75,8 @@ public final class GunRackBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (GunItem.of(stack) == null) {
+        // Geri alamayacak olan bırakamaz da.
+        if (GunItem.of(stack) == null || !player.mayBuild()) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof GunRackEntity rack) {

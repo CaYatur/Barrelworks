@@ -1,17 +1,65 @@
 # Denemeler
 
-Neyin, hangi sürümde ve nasıl denendiği. Her adımda güncellenir. Denemeler GitHub Actions'taki `Derle ve dene` iş akışında koşar; son koşunun resimleri, günlükleri ve mod dosyası `deneme-ciktilari-silah`, `-ozellik` ve `-ikisi` dallarındadır.
+Neyin, hangi sürümde ve nasıl denendiği. Her adımda güncellenir. Denemeler GitHub Actions'taki `Derle ve dene` iş akışında koşar; son koşunun resimleri, günlükleri ve mod dosyası `deneme-ciktilari-silah`, `-ozellik`, `-saha` ve `-ikisi` dallarındadır; 26.4.1'inkiler `deneme-ciktilari-26.4-silah` gibi adlardadır. Bütün denemeler Minecraft 26.3'te de 26.4.1'de de koşar, `-Pmc=26.4` ikincisini seçer. Kule Savaşı ile birlikte olan yalnız 26.3'tedir, çünkü o mod 26.3 içindir.
 
 ## Nasıl denenir
 
 | Tür | Ne yapar | Nerede |
 |---|---|---|
 | Kural testi | Bütün silah, zırh ve siper sayılarını plandaki tablolarla karşılaştırır, Minecraft'sız koşar | `core/src/test` |
-| Sunucu denemesi | Gerçek sunucuya gerçek bağlantıyla giren sahte oyuncular ateş eder, vurulur, ölür | `src/itest`, `./gradlew runItestServer -Pitest=silah` (veya `tezgah`, `zirh`, `eklenti`, `dunya`, `bomba`, `hayatta`, `duello`, `uzun`) |
+| Sunucu denemesi | Gerçek sunucuya gerçek bağlantıyla giren sahte oyuncular ateş eder, vurulur, ölür | `src/itest`, `./gradlew runItestServer -Pitest=silah` (veya `tezgah`, `zirh`, `eklenti`, `dunya`, `bomba`, `hayatta`, `duello`, `uzun`, `saglam`, `saha`) |
 | Gerçek sunucu | Dağıtılan dosya boş bir NeoForge sunucusunda açılır | iş akışındaki `gerçek sunucu` |
-| İstemci denemesi | Oyun penceresi açılır, fare ve tuş olaylarıyla oynanır, resim çekilir | `./gradlew runItestClient -Pbolum=silah` (veya `ozellik`, `ikisi`) |
+| İstemci denemesi | Oyun penceresi açılır, fare ve tuş olaylarıyla oynanır, resim çekilir | `./gradlew runItestClient -Pbolum=silah` (veya `ozellik`, `saha`, `ikisi`) |
 
 Otomatik denemenin söyleyemediği: seslerin nasıl hissettirdiği, silahın elde verdiği his, dövüşün eğlenceli olup olmadığı.
+
+## 0.7.0
+
+30 Aralık 2026. Hepsi iki Minecraft sürümünde de geçti.
+
+### Sunucuda
+
+| Denenen | Denetim | Sonuç |
+|---|---|---|
+| Kural testleri: bütün sayılar, 101 tezgâh tarifi, yeni silahların değerleri, bıçak, kamuflaj, paraşüt, onarım seti | | 0 sorun |
+| Silahlar: 18 silahın öldürme sayısı zırhsız ve altı sette, siper, doldurma, bosslar | 75 | 0 sorun |
+| Yeni eşyalar (`saha`): kollu tüfeğin tek tek dolması, toplu tabanca, gövdeden susturucu, 40 mm bomba, bıçak, sağlık çantası, iğne, gözlük, maske, kamuflaj, yelek, paraşüt, onarım seti, boya, kum torbası, tel, mayın, uzaktan patlayıcı, raf, sandık, köylü, gelişimler, kapatılan eşyalar | @SAHA@ | 0 sorun |
+| Sağlamlık (`saglam`): eşya kopyalama, istek yağmuru, macera modu, çok uzağa ateş, boyut değiştirme, sunucunun takılıp toparlanması | 41 | 0 sorun |
+| Tezgâh: 101 tarif tek tek üretildi, yükseltme, kırınca kademesi kalır | 33 | 0 sorun |
+| Zırh, eklentiler, yağmacılar, bombalar ve taret | 95 | 0 sorun |
+| Survival: boş çantayla başlayan oyuncu üçüncü kademeye çıktı | 23 | 0 sorun |
+| Düello: 72 dövüş | 18 | 0 sorun |
+| Bir saatlik oturum | 5 | 0 sorun |
+| Sunucu kapanıp açılır, oyuncu yeniden girer | 7 | 0 sorun |
+| Kule Savaşı ile aynı sunucuda (26.3) | 7 | 0 sorun |
+| Dağıtılan dosya boş sunucuda | | Açıldı, hata yok |
+
+### Gerçek oyun penceresinde
+
+| Denenen | Denetim | Sonuç |
+|---|---|---|
+| 18 silah: elde, nişanda, ateşte, doldururken, dışarıdan; dürbünler, tezgâh ekranı, onarım, zırh üstte | 190 | 0 sorun |
+| Yeni eşyalar: elde, giyilince, yere konunca; el dürbününün ölçtüğü uzaklık, gözlük tuşu, paraşütün inişi, rehberin 14 konusu, silah boyaları, köylünün takas ekranı, JEI'de 101 tarif | @ISAHA@ | 0 sorun |
+| Bombalar, sis, taret, poligon, yağmacılar | 28 | 0 sorun |
+| Kule Savaşı ile birlikte (26.3) | 6 | 0 sorun |
+| İki sürümün resimlerine tek tek bakmak | | Eksik doku yok |
+
+### Bu sürümde bulunup düzeltilen hatalar
+
+0.6.0'da olanlar:
+
+- Mühimmat kutusu açıkken silah doldurunca mermi çoğalıyordu.
+- Çok uzağa ateş, üretilmemiş bölgeleri ürettirip sunucuyu durduruyordu.
+- Takılan sunucu toparlanırken silah iki kat hızlı ateş ediyordu.
+- Boş silahta basılan tetik, sonra ele alınan dolu silahı ateşliyordu.
+- Boyut değiştirince nişan bozuk kalıyordu; ölü oyuncu eklenti takabiliyordu.
+- Kapatılan silah tezgâhta yapılabiliyordu; BT-1 ile CT-2 dolu çıkıyordu.
+- Macera modundaki oyuncunun roketi ve bombası blok kırıyordu; hedef kuklasını da söküp alabiliyordu.
+- Poligon hedefine giydirilen zırh kayboluyordu; kukla blokların içine konabiliyordu.
+
+26.4.1'e geçerken: gece ve termal dürbün açılmıyordu.
+
+Yeni eşyalarda, yayımlanmadan: yan yana mayınlar birbirini patlatmıyordu; macera modundaki oyuncu rafa koyduğu silahı geri alamıyordu.
 
 ## 0.6.0
 

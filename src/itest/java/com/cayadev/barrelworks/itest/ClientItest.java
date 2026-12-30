@@ -536,6 +536,12 @@ public final class ClientItest {
         return missing;
     }
 
+    /** Gelişim ve tarif bildirimleri ekranların üstünü örtmesin. */
+    @SubscribeEvent
+    public void onToast(net.neoforged.neoforge.client.event.ToastAddEvent event) {
+        event.setCanceled(true);
+    }
+
     @SubscribeEvent
     public void onPicture(ScreenshotEvent event) {
         NativeImage image = event.getImage();

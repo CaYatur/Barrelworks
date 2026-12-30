@@ -1,5 +1,6 @@
 """0.7.0'ın eşyaları ve blokları. uret.py çağırır. Eşyaların ölçüsü serbesttir; bloklarda 16 birim bir blok, ön yüz -z."""
-import json, math
+import json
+import numpy as np, math
 import kit
 from kit import Model, MATS
 import parcalar
@@ -191,6 +192,9 @@ ESYA = {
 }
 for _b in ('desert', 'forest', 'snow', 'city', 'ember', 'gold'): ESYA['paint_' + _b] = (boya('p_' + _b), (18, 206, 0), 14.0, 7)
 
+# Elde yanı veya yüzü görünsün diye ayrı duruş
+ELDE = {'combat_knife': {'rotation': [38, 58, 0], 'translation': [.2, 3.9, 0]}, 'detonator': {'rotation': [8, 158, 4]}}
+
 
 # --- Bloklar
 
@@ -272,26 +276,39 @@ def sandik():
     return m
 
 
-def kubbe():
-    """Açık paraşüt: dilimli kubbe ve ipler. 40 birim bir blok, taban omuzda."""
+def kubbe(kok):
+    """Açık paraşüt: on iki dilimli kubbe ve sekiz ip. 40 birim bir blok, taban omuzda. Eğik yüzler kutudan çıkmadığı için köşeleri burada hesaplanır."""
     m = Model('kubbe')
-    renk = ('canvas', 'dolive')
-    for halka, (r0, r1, y0, y1) in enumerate(((0, 22, 112, 118), (18, 44, 104, 113), (40, 62, 92, 105), (58, 72, 78, 93))):
-        for k in range(12):
-            a = math.radians(30 * k); g = r1 * .27
-            m.bx('canopy', -g, g, y0, y1 if halka else y1, r0, r1, renk[k % 2], rot=('y', 30 * k, (0, 0, 0)))
-    for k in range(6):
-        a = 60 * k + 15; t = math.radians(a); R = 66; H = 80
-        # ip: omuzdan kubbenin eteğine
-        L = math.hypot(R, H); eg = math.degrees(math.atan2(R, H))
-        x0, z0 = math.sin(t) * 5, math.cos(t) * 5
-        # y ekseninde döndürmek için ip iki parça basamak yerine tek eksenli çizilir: en yakın eksene yatırılır
-        n = 10
-        for i in range(n):
-            f0, f1 = i / n, (i + 1) / n
-            x, z = x0 + math.sin(t) * (R - 5) * (f0 + f1) / 2, z0 + math.cos(t) * (R - 5) * (f0 + f1) / 2
-            m.bx('canopy', x - .45, x + .45, H * f0, H * f1 + .6, z - .45, z + .45, 'pages')
-    return m
+    for i, mat in enumerate(('canvas', 'dolive', 'pages')): m.bx('canopy', i * 20, i * 20 + 12, 0, 12, 0, 12, mat)
+    m.bake().save(f'{kok}/textures/block/gun/kubbe.png', optimize=True)
+    doku = [m.uv[(i, 'north')] for i in range(3)]
+    yuz = []
+    def dort(a, b, c, d, uv):
+        p = np.array([a, b, c, d], float); n = np.cross(p[1] - p[0], p[2] - p[0])
+        if np.linalg.norm(n) < 1e-6: n = np.cross(p[2] - p[0], p[3] - p[0])
+        yuz.append((p, n / np.linalg.norm(n), uv))
+    kesit = ((3, 119), (24, 117), (44, 110), (60, 98), (70, 82))
+    def nokta(r, y, k): t = math.radians(30 * k - 15); return (math.sin(t) * r, y, math.cos(t) * r)
+    for k in range(12):
+        u0, v0, u1, v1 = doku[k % 2]
+        for i in range(len(kesit) - 1):
+            (r0, y0), (r1, y1) = kesit[i], kesit[i + 1]; f0, f1 = i / 4, (i + 1) / 4
+            uv = (u0, v0 + (v1 - v0) * f0, u1, v0 + (v1 - v0) * f1)
+            a, b, c, d = nokta(r1, y1, k), nokta(r0, y0, k), nokta(r0, y0, k + 1), nokta(r1, y1, k + 1)
+            # Dış yüz ve iç yüz; ikisi de kendi tarafından görünür.
+            dort(d, c, b, a, uv); dort(a, b, c, d, uv)
+    for k in range(8):
+        t = math.radians(45 * k + 15); ust = np.array([math.sin(t) * 69, 82.5, math.cos(t) * 69]); alt = np.array([math.sin(t) * 5, 0, math.cos(t) * 5])
+        yon = (ust - alt) / np.linalg.norm(ust - alt); yan = np.array([math.cos(t), 0, -math.sin(t)]); dik = np.cross(yon, yan); g = .75
+        kose = [yan * g * p + dik * g * q for p, q in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
+        for i in range(4):
+            p, q = kose[i], kose[(i + 1) % 4]; f = [alt + p, ust + p, ust + q, alt + q]
+            if np.dot(np.cross(f[1] - f[0], f[2] - f[0]), p + q) < 0: f = f[::-1]
+            dort(*f, doku[2])
+    with open(f'{kok}/gunmodel/kubbe.txt', 'w', encoding='utf-8') as fh:
+        fh.write('# tools/silah/uret.py üretir, elle değiştirmeyin\np canopy\n')
+        for p, n, uv in yuz: fh.write('q %s %s %s\n' % (' '.join('%.4g' % t for t in p.ravel()), ' '.join('%.3g' % t for t in n), ' '.join('%.5g' % t for t in uv)))
+    print('kubbe', len(yuz), 'yüz, atlas', m.size)
 
 
 BLOK = {'sandbag_a': (lambda: cuval(0)), 'sandbag_b': (lambda: cuval(1)), 'barbed_wire': tel, 'landmine': mayin, 'remote_charge': yuk, 'gun_rack': raf, 'ammo_crate': sandik}
@@ -300,17 +317,19 @@ BLOK = {'sandbag_a': (lambda: cuval(0)), 'sandbag_b': (lambda: cuval(1)), 'barbe
 def yaz(kok, esya):
     eski = kit.D
     for ad, (fn, egim, gui, yogun) in ESYA.items():
-        kit.D = yogun; m = fn(); esya(ad, m, parcalar.konum(m, egim, gui))
+        kit.D = yogun; m = fn(); yer = parcalar.konum(m, egim, gui)
+        if ad in ELDE: yer['firstperson_righthand'] = {**yer['firstperson_righthand'], **ELDE[ad]}
+        esya(ad, m, yer)
     kit.D = 9; m = kirk(); m.bake()
     from esyalar import cephane_konum
     lo, hi = m.bounds(); esya('ammo_40mm', m, cephane_konum(round(min(14.2 / float(hi[1] - lo[1]), 12.6 / float(hi[0] - lo[0])), 3)))
     kit.D = 4
     for ad, fn in BLOK.items():
         m = fn(); m.bake().save(f'{kok}/textures/block/{ad}.png', optimize=True)
-        parcalar.blok_yaz(m, f'{kok}/models/block/{ad}.json', f'barrelworks:block/{ad}')
+        parcalar.blok_yaz(m, f'{kok}/models/block/{ad}.json', f'barrelworks:block/{ad}', sigdir=True)
         print(ad, len(m.boxes), 'kutu, atlas', m.size)
-    kit.D = .6
-    m = kubbe(); m.bake().save(f'{kok}/textures/block/gun/kubbe.png', optimize=True); m.write_txt(f'{kok}/gunmodel/kubbe.txt'); print('kubbe', len(m.boxes), m.size)
+    kit.D = 2.5
+    kubbe(kok)
     kit.D = eski
     yon = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
     y = lambda d: {'y': d} if d else {}

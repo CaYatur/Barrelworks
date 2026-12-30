@@ -37,7 +37,7 @@
 | Savaş bıçağı | Arkadan 6 can fazla | `disabled_items` |
 | Sağlık çantası, adrenalin | 4 sn'de 10 can; 10 sn hız ve yenilenme, 30 sn bekleme | `disabled_items` |
 | Gece gözlüğü, maske, yelek, kamuflaj, paraşüt | Hepsi zırhın yerini tutar, koruması azdır: rahatlık karşılığında dayanıklılık gider | `disabled_items` |
-| Mayın, uzaktan patlayıcı | 20 can 4 blok; 28 can 6 blok. Sahibine ve takımına patlamaz | `mines_and_charges_break_blocks`, `disabled_items` |
+| Mayın, uzaktan patlayıcı | 20 can 4 blok; 28 can 6 blok. Mayın sahibinde ve takımında tetiklenmez | `mines_and_charges_break_blocks`, `disabled_items` |
 | Kum torbası, dikenli tel, raf, sandık | Kum torbası her mermiyi durdurur | `disabled_items` |
 | Silahçı köylü | Hazır silah satmaz | yok |
 | Gelişimler, rehber, boyalar, JEI | Boya yalnız görünümdür | yok |

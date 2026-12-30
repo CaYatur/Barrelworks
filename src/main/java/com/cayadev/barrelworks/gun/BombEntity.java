@@ -214,6 +214,7 @@ public final class BombEntity extends Entity implements ItemSupplier {
                 }
             }
         }
+        Blast.chain(level, at, 2.4F);
         if (BarrelworksConfig.GRENADES_BREAK_BLOCKS.get() && breaks) {
             level.explode(this, source, Blast.BLOCKS_ONLY, at.x, at.y, at.z, 2.4F, false, Level.ExplosionInteraction.TNT);
         }

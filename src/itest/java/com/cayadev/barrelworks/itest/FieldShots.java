@@ -246,6 +246,8 @@ final class FieldShots {
         c.command("fill 4 150 -3 7 151 3 minecraft:air");
         hold(new ItemStack(ModBlocks.LANDMINE.get()));
         shot("elde-mayin");
+        hold(new ItemStack(ModBlocks.REMOTE_CHARGE.get()));
+        shot("elde-patlayici");
         c.command("setblock 3 150 0 barrelworks:landmine");
         c.command("setblock 3 150 1 minecraft:stone");
         c.command("setblock 3 150 -1 barrelworks:remote_charge[face=floor]");
@@ -303,6 +305,9 @@ final class FieldShots {
     private void villager() throws Exception {
         String data = "{NoAI:1b,Silent:1b,Tags:[\"deneme\"],Rotation:[90f,0f],VillagerData:{profession:\"barrelworks:gunsmith\",level:3,type:\"minecraft:plains\"}}";
         c.command("summon minecraft:villager 3.5 150 -0.5 " + data);
+        at(1.4, 150, 0.4, -125, 6);
+        Thread.sleep(700);
+        shot("silahci");
         c.command("summon minecraft:zombie_villager 3.5 150 1.6 " + data);
         at(1.2, 150, 0.5, -90, 6);
         Thread.sleep(700);

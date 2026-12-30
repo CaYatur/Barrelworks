@@ -215,7 +215,7 @@ Right-click throws them, sneaking makes the throw short.
 
 | Block | What it does |
 |---|---|
-| Landmine | Arms in 3 seconds and goes off under whoever steps on it: 20 health at the centre, ends at 4 blocks. Safe for its owner and their team. The owner sneaks and right-clicks to take it back; it goes off if a stranger tries to break it |
+| Landmine | Arms in 3 seconds and goes off under whoever steps on it: 20 health at the centre, ends at 4 blocks. Safe for its owner and their team. The owner sneaks and right-clicks with an empty hand to take it back; it goes off if a stranger tries to break it |
 | Remote charge | Sticks to any surface and goes off from up to 64 blocks with the detonator: 28 health at the centre, ends at 6 blocks |
 | Barbed wire | Slows and wounds whoever walks through |
 | Gun rack | Shows three guns on the wall. Take them with an empty hand |

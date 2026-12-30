@@ -194,7 +194,13 @@ jobs:
           surum() { grep "^$1=" "surumler/$MC.properties" | cut -d= -f2; }
           jei="jei-$(surum minecraft_version)-neoforge"
           mkdir -p run/itest-client/mods
-          curl -fsSL -o run/itest-client/mods/jei.jar "https://maven.blamejared.com/mezz/jei/$jei/$(surum jei_version)/$jei-$(surum jei_version).jar"
+          depo=https://maven.blamejared.com
+          curl -fsSL -o jei.pom "$depo/mezz/jei/$jei/$(surum jei_version)/$jei-$(surum jei_version).pom"
+          curl -fsSL -o run/itest-client/mods/jei.jar "$depo/mezz/jei/$jei/$(surum jei_version)/$jei-$(surum jei_version).jar"
+          # JEI'nin kendi ayar kitaplığı; sürümü JEI'nin listesinden okunur.
+          ayar="mezz_config-$(surum minecraft_version)-neoforge"
+          ayar_surum=$(grep -A1 "<artifactId>$ayar</artifactId>" jei.pom | sed -n 's/.*<version>\(.*\)<.*/\1/p')
+          curl -fsSL -o run/itest-client/mods/mezz_config.jar "$depo/net/mezzdev/config/$ayar/$ayar_surum/$ayar-$ayar_surum.jar"
       - name: Gerçek istemciyle deneme
         env:
           BOLUM: ${{ matrix.bolum }}

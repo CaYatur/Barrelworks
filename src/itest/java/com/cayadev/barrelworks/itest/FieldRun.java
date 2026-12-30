@@ -515,13 +515,13 @@ final class FieldRun {
             cow.setHealth(40);
         });
         float[] hurt = new float[1];
-        for (int i = 0; i < 40; i++) {
-            int step = i;
+        for (int i = 0; i < 80; i++) {
+            int step = i / 2;
             d.run(() -> level().getEntitiesOfClass(net.minecraft.world.entity.animal.cow.Cow.class, new AABB(at).inflate(6)).forEach(cow -> {
                 cow.setDeltaMovement(step % 2 == 0 ? 0.4 : -0.4, cow.getDeltaMovement().y, 0);
                 hurt[0] = lost(cow);
             }));
-            d.ticks(2);
+            d.ticks(1);
         }
         d.check("tel kımıldayanı yaralar: " + hurt[0], hurt[0] >= 2 && hurt[0] <= 9);
         d.run(() -> level().removeBlock(at.below(), false));
@@ -589,6 +589,21 @@ final class FieldRun {
         d.run(() -> spawn(EntityTypes.IRON_GOLEM, 6.5, 0.5, 90));
         d.ticks(30);
         d.check("yan yana mayınlar sırayla patlar", () -> level().getBlockState(at).isAir() && level().getBlockState(at.offset(0, 0, 2)).isAir() && level().getBlockState(at.offset(0, 0, 4)).isAir());
+
+        d.run(() -> {
+            GunRange.platform(level());
+            level().getEntitiesOfClass(Mob.class, new AABB(at).inflate(10)).forEach(Mob::discard);
+            a.at(4, Y, 1);
+            a.places(ModBlocks.LANDMINE.get().asItem(), at);
+            a.places(ModBlocks.LANDMINE.get().asItem(), at.offset(0, 0, 2));
+            level().setBlockAndUpdate(at.offset(0, 0, 1), Blocks.STONE.defaultBlockState());
+            a.at(30, Y, 0);
+            BombEntity frag = BombEntity.toss(level(), a.player, Bomb.FRAG);
+            frag.setPos(at.getX() + 0.5, Y + 0.6, -0.8);
+            frag.setDeltaMovement(Vec3.ZERO);
+        });
+        d.ticks(80);
+        d.check("parça bombası yanındaki mayını patlatır, duvarın arkasındakini patlatmaz", () -> level().getBlockState(at).isAir() && level().getBlockState(at.offset(0, 0, 2)).is(ModBlocks.LANDMINE.get()));
     }
 
     private void charge() throws Exception {
@@ -670,6 +685,12 @@ final class FieldRun {
         });
         d.check("boş el bakılan silahı alır", () -> GunItem.of(a.player.getMainHandItem()) == Gun.KZ47 && held(a).fired() == 55);
         d.run(() -> {
+            a.player.setGameMode(GameType.ADVENTURE);
+            a.use(rack, Direction.WEST);
+        });
+        d.check("macera modundaki oyuncu geri alamayacağı silahı rafa kaptırmaz", () -> GunItem.of(a.player.getMainHandItem()) == Gun.KZ47);
+        d.run(() -> {
+            a.player.setGameMode(GameType.SURVIVAL);
             a.player.getInventory().clearContent();
             level().destroyBlock(rack, true, a.player);
         });
@@ -739,14 +760,14 @@ final class FieldRun {
         List<String> missing = d.get(() -> names.stream().filter(name -> d.server.getAdvancements().get(id(name)) == null).toList());
         d.check("bütün gelişimler yüklenir: " + missing, missing.isEmpty());
         d.run(() -> {
-            a.player.getInventory().add(new ItemStack(ModItems.gun(Gun.LK30)));
-            a.player.getInventory().add(new ItemStack(ModItems.CAMO.get(0).get()));
+            b.player.getInventory().add(new ItemStack(ModItems.gun(Gun.LK30)));
+            b.player.getInventory().add(new ItemStack(ModItems.CAMO.get(0).get()));
         });
         d.ticks(5);
         d.check("silah alınca gelişim gelir, eksik kamuflaj gelmez", () -> done("first_gun") && !done("camouflage") && !done("collector"));
         d.run(() -> {
-            a.player.getInventory().add(new ItemStack(ModItems.CAMO.get(1).get()));
-            a.player.getInventory().add(new ItemStack(ModItems.CAMO.get(2).get()));
+            b.player.getInventory().add(new ItemStack(ModItems.CAMO.get(1).get()));
+            b.player.getInventory().add(new ItemStack(ModItems.CAMO.get(2).get()));
         });
         d.ticks(5);
         d.check("takım tamamlanınca gelir", () -> done("camouflage"));
@@ -757,7 +778,7 @@ final class FieldRun {
     }
 
     private boolean done(String name) {
-        return a.player.getAdvancements().getOrStartProgress(d.server.getAdvancements().get(id(name))).isDone();
+        return b.player.getAdvancements().getOrStartProgress(d.server.getAdvancements().get(id(name))).isDone();
     }
 
     private void disabled() throws Exception {

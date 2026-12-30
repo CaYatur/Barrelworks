@@ -1,5 +1,6 @@
 """Tezgâh, parça, eklenti ve kutu eşyaları. uret.py çağırır."""
-import json, math
+import json
+import numpy as np, math
 import kit
 from kit import Model, MATS, FACES
 from silahlar import attachments
@@ -127,7 +128,22 @@ def tezgah(kademe):
     return m
 
 
-def blok_yaz(m, yol, doku):
+def sigan(m):
+    """Alçak bloklar (mayın gibi) elde ve çantada kaybolmasın: her duruş, bloğun görünen boyuna ve ortasına göre ayarlanır."""
+    lo, hi = m.bounds(); c = (lo + hi) / 2 - np.array([0, 8, 0]); kose = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]) - (lo + hi) / 2
+    def durus(aci, boy, yer, en=2.0):
+        x, y, z = [math.radians(t) for t in aci]
+        X = np.array([[1, 0, 0], [0, math.cos(x), -math.sin(x)], [0, math.sin(x), math.cos(x)]]); Y = np.array([[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]])
+        Z = np.array([[math.cos(z), -math.sin(z), 0], [math.sin(z), math.cos(z), 0], [0, 0, 1]]); R = X @ Y @ Z
+        g = kose @ R.T; s = min(en, boy / float((g.max(0) - g.min(0))[:2].max()))
+        return {'rotation': list(aci), 'translation': [round(float(t), 3) for t in np.array(yer) - R @ c * s], 'scale': [round(s, 3)] * 3}
+    d = {'gui': durus((24, 212, 0), 14.6, (0, 0, 0)), 'ground': durus((0, 0, 0), 5.4, (0, 3, 0), .4), 'fixed': durus((0, 180, 0), 13, (0, 0, 0)),
+         'thirdperson_righthand': durus((75, 45, 0), 7.4, (0, 2.5, 0), .45), 'firstperson_righthand': durus((0, 225, 0), 7.6, (0, 1.4, 0), .5)}
+    d['thirdperson_lefthand'] = d['thirdperson_righthand']; d['firstperson_lefthand'] = durus((0, 45, 0), 7.6, (0, 1.4, 0), .5)
+    return d
+
+
+def blok_yaz(m, yol, doku, sigdir=False):
     els = []
     for i, q in enumerate(m.boxes):
         tr = lambda p: [round(p[0] + 8, 4), round(p[1], 4), round(p[2] + 8, 4)]
@@ -136,9 +152,12 @@ def blok_yaz(m, yol, doku):
         if q['glow']: e['light_emission'] = 15
         e['faces'] = {f: {'uv': [round(t * 16, 4) for t in m.item_uv(i, f)], 'texture': '#0'} for f in FACES}
         els.append(e)
-    disp = {'gui': {'rotation': [24, 212, 0], 'translation': [0, -1.6, 0], 'scale': [.52] * 3}, 'ground': {'translation': [0, 3, 0], 'scale': [.28] * 3},
-            'fixed': {'rotation': [0, 180, 0], 'translation': [0, -2, 0], 'scale': [.5] * 3}, 'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [.32] * 3},
-            'firstperson_righthand': {'rotation': [0, 225, 0], 'translation': [0, 1, 0], 'scale': [.32] * 3}, 'firstperson_lefthand': {'rotation': [0, 45, 0], 'translation': [0, 1, 0], 'scale': [.32] * 3}}
+    if sigdir:
+        disp = sigan(m)
+    else:
+        disp = {'gui': {'rotation': [24, 212, 0], 'translation': [0, -1.6, 0], 'scale': [.52] * 3}, 'ground': {'translation': [0, 3, 0], 'scale': [.28] * 3},
+                'fixed': {'rotation': [0, 180, 0], 'translation': [0, -2, 0], 'scale': [.5] * 3}, 'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [.32] * 3},
+                'firstperson_righthand': {'rotation': [0, 225, 0], 'translation': [0, 1, 0], 'scale': [.32] * 3}, 'firstperson_lefthand': {'rotation': [0, 45, 0], 'translation': [0, 1, 0], 'scale': [.32] * 3}}
     json.dump({'textures': {'0': doku, 'particle': doku}, 'display': disp, 'elements': els}, open(yol, 'w'), separators=(',', ':'))
 
 
