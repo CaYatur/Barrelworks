@@ -17,6 +17,7 @@ import com.cayadev.barrelworks.core.GunState;
 import com.cayadev.barrelworks.core.ReloadTimeline;
 import com.cayadev.barrelworks.core.Round;
 import com.cayadev.barrelworks.core.SpreadModel;
+import com.cayadev.barrelworks.core.TickClock;
 import com.cayadev.barrelworks.item.ModItems;
 import com.cayadev.barrelworks.item.ModSounds;
 import com.cayadev.barrelworks.net.CombatEventPayload;
@@ -118,7 +119,8 @@ public final class Guns {
 
     private final MinecraftServer server;
     private final Map<UUID, Hand> hands = new HashMap<>();
-    /** Atış saatleri, tick. Sunucu yavaşlayınca gerçek zamana yetişir; yoksa hızlı silahların mermileri yutulurdu. */
+    /** Atış saatleri bununla yürür, bkz. {@link TickClock}. */
+    private final TickClock ticks = new TickClock();
     private double now;
     private long lastNanos = System.nanoTime();
 
@@ -247,7 +249,8 @@ public final class Guns {
 
     private void tick() {
         long nanos = System.nanoTime();
-        now += Math.clamp((nanos - lastNanos) / 5e7, 1, 40);
+        ticks.tick((nanos - lastNanos) / 5e7);
+        now = ticks.now();
         lastNanos = nanos;
         for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
             Hand hand = hand(player);

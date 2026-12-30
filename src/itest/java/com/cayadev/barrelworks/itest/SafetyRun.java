@@ -311,7 +311,8 @@ final class SafetyRun {
             a.player.setXRot(-60);
         });
         d.ticks(20);
-        // Sunucu geride kaldıysa tick'leri sıkıştırır; süre onun saatiyle ölçülür.
+        // Sunucu takılırsa gerçek süre, sonra yetişirken tick sayısı uzundur; büyüğü geçerlidir.
+        long clock = System.nanoTime();
         int from = d.get(() -> level().getServer().getTickCount());
         for (int i = 0; i < 20; i++) {
             d.run(() -> {
@@ -322,7 +323,7 @@ final class SafetyRun {
             d.ticks(1);
         }
         int fired = d.get(() -> 31 - GunItem.state(a.player.getMainHandItem()).totalRounds());
-        double seconds = d.get(() -> level().getServer().getTickCount() - from) / 20.0;
+        double seconds = Math.max((System.nanoTime() - clock) / 1e9, d.get(() -> level().getServer().getTickCount() - from) / 20.0);
         // Saniyede on bir atış, üstüne sunucunun ağ gecikmesine tanıdığı pay.
         d.check("istek yağmuru silahı hızlandırmaz: " + Math.round(seconds * 10) / 10.0 + " saniyede " + fired, fired <= Gun.TK4.rpm() / 60.0 * seconds + 3);
     }
