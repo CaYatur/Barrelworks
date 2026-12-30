@@ -24,6 +24,6 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="jei"
 type="optional"
-versionRange="[${jei_version},)"
+versionRange="[${jei_major},)"
 ordering="NONE"
 side="CLIENT"
