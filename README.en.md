@@ -2,14 +2,14 @@
 
 *[Türkçe](README.md) | English*
 
-A realistic gun mod for NeoForge 26.3. 13 guns, a three-tier gun bench for survival, three levels of armour that really stop bullets, cover, grenades, armed pillagers and a sentry turret.
+A realistic gun mod for NeoForge (Minecraft 26.3 and 26.4.1). 13 guns, a three-tier gun bench for survival, three levels of armour that really stop bullets, cover, grenades, armed pillagers and a sentry turret.
 
 ![TK-4 in hand, two target dummies on the range](docs/resimler/elde-tk4.png)
 
 ## Install
 
-1. Install NeoForge 26.3.0.119 or newer.
-2. Put the mod file into the `mods` folder.
+1. Install NeoForge for your game version: 26.3.0.119 or newer for Minecraft 26.3, 26.4.1.7-beta or newer for Minecraft 26.4.1.
+2. Put the file whose name ends with your game version (`mc26.3` or `mc26.4.1`) into the `mods` folder.
 3. In multiplayer the file must be on the server and on every player's computer.
 
 In creative mode everything is in the **Barrelworks** tab. The game texts are in Turkish and English and follow the game's language; the pictures below were taken in Turkish.

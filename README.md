@@ -2,14 +2,14 @@
 
 *Türkçe | [English](README.en.md)*
 
-NeoForge 26.3 için gerçekçi silah modu. 13 silah, survivalda üç kademeli silah tezgâhı, mermiyi gerçekten kesen üç seviyeli zırh, siper, bombalar, silahlı yağmacılar ve nöbetçi taret.
+NeoForge (Minecraft 26.3 ve 26.4.1) için gerçekçi silah modu. 13 silah, survivalda üç kademeli silah tezgâhı, mermiyi gerçekten kesen üç seviyeli zırh, siper, bombalar, silahlı yağmacılar ve nöbetçi taret.
 
 ![TK-4 elde, atış alanında iki hedef kuklası](docs/resimler/elde-tk4.png)
 
 ## Kurulum
 
-1. NeoForge 26.3.0.119 veya üstünü kur.
-2. Mod dosyasını `mods` klasörüne koy.
+1. Oyunun sürümüne göre NeoForge'u kur: Minecraft 26.3 için 26.3.0.119 veya üstü, Minecraft 26.4.1 için 26.4.1.7-beta veya üstü.
+2. Adının sonunda oyununun sürümü yazan dosyayı (`mc26.3` veya `mc26.4.1`) `mods` klasörüne koy.
 3. Çok oyunculu oyunda dosya hem sunucuda hem her oyuncuda bulunmalıdır.
 
 Yaratıcı modda her şey **Barrelworks** sekmesindedir.
