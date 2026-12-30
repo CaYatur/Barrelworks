@@ -17,7 +17,9 @@ public record ReloadTimeline(double out, double in, double chamber) {
             case LT60 -> new ReloadTimeline(0.30, 0.58, 0.88);
             case RK7 -> new ReloadTimeline(NONE, 0.72, NONE);
             // Namlu kırılır, fişek girer, namlu kapanır.
-            case BT1, CT2 -> new ReloadTimeline(0.24, 0.62, 0.84);
+            // Topta: boş kovanlar dökülür, altı mermi birden girer, top kapanır.
+            case RV44 -> new ReloadTimeline(0.26, 0.62, 0.84);
+            case BT1, CT2, BL40 -> new ReloadTimeline(0.24, 0.62, 0.84);
             default -> tactical ? new ReloadTimeline(0.24, 0.66, NONE) : new ReloadTimeline(0.18, 0.52, 0.80);
         };
     }

@@ -1,0 +1,34 @@
+{
+  "parent": "barrelworks:root",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "barrelworks:gun_bt1",
+              "barrelworks:gun_ct2"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:gun_ct2"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.scrap_gun.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.scrap_gun.description"
+    }
+  },
+  "requirements": [
+    [
+      "k0"
+    ]
+  ]
+}

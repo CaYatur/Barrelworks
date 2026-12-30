@@ -4,17 +4,20 @@ import com.cayadev.barrelworks.compat.BagSlot;
 import com.cayadev.barrelworks.core.Ammo;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
@@ -26,11 +29,19 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 /** Mühimmat kutusu: dokuz göz, yalnız mermi. Elde sağ tıkla açılır; çantadayken silahlar içinden de dolar. */
-public final class AmmoBoxItem extends Item {
-    public static final int SIZE = 9;
+public class AmmoBoxItem extends Item {
+    /** Bir sıra göz. */
+    private static final int ROW = 9;
 
-    public AmmoBoxItem(Properties properties) {
+    private final int rows;
+
+    public AmmoBoxItem(int rows, Properties properties) {
         super(properties);
+        this.rows = rows;
+    }
+
+    private static int size(ItemStack box) {
+        return box.getItem() instanceof AmmoBoxItem item ? item.rows * ROW : ROW;
     }
 
     public static boolean holds(ItemStack stack) {
@@ -43,7 +54,7 @@ public final class AmmoBoxItem extends Item {
     }
 
     public static NonNullList<ItemStack> contents(ItemStack box) {
-        NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+        NonNullList<ItemStack> items = NonNullList.withSize(size(box), ItemStack.EMPTY);
         box.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(items);
         return items;
     }
@@ -64,12 +75,17 @@ public final class AmmoBoxItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (!level.isClientSide()) {
-            ItemStack box = player.getItemInHand(hand);
-            player.openMenu(new SimpleMenuProvider((id, inventory, user) -> new Menu(id, inventory, box, hand), box.getHoverName()));
-            level.playSound(null, player.blockPosition(), SoundEvents.IRON_TRAPDOOR_OPEN, player.getSoundSource(), 0.4F, 1.4F);
-        }
+        open(player, () -> player.getItemInHand(hand));
         return InteractionResult.SUCCESS;
+    }
+
+    /** @param where kutunun durduğu yer; ekran açıkken kutu oradan giderse ekran kapanır */
+    static void open(Player player, Supplier<ItemStack> where) {
+        if (!player.level().isClientSide()) {
+            ItemStack box = where.get();
+            player.openMenu(new SimpleMenuProvider((id, inventory, user) -> new Menu(id, inventory, box, where), box.getHoverName()));
+            player.level().playSound(null, player.blockPosition(), SoundEvents.IRON_TRAPDOOR_OPEN, player.getSoundSource(), 0.4F, 1.4F);
+        }
     }
 
     @Override
@@ -81,21 +97,14 @@ public final class AmmoBoxItem extends Item {
         }
     }
 
-    /** Oyunun tek sıralı sandık ekranı; gözler yalnız mermi alır, açık duran kutunun kendisi yerinden oynamaz. */
-    static final class Menu extends ChestMenu {
-        private final ItemStack box;
-        private final InteractionHand hand;
-        private final Inside inside;
+    /** Oyunun sandık ekranı; gözler yalnız mermi alır. Cephane sandığı da bunu kullanır. */
+    public static AbstractContainerMenu menu(MenuType<?> type, int id, Inventory inventory, Container inside, int rows) {
+        return new AmmoMenu(type, id, inventory, inside, rows, ItemStack.EMPTY);
+    }
 
-        Menu(int id, Inventory inventory, ItemStack box, InteractionHand hand) {
-            this(id, inventory, box, hand, new Inside(box));
-        }
-
-        private Menu(int id, Inventory inventory, ItemStack box, InteractionHand hand, Inside inside) {
-            super(MenuType.GENERIC_9x1, id, inventory, inside, 1);
-            this.box = box;
-            this.hand = hand;
-            this.inside = inside;
+    private static class AmmoMenu extends ChestMenu {
+        AmmoMenu(MenuType<?> type, int id, Inventory inventory, Container inside, int rows, ItemStack locked) {
+            super(type, id, inventory, inside, rows);
             for (int i = 0; i < slots.size(); i++) {
                 Slot old = slots.get(i);
                 Slot next = old.container == inside ? new BagSlot(inside, i, old.x, old.y, true) {
@@ -105,18 +114,36 @@ public final class AmmoBoxItem extends Item {
                     }
                 } : new BagSlot(old.container, old.getContainerSlot(), old.x, old.y, false) {
                     @Override
-                    public boolean mayPickup(net.minecraft.world.entity.player.Player player) {
-                        return getItem() != box;
+                    public boolean mayPickup(Player player) {
+                        return getItem().isEmpty() || getItem() != locked;
                     }
                 };
                 next.index = i;
                 slots.set(i, next);
             }
         }
+    }
+
+    /** Eldeki veya giyilen kutunun ekranı; açık duran kutunun kendisi yerinden oynamaz. */
+    static final class Menu extends AmmoMenu {
+        private final ItemStack box;
+        private final Supplier<ItemStack> where;
+        private final Inside inside;
+
+        Menu(int id, Inventory inventory, ItemStack box, Supplier<ItemStack> where) {
+            this(id, inventory, box, where, new Inside(box));
+        }
+
+        private Menu(int id, Inventory inventory, ItemStack box, Supplier<ItemStack> where, Inside inside) {
+            super(size(box) == ROW ? MenuType.GENERIC_9x1 : MenuType.GENERIC_9x2, id, inventory, inside, size(box) / ROW, box);
+            this.box = box;
+            this.where = where;
+            this.inside = inside;
+        }
 
         @Override
         public boolean stillValid(Player player) {
-            return player.getItemInHand(hand) == box;
+            return where.get() == box;
         }
     }
 
@@ -134,7 +161,7 @@ public final class AmmoBoxItem extends Item {
         void read() {
             ready = false;
             NonNullList<ItemStack> now = contents(box);
-            for (int i = 0; i < SIZE; i++) {
+            for (int i = 0; i < now.size(); i++) {
                 setItem(i, now.get(i));
             }
             ready = true;

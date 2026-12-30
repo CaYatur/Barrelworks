@@ -44,7 +44,7 @@ public final class Supply {
         }
     }
 
-    static boolean takeOne(Inventory inventory, Item item) {
+    public static boolean takeOne(Inventory inventory, Item item) {
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             if (inventory.getItem(i).is(item)) {
                 inventory.removeItem(i, 1);

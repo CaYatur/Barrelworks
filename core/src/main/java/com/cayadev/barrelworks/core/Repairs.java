@@ -16,4 +16,9 @@ public final class Repairs {
     public static int after(int damage, int max, int steel) {
         return steel >= steel(damage, max) ? 0 : Math.max(0, damage - max * steel / FULL);
     }
+
+    /** Onarım setinden sonra kalan yıpranma: tezgâhtan uzakta, eşyanın ömrünün üçte biri geri gelir. */
+    public static int kit(int damage, int max) {
+        return Math.max(0, damage - (int) Math.ceil(max / 3.0));
+    }
 }

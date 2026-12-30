@@ -1,0 +1,11 @@
+{
+ "variants": {
+  "axis=x": {
+   "model": "barrelworks:block/barbed_wire"
+  },
+  "axis=z": {
+   "model": "barrelworks:block/barbed_wire",
+   "y": 90
+  }
+ }
+}

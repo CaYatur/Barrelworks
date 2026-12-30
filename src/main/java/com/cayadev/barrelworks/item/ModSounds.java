@@ -26,6 +26,12 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> LT60 = sound("gun.lt60");
     public static final Supplier<SoundEvent> RK7_FIRE = sound("gun.rk7_fire");
 
+    public static final Supplier<SoundEvent> RV44 = sound("gun.rv44");
+    public static final Supplier<SoundEvent> LK30 = sound("gun.lk30");
+    public static final Supplier<SoundEvent> YS12 = sound("gun.ys12");
+    public static final Supplier<SoundEvent> FS45 = sound("gun.fs45");
+    public static final Supplier<SoundEvent> BL40_FIRE = sound("gun.bl40_fire");
+
     // Susturulmuş atışlar
     public static final Supplier<SoundEvent> SUPPRESSED_LIGHT = sound("gun.suppressed_light");
     public static final Supplier<SoundEvent> SUPPRESSED_RIFLE = sound("gun.suppressed_rifle");
@@ -49,6 +55,9 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> RELOAD = sound("gun.reload");
     public static final Supplier<SoundEvent> EMPTY = sound("gun.empty");
 
+    public static final Supplier<SoundEvent> LEVER = sound("gun.lever");
+    public static final Supplier<SoundEvent> CYLINDER_OPEN = sound("gun.cylinder_open");
+    public static final Supplier<SoundEvent> CYLINDER_CLOSE = sound("gun.cylinder_close");
     public static final Supplier<SoundEvent> SHELL_HULL = sound("gun.shell_hull");
     public static final Supplier<SoundEvent> DRAW = sound("gun.draw");
 
@@ -64,6 +73,20 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> FLASH_RING = sound("gun.flash_ring");
     public static final Supplier<SoundEvent> SMOKE_HISS = sound("gun.smoke_hiss");
     public static final Supplier<SoundEvent> MOLOTOV_SHATTER = sound("gun.molotov_shatter");
+
+    // Eşyalar ve yere konanlar
+    public static final Supplier<SoundEvent> KNIFE_BACK = sound("gun.knife_back");
+    public static final Supplier<SoundEvent> MEDKIT = sound("gun.medkit");
+    public static final Supplier<SoundEvent> ADRENALINE = sound("gun.adrenaline");
+    public static final Supplier<SoundEvent> GOGGLES_ON = sound("gun.goggles_on");
+    public static final Supplier<SoundEvent> GOGGLES_OFF = sound("gun.goggles_off");
+    public static final Supplier<SoundEvent> MINE_ARM = sound("gun.mine_arm");
+    public static final Supplier<SoundEvent> MINE_STEP = sound("gun.mine_step");
+    public static final Supplier<SoundEvent> CHARGE_BEEP = sound("gun.charge_beep");
+    public static final Supplier<SoundEvent> DETONATOR = sound("gun.detonator");
+    public static final Supplier<SoundEvent> PARACHUTE = sound("gun.parachute");
+    public static final Supplier<SoundEvent> PAINT = sound("gun.paint");
+    public static final Supplier<SoundEvent> WIRE = sound("gun.wire");
 
     // Merminin çarptığı yüzey, yanından geçen ve seken mermi
     public static final Supplier<SoundEvent> IMPACT_STONE = sound("gun.impact_stone");
@@ -112,13 +135,18 @@ public final class ModSounds {
             case RK7 -> RK7_FIRE.get();
             case BT1 -> BT1.get();
             case CT2 -> CT2.get();
+            case RV44 -> RV44.get();
+            case LK30 -> LK30.get();
+            case YS12 -> YS12.get();
+            case FS45 -> FS45.get();
+            case BL40 -> BL40_FIRE.get();
         };
     }
 
     public static SoundEvent distantOf(Gun gun) {
         return switch (gun) {
-            case NT9, HM9, VX45, BT1 -> DISTANT_LIGHT.get();
-            case TK4, KZ47, LT60 -> DISTANT_RIFLE.get();
+            case NT9, HM9, VX45, BT1, FS45, BL40 -> DISTANT_LIGHT.get();
+            case TK4, KZ47, LT60, LK30 -> DISTANT_RIFLE.get();
             default -> DISTANT_HEAVY.get();
         };
     }

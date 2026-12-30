@@ -76,9 +76,19 @@ neoForge {
     }
 }
 
+repositories {
+    // JEI'nin yalnız derlemede kullanılan arayüzü.
+    maven {
+        url = 'https://maven.blamejared.com'
+        content { includeGroup 'mezz.jei' }
+    }
+}
+
 dependencies {
     compileOnly project(':core')
     itestCompileOnly project(':core')
+    compileOnly "mezz.jei:jei-${surum.minecraft_version}-neoforge-api:${surum.jei_version}"
+    itestCompileOnly "mezz.jei:jei-${surum.minecraft_version}-neoforge-api:${surum.jei_version}"
 }
 
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
@@ -86,6 +96,7 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
             minecraft_version      : surum.minecraft_version,
             minecraft_version_range: surum.minecraft_version_range,
             neo_version            : surum.neo_version,
+            jei_version            : surum.jei_version,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,

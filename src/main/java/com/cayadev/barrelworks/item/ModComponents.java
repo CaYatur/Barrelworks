@@ -7,6 +7,7 @@ import com.cayadev.barrelworks.core.Attachment.Optic;
 import com.cayadev.barrelworks.core.Attachment.Underbarrel;
 import com.cayadev.barrelworks.core.FireMode;
 import com.cayadev.barrelworks.core.GunState;
+import com.cayadev.barrelworks.core.Paint;
 import com.cayadev.barrelworks.core.Round;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -68,6 +69,18 @@ public final class ModComponents {
     /** Silahın tam durumu: şarjör, namlu içi (+1), ateş modu ve 4 eklenti yuvası. */
     public static final Supplier<DataComponentType<GunState>> GUN_STATE = TYPES.registerComponentType("gun_state",
             builder -> builder.persistent(GUN_STATE_CODEC).networkSynchronized(GUN_STATE_STREAM));
+
+    /** Silahın boyası; boyasızda yoktur. Eşya modeli dokusunu buna göre seçer. */
+    public static final Supplier<DataComponentType<Paint>> PAINT = TYPES.registerComponentType("paint",
+            builder -> builder.persistent(Codec.STRING.xmap(Paint::parse, Paint::key)).networkSynchronized(ByteBufCodecs.STRING_UTF8.map(Paint::parse, Paint::key).cast()));
+
+    /** Gözlük açık, paraşüt açık. */
+    public static final Supplier<DataComponentType<Boolean>> ON = TYPES.registerComponentType("on",
+            builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL.cast()));
+
+    /** Gözlüğün kalan pili, saniye. */
+    public static final Supplier<DataComponentType<Integer>> CHARGE = TYPES.registerComponentType("charge",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT.cast()));
 
     private ModComponents() {
     }

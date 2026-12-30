@@ -1,0 +1,31 @@
+{
+  "parent": "barrelworks:tier_two",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:night_goggles"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:night_goggles"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.goggles.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.goggles.description"
+    }
+  },
+  "requirements": [
+    [
+      "k0"
+    ]
+  ]
+}

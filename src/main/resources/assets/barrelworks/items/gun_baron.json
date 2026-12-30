@@ -1,1 +1,55 @@
-{"model": {"type": "minecraft:model", "model": "barrelworks:item/gun_baron"}}
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:component",
+  "component": "barrelworks:paint",
+  "cases": [
+   {
+    "when": "desert",
+    "model": {
+     "type": "minecraft:model",
+     "model": "barrelworks:item/gun_baron_desert"
+    }
+   },
+   {
+    "when": "forest",
+    "model": {
+     "type": "minecraft:model",
+     "model": "barrelworks:item/gun_baron_forest"
+    }
+   },
+   {
+    "when": "snow",
+    "model": {
+     "type": "minecraft:model",
+     "model": "barrelworks:item/gun_baron_snow"
+    }
+   },
+   {
+    "when": "city",
+    "model": {
+     "type": "minecraft:model",
+     "model": "barrelworks:item/gun_baron_city"
+    }
+   },
+   {
+    "when": "ember",
+    "model": {
+     "type": "minecraft:model",
+     "model": "barrelworks:item/gun_baron_ember"
+    }
+   },
+   {
+    "when": "gold",
+    "model": {
+     "type": "minecraft:model",
+     "model": "barrelworks:item/gun_baron_gold"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "barrelworks:item/gun_baron"
+  }
+ }
+}

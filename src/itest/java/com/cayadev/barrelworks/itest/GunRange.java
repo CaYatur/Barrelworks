@@ -584,7 +584,7 @@ final class GunRange {
         }
         d.run(() -> {
             full(b.player);
-            RocketEntity.spawn(level(), a.player).discard();
+            RocketEntity.spawn(level(), a.player, Gun.RK7).discard();
         });
     }
 

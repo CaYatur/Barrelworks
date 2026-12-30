@@ -48,7 +48,7 @@ public record GunState(
                 gun.chamberable(),
                 gun.defaultFireMode(),
                 gun.defaultOptic(),
-                Muzzle.NONE,
+                gun.quiet() ? Muzzle.SUPPRESSOR : Muzzle.NONE,
                 Mag.STANDARD,
                 Underbarrel.NONE,
                 Round.BALL,
@@ -61,6 +61,12 @@ public record GunState(
     /** Tezgâhtan çıkan silah boştur. */
     public static GunState emptyFor(Gun gun) {
         return defaultFor(gun).withAmmo(0, false);
+    }
+
+    /** Silaha uymayan parçayı düşürür; susturucusu gövdede olan silah her zaman susturuculudur. */
+    public GunState fitted(Gun gun) {
+        Muzzle right = gun.quiet() ? Muzzle.SUPPRESSOR : gun.supportsMuzzle(muzzle) ? muzzle : Muzzle.NONE;
+        return right == muzzle ? this : withMuzzle(right);
     }
 
     private GunState with(int loaded, boolean chambered, FireMode fireMode, Optic optic, Muzzle muzzle, Mag mag, Underbarrel underbarrel) {

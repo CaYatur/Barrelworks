@@ -1,0 +1,47 @@
+{
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "barrelworks:gun_bt1",
+              "barrelworks:gun_ct2"
+            ]
+          }
+        ]
+      }
+    },
+    "k1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:gunpowder"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:gun_bt1"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.root.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.root.description"
+    },
+    "background": "minecraft:gui/advancements/backgrounds/stone",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "k0",
+      "k1"
+    ]
+  ]
+}

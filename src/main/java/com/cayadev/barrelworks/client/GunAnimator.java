@@ -9,9 +9,11 @@ import com.cayadev.barrelworks.core.FireMode;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.GunState;
 import com.cayadev.barrelworks.core.RecoilPattern;
+import com.cayadev.barrelworks.core.ReloadTimeline;
 import com.cayadev.barrelworks.core.SpreadModel;
 import com.cayadev.barrelworks.gun.GunItem;
 import com.cayadev.barrelworks.gun.Rest;
+import com.cayadev.barrelworks.item.AmmoVestItem;
 import com.cayadev.barrelworks.item.ModSounds;
 import com.cayadev.barrelworks.net.ActionPayload;
 import com.cayadev.barrelworks.net.GunPayload;
@@ -104,6 +106,8 @@ public final class GunAnimator {
     private static double shellAt;
     private static double shellHold;
     private static boolean reloadEnding;
+    /** Toplu tabancanın topundan dökülecek boş kovanlar. */
+    private static int spentCases;
 
     private static final Spring KICK_BACK = new Spring(430, 30);
     private static final Spring KICK_PITCH = new Spring(320, 24);
@@ -259,9 +263,10 @@ public final class GunAnimator {
             shellAt = now;
             reloadEnding = false;
             inspectAt = -999;
+            spentCases = held.isRevolver() ? Math.max(0, state.effectiveClip(held) - state.totalRounds()) : 0;
             reloadTicks = held.shellByShell()
-                    ? Math.max(1, state.effectiveClip(held) - state.loaded()) * (double) state.effectiveShellTicks(held)
-                    : state.effectiveReloadTicks(held, tactical);
+                    ? Math.max(1, state.effectiveClip(held) - state.loaded()) * (double) AmmoVestItem.quick(player, state.effectiveShellTicks(held))
+                    : AmmoVestItem.quick(player, state.effectiveReloadTicks(held, tactical));
         } else if (next.reload() < 0 && before.reload() >= 0) {
             if (held.shellByShell()) {
                 reloadAt = -1;
@@ -549,6 +554,11 @@ public final class GunAnimator {
             case KX338 -> new double[] {.062, 6.0, 2.8};
             case LT60 -> new double[] {.020, 1.3, 1.5};
             case RK7 -> new double[] {.070, 5.0, 3.0};
+            case RV44 -> new double[] {.036, 9.6, 3.0};
+            case LK30 -> new double[] {.044, 5.2, 2.4};
+            case YS12 -> new double[] {.050, 5.8, 2.8};
+            case FS45 -> new double[] {.013, 1.0, 1.0};
+            case BL40 -> new double[] {.060, 6.4, 3.0};
             case BT1 -> new double[] {.036, 8.4, 3.4};
             case CT2 -> new double[] {.066, 8.6, 3.4};
         };
@@ -559,7 +569,7 @@ public final class GunAnimator {
         KICK_ROLL.kick(-side * kick[2] * (1 - eased * .45));
         CAMERA_ROLL.kick(side * Math.min(1.1, .10 + kick[0] * 14) * (.7 + player.getRandom().nextDouble() * .5));
 
-        if (gun.isBoltAction() || gun.isPumpAction()) {
+        if (gun.handCycled()) {
             startCycle(rate);
         } else {
             GunFx.ejectOwn(player, gun);
@@ -579,6 +589,11 @@ public final class GunAnimator {
 
     /** Pompa ve sürgü sesleri ile kovan, elin hareketiyle aynı anda. */
     private static void cycle(LocalPlayer player, Gun gun) {
+        if (spentCases > 0 && reloadAt >= 0 && reloadProgress() > ReloadTimeline.of(gun, tactical).out()) {
+            for (; spentCases > 0; spentCases--) {
+                GunFx.dropCase(player);
+            }
+        }
         float t = cycleProgress();
         if (t < 0) {
             return;
@@ -589,6 +604,15 @@ public final class GunAnimator {
                 GunFx.local(player, ModSounds.SHOTGUN_PUMP.get(), .85F, 1F);
             }
             if (cycleStage == 1 && t > .43F) {
+                cycleStage = 3;
+                GunFx.ejectOwn(player, gun);
+            }
+        } else if (gun.isLeverAction()) {
+            if (cycleStage == 0 && t > .08F) {
+                cycleStage = 1;
+                GunFx.local(player, ModSounds.LEVER.get(), .85F, 1F);
+            }
+            if (cycleStage == 1 && t > .36F) {
                 cycleStage = 3;
                 GunFx.ejectOwn(player, gun);
             }
@@ -738,6 +762,10 @@ public final class GunAnimator {
 
     // --- Çizim
 
+    private static LocalPlayer player() {
+        return Minecraft.getInstance().player;
+    }
+
     static GunPose.View view(Gun gun, GunState state) {
         GunPose.View v = new GunPose.View();
         v.gun = gun;
@@ -766,6 +794,8 @@ public final class GunAnimator {
         v.action = since < 0 || since > span ? 0 : (float) (since < span * .3 ? since / (span * .3) : 1 - (since - span * .3) / (span * .7));
         v.flash = (float) Math.max(0, 1 - since / (gun.isLauncher() ? .10 : .055));
         v.flashSpin = flashSpin;
+        v.spin = (float) Math.clamp(since / .14, 0, 1);
+        v.paint = GunItem.paint(player().getMainHandItem());
         v.trigger = attackWasDown ? 1 : 0;
         v.cycle = cycleProgress();
         if (reloadAt >= 0 && !gun.shellByShell()) {
@@ -774,7 +804,7 @@ public final class GunAnimator {
         }
         v.tactical = tactical;
         v.shellHold = (float) shellHold;
-        double shell = (now - shellAt) / Math.max(1, state.effectiveShellTicks(gun));
+        double shell = (now - shellAt) / Math.max(1, AmmoVestItem.quick(player(), state.effectiveShellTicks(gun)));
         v.shell = (float) (shell - Math.floor(shell));
         v.rounds = rounds(state);
         v.empty = v.rounds <= 0;

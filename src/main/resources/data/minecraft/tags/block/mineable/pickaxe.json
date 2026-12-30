@@ -1,6 +1,7 @@
 {
   "values": [
     "barrelworks:gun_bench",
-    "barrelworks:sentry_turret"
+    "barrelworks:sentry_turret",
+    "barrelworks:barbed_wire"
   ]
 }

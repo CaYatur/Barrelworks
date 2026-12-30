@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "barrelworks:block/ammo_crate"
+  },
+  "facing=east": {
+   "model": "barrelworks:block/ammo_crate",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "barrelworks:block/ammo_crate",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "barrelworks:block/ammo_crate",
+   "y": 270
+  }
+ }
+}

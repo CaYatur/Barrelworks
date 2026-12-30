@@ -2,7 +2,7 @@ package com.cayadev.barrelworks.core;
 
 import java.util.Locale;
 
-/** Mermi çeşidi. Yalnız beş tüfek ve tabanca mermisinin çeşidi vardır; av fişeği ve roket tek türdür, bkz. {@link Ammo#varied()}. */
+/** Mermi çeşidi. Yalnız beş tüfek ve tabanca mermisinin çeşidi vardır; av fişeği, roket ve 40 mm tek türdür, bkz. {@link Ammo#varied()}. */
 public enum Round {
     /** Sıradan mermi. */
     BALL("", 1.00, 0, 1.00, 1.0),

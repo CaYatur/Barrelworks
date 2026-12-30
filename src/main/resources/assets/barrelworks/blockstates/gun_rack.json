@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "barrelworks:block/gun_rack"
+  },
+  "facing=east": {
+   "model": "barrelworks:block/gun_rack",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "barrelworks:block/gun_rack",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "barrelworks:block/gun_rack",
+   "y": 270
+  }
+ }
+}

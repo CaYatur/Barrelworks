@@ -1,0 +1,36 @@
+{
+  "parent": "barrelworks:steel",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "barrelworks:ballistic_helmet_1",
+              "barrelworks:ballistic_chestplate_1",
+              "barrelworks:ballistic_leggings_1",
+              "barrelworks:ballistic_boots_1"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:ballistic_chestplate_1"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.armor.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.armor.description"
+    }
+  },
+  "requirements": [
+    [
+      "k0"
+    ]
+  ]
+}

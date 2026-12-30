@@ -1,5 +1,7 @@
 {
   "values": [
-    "barrelworks:range_board"
+    "barrelworks:range_board",
+    "barrelworks:gun_rack",
+    "barrelworks:ammo_crate"
   ]
 }

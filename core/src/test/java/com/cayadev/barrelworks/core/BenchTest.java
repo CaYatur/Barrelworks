@@ -33,6 +33,11 @@ final class BenchTest {
         plan.put(Gun.KX338, new int[] {3, 4, 2, 10, 6, 2});
         plan.put(Gun.LT60, new int[] {3, 3, 3, 13, 4, 2});
         plan.put(Gun.RK7, new int[] {3, 3, 2, 11, 0, 2});
+        plan.put(Gun.RV44, new int[] {1, 1, 1, 4, 0, 0});
+        plan.put(Gun.LK30, new int[] {1, 2, 1, 4, 0, 0});
+        plan.put(Gun.YS12, new int[] {3, 2, 3, 10, 3, 1});
+        plan.put(Gun.FS45, new int[] {3, 2, 2, 9, 3, 1});
+        plan.put(Gun.BL40, new int[] {3, 2, 1, 8, 0, 1});
         plan.forEach((gun, want) -> {
             Recipe recipe = Bench.get("gun_" + gun.key());
             assertNotNull(recipe, gun.name());

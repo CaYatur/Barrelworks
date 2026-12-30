@@ -18,6 +18,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<RocketEntity>> RK7_ROCKET = TYPES.registerEntityType("rk7_rocket", RocketEntity::new, MobCategory.MISC,
             builder -> builder.sized(0.35F, 0.35F).clientTrackingRange(96).updateInterval(1));
 
+    /** BL-40'ın attığı bomba. */
+    public static final DeferredHolder<EntityType<?>, EntityType<RocketEntity>> BL40_GRENADE = TYPES.registerEntityType("bl40_grenade", RocketEntity::new, MobCategory.MISC,
+            builder -> builder.sized(0.25F, 0.25F).clientTrackingRange(96).updateInterval(1));
+
     /** Oyuncuyla aynı boyda. */
     public static final DeferredHolder<EntityType<?>, EntityType<TargetDummyEntity>> TARGET_DUMMY = TYPES.registerEntityType("target_dummy", TargetDummyEntity::new, MobCategory.MISC,
             builder -> builder.sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(96).updateInterval(4));

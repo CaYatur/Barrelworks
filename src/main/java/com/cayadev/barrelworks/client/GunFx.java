@@ -81,7 +81,7 @@ public final class GunFx {
 
     static void ownShot(LocalPlayer player, Gun gun, GunState state, boolean tail) {
         RandomSource random = player.getRandom();
-        boolean quiet = state.suppressed() && gun.supportsSuppressor();
+        boolean quiet = state.suppressed() && (gun.supportsSuppressor() || gun.quiet());
         local(player, ModSounds.of(gun, quiet), quiet ? .75F : 1F, .97F + random.nextFloat() * .06F);
         if (tail && !quiet) {
             tail(player, gun);
@@ -92,7 +92,7 @@ public final class GunFx {
         for (int i = 0; i < puffs; i++) {
             add(ModParticles.GUN_SMOKE.get(), muzzle.add(look.scale(i * .12)), look.scale(.05 + random.nextDouble() * .08).add(jitter(random, .012)));
         }
-        if (gun.isLauncher()) {
+        if (gun == Gun.RK7) {
             // Arkadan çıkan geri püskürtme
             Vec3 back = player.getEyePosition().subtract(look.scale(.9));
             for (int i = 0; i < 14; i++) {
@@ -137,7 +137,7 @@ public final class GunFx {
     /** Kovanı ekrandaki kovan atma deliğinden sağa savurur. */
     static void ejectOwn(LocalPlayer player, Gun gun) {
         // Kırma silahın kovanı doldururken çıkar.
-        if (gun.isLauncher() || gun.breakAction()) {
+        if (gun.isLauncher() || gun.breakAction() || gun.isRevolver()) {
             return;
         }
         RandomSource random = player.getRandom();
@@ -149,6 +149,13 @@ public final class GunFx {
         Vec3 speed = right.scale(.13 + random.nextDouble() * .06).add(up.scale(.10 + random.nextDouble() * .06))
                 .add(look.scale(-.02 + random.nextDouble() * .04)).add(player.getDeltaMovement().multiply(1, 0, 1));
         add(casing(gun), at, speed);
+    }
+
+    /** Açılan toptan düşen boş kovan. */
+    static void dropCase(LocalPlayer player) {
+        RandomSource random = player.getRandom();
+        Vec3 at = player.getEyePosition().add(look(player).scale(.45)).add(right(player).scale(-.05 + random.nextDouble() * .1)).add(0, -.22, 0);
+        add(ModParticles.SHELL_CASING.get(), at, new Vec3(random.nextGaussian() * .02, -.02, random.nextGaussian() * .02).add(player.getDeltaMovement().multiply(1, 0, 1)));
     }
 
     private static ParticleOptions casing(Gun gun) {
@@ -205,7 +212,7 @@ public final class GunFx {
         if (distance < 40) {
             Vec3 dir = way.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : way.normalize();
             add(ModParticles.GUN_SMOKE.get(), from, dir.scale(.08).add(jitter(random, .01)));
-            if (!gun.isLauncher() && !gun.breakAction()) {
+            if (!gun.isLauncher() && !gun.breakAction() && !gun.isRevolver()) {
                 Vec3 side = dir.cross(new Vec3(0, 1, 0));
                 side = side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side.normalize();
                 add(casing(gun), from.subtract(dir.scale(.45)).add(side.scale(.12)),

@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 14
+  },
+  "gives": {
+    "id": "barrelworks:attach_scope_4x",
+    "count": 1
+  },
+  "max_uses": 3,
+  "reputation_discount": 0.05,
+  "xp": 30
+}

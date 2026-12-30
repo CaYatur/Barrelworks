@@ -1,0 +1,31 @@
+{
+  "parent": "barrelworks:bench",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:steel"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:steel"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.steel.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.steel.description"
+    }
+  },
+  "requirements": [
+    [
+      "k0"
+    ]
+  ]
+}

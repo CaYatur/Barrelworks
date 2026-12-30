@@ -6,6 +6,7 @@ import com.cayadev.barrelworks.entity.ModEntities;
 import com.cayadev.barrelworks.gun.ArmedPillagers;
 import com.cayadev.barrelworks.gun.Guns;
 import com.cayadev.barrelworks.gun.Smoke;
+import com.cayadev.barrelworks.item.Gear;
 import com.cayadev.barrelworks.item.ModComponents;
 import com.cayadev.barrelworks.item.ModItems;
 import com.cayadev.barrelworks.item.ModParticles;
@@ -13,6 +14,7 @@ import com.cayadev.barrelworks.item.ModSounds;
 import com.cayadev.barrelworks.item.ModTabs;
 import com.cayadev.barrelworks.net.ModPayloads;
 import com.cayadev.barrelworks.world.GunLoot;
+import com.cayadev.barrelworks.world.Gunsmith;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
@@ -38,6 +40,8 @@ public final class Barrelworks {
         ModTabs.TABS.register(modBus);
         ModEntities.TYPES.register(modBus);
         GunLoot.TYPES.register(modBus);
+        Gunsmith.PLACES.register(modBus);
+        Gunsmith.JOBS.register(modBus);
         modBus.addListener(ModEntities::attributes);
         modBus.addListener(ModPayloads::register);
         container.registerConfig(ModConfig.Type.SYNCED, BarrelworksConfig.SERVER);
@@ -45,6 +49,7 @@ public final class Barrelworks {
         NeoForge.EVENT_BUS.register(Guns.class);
         NeoForge.EVENT_BUS.register(ArmedPillagers.class);
         NeoForge.EVENT_BUS.register(Smoke.class);
+        NeoForge.EVENT_BUS.register(Gear.class);
     }
 
     public static Identifier id(String path) {

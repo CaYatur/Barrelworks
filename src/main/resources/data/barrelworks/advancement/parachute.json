@@ -1,0 +1,31 @@
+{
+  "parent": "barrelworks:bench",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:parachute"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:parachute"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.parachute.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.parachute.description"
+    }
+  },
+  "requirements": [
+    [
+      "k0"
+    ]
+  ]
+}

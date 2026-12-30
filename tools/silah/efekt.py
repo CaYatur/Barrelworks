@@ -101,6 +101,24 @@ def durbun(ad, buyut, renk=(12, 13, 15), orta=(255, 44, 36)):
     kaydet(os.path.join(FX, ad), rgb, a)
 
 
+def el_durbunu():
+    """El dürbünü: iki merceğin birleşen görüntüsü ve uzaklık çizelgesi."""
+    n, m = 768, 512
+    X, Y = np.meshgrid((np.arange(n) + .5) - n / 2, (np.arange(m) + .5) - m / 2)
+    r = m / 2 * .97
+    R = np.minimum(np.hypot(X - 118, Y), np.hypot(X + 118, Y)) / r
+    a = np.clip((R - .975) / .02, 0, 1)
+    a = np.maximum(a, np.clip((R - .80) / .18, 0, 1) ** 2.4 * .85)
+    rgb = np.zeros((m, n, 3))
+    AX, AY = np.abs(X), np.abs(Y)
+    c = ((AY < 1) & (AX > 9) & (AX < 150)) | ((AX < 1) & (AY > 9) & (AY < 60))
+    for k in range(1, 6):
+        c |= (np.abs(AX - k * 28) < 1) & (AY < (9 if k % 2 == 0 else 5))
+    a = np.where(c, .9, a)
+    rgb[c] = (255, 84, 66)
+    kaydet(os.path.join(FX, 'binoculars.png'), rgb, a)
+
+
 def kovan(ad, govde, dip, uzun):
     im = np.zeros((8, 8, 4))
     y0, y1 = 3, 5
@@ -229,6 +247,7 @@ def mermi_izleri():
 def main():
     sis()
     mermi_izleri()
+    el_durbunu()
     durbun('scope_4x.png', 4)
     durbun('scope_8x.png', 8)
     durbun('scope_night.png', 4, (4, 26, 8), (255, 60, 40))

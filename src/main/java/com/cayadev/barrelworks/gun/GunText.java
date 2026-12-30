@@ -51,7 +51,7 @@ public final class GunText {
                 new ItemStack(ModItems.ammo(gun.ammo(), state.round())).getHoverName(),
                 Component.translatable("barrelworks.firemode." + state.fireMode().key())).withStyle(ChatFormatting.GRAY));
         if (gun.isLauncher()) {
-            lines.add(Component.translatable("barrelworks.dmg.rocket", number(DamageTable.ROCKET), number(DamageTable.ROCKET_REACH)).withStyle(ChatFormatting.GOLD));
+            lines.add(Component.translatable(gun.ammo() == com.cayadev.barrelworks.core.Ammo.GRENADE ? "barrelworks.dmg.grenade" : "barrelworks.dmg.rocket", number(DamageTable.blast(gun.ammo())), number(DamageTable.reach(gun.ammo()))).withStyle(ChatFormatting.GOLD));
         } else {
             lines.add(Component.translatable("barrelworks.dmg.tip.damage", damage(gun, HitZone.BODY), damage(gun, HitZone.HEAD), damage(gun, HitZone.LIMB)).withStyle(ChatFormatting.RED));
             lines.add(distance(gun).copy().withStyle(ChatFormatting.DARK_GRAY));

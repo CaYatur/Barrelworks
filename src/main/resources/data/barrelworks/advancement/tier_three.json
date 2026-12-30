@@ -1,0 +1,40 @@
+{
+  "parent": "barrelworks:tier_two",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "barrelworks:gun_dm14",
+              "barrelworks:gun_kx338",
+              "barrelworks:gun_lt60",
+              "barrelworks:gun_ys12",
+              "barrelworks:gun_fs45",
+              "barrelworks:gun_bl40",
+              "barrelworks:gun_rk7"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:gun_kx338"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.tier_three.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.tier_three.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "k0"
+    ]
+  ]
+}

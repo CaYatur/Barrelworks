@@ -6,6 +6,7 @@ import com.cayadev.barrelworks.core.Attachment;
 import com.cayadev.barrelworks.core.BallisticSet;
 import com.cayadev.barrelworks.core.Bomb;
 import com.cayadev.barrelworks.core.Gun;
+import com.cayadev.barrelworks.core.Paint;
 import com.cayadev.barrelworks.core.Round;
 import com.cayadev.barrelworks.gun.BombItem;
 import com.cayadev.barrelworks.gun.GunItem;
@@ -14,14 +15,24 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Silahlar, mermiler, parçalar, eklentiler ve hedef kuklası. */
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Barrelworks.ID);
+    private static final TagKey<Item> STEELS = TagKey.create(Registries.ITEM, Barrelworks.id("repairs_ballistic"));
 
     private static final Map<Gun, DeferredItem<GunItem>> GUNS = guns();
     /** Kimliğine göre bütün mermiler, çeşitleriyle. */
@@ -29,7 +40,7 @@ public final class ModItems {
 
     /** Boş kovan: tezgâhta bakıra döner. */
     public static final DeferredItem<Item> CASING = ITEMS.registerItem("casing", Item::new);
-    public static final DeferredItem<AmmoBoxItem> AMMO_BOX = ITEMS.registerItem("ammo_box", properties -> new AmmoBoxItem(properties.stacksTo(1)));
+    public static final DeferredItem<AmmoBoxItem> AMMO_BOX = ITEMS.registerItem("ammo_box", properties -> new AmmoBoxItem(1, properties.stacksTo(1)));
 
     public static final DeferredItem<Item> STEEL = ITEMS.registerItem("steel", Item::new);
     public static final DeferredItem<Item> GUN_BARREL = ITEMS.registerItem("gun_barrel", Item::new);
@@ -48,6 +59,24 @@ public final class ModItems {
     public static final DeferredItem<TargetDummyItem> TARGET_DUMMY = ITEMS.registerItem("target_dummy",
             properties -> new TargetDummyItem(properties.stacksTo(16)));
 
+    public static final DeferredItem<KnifeItem> COMBAT_KNIFE = ITEMS.registerItem("combat_knife", KnifeItem::new);
+    public static final DeferredItem<MedicineItem> MEDKIT = ITEMS.registerItem("medkit", properties -> new MedicineItem(MedicineItem.Kind.MEDKIT, properties.stacksTo(4)));
+    public static final DeferredItem<MedicineItem> ADRENALINE = ITEMS.registerItem("adrenaline", properties -> new MedicineItem(MedicineItem.Kind.ADRENALINE, properties.stacksTo(8)));
+    public static final DeferredItem<RepairKitItem> REPAIR_KIT = ITEMS.registerItem("repair_kit", properties -> new RepairKitItem(properties.stacksTo(8)));
+    public static final DeferredItem<BinocularsItem> BINOCULARS = ITEMS.registerItem("binoculars", properties -> new BinocularsItem(properties.stacksTo(1)));
+
+    public static final DeferredItem<GearItem> NIGHT_GOGGLES = ITEMS.registerItem("night_goggles", properties -> new GearItem(EquipmentSlot.HEAD, "night_goggles", true, properties.stacksTo(1)));
+    public static final DeferredItem<GearItem> GAS_MASK = ITEMS.registerItem("gas_mask", properties -> new GearItem(EquipmentSlot.HEAD, "gas_mask", false, properties.durability(240).repairable(STEELS)));
+    public static final DeferredItem<GearItem> PARACHUTE = ITEMS.registerItem("parachute", properties -> new GearItem(EquipmentSlot.CHEST, "parachute", false, properties.durability(40).repairable(ItemTags.WOOL)));
+    public static final DeferredItem<AmmoVestItem> AMMO_VEST = ITEMS.registerItem("ammo_vest", properties -> new AmmoVestItem(properties.stacksTo(1)));
+    /** Başlık, ceket, pantolon. Zırh puanı deri kadardır. */
+    public static final List<DeferredItem<Item>> CAMO = List.of(camo("camo_hood", ArmorType.HELMET), camo("camo_jacket", ArmorType.CHESTPLATE), camo("camo_trousers", ArmorType.LEGGINGS));
+
+    /** Boya kutuları ve boya sökücü. */
+    private static final Map<Paint, DeferredItem<PaintCanItem>> PAINTS = paints();
+    public static final DeferredItem<DetonatorItem> DETONATOR = ITEMS.registerItem("detonator", properties -> new DetonatorItem(properties.stacksTo(1)));
+    public static final DeferredItem<GuideItem> FIELD_GUIDE = ITEMS.registerItem("field_guide", properties -> new GuideItem(properties.stacksTo(1)));
+
     private ModItems() {
     }
 
@@ -57,6 +86,24 @@ public final class ModItems {
             guns.put(gun, ITEMS.registerItem("gun_" + gun.key(), properties -> new GunItem(gun, properties.stacksTo(1))));
         }
         return guns;
+    }
+
+    private static DeferredItem<Item> camo(String name, ArmorType type) {
+        Map<ArmorType, Integer> defense = Map.of(ArmorType.HELMET, 1, ArmorType.CHESTPLATE, 3, ArmorType.LEGGINGS, 2, ArmorType.BOOTS, 1, ArmorType.BODY, 0);
+        ArmorMaterial material = new ArmorMaterial(12, defense, 15, SoundEvents.ARMOR_EQUIP_LEATHER, 0, 0, ItemTags.LEAVES, ResourceKey.create(EquipmentAssets.ROOT_ID, Barrelworks.id("camo")));
+        return ITEMS.registerItem(name, properties -> new Item(properties.humanoidArmor(material, type)));
+    }
+
+    private static Map<Paint, DeferredItem<PaintCanItem>> paints() {
+        Map<Paint, DeferredItem<PaintCanItem>> all = new EnumMap<>(Paint.class);
+        for (Paint paint : Paint.values()) {
+            all.put(paint, ITEMS.registerItem(paint.can(), properties -> new PaintCanItem(paint, properties.durability(PaintCanItem.COATS))));
+        }
+        return all;
+    }
+
+    public static PaintCanItem paint(Paint paint) {
+        return PAINTS.get(paint).get();
     }
 
     private static Map<Bomb, DeferredItem<BombItem>> bombs() {

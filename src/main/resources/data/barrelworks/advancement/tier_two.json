@@ -1,0 +1,37 @@
+{
+  "parent": "barrelworks:first_gun",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "barrelworks:gun_hm9",
+              "barrelworks:gun_vx45",
+              "barrelworks:gun_baron",
+              "barrelworks:gun_tk4",
+              "barrelworks:gun_kz47"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:gun_tk4"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.tier_two.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.tier_two.description"
+    }
+  },
+  "requirements": [
+    [
+      "k0"
+    ]
+  ]
+}

@@ -1,5 +1,6 @@
 package com.cayadev.barrelworks.client;
 
+import com.cayadev.barrelworks.core.Ammo;
 import com.cayadev.barrelworks.core.Attachment.Mag;
 import com.cayadev.barrelworks.core.Attachment.Muzzle;
 import com.cayadev.barrelworks.core.Attachment.Optic;
@@ -40,8 +41,8 @@ final class GunSheet {
         g.text(font, GunUi.tr("barrelworks.sheet.damage"), x, y, GunUi.ACCENT, false);
         y += 11;
         if (gun.isLauncher()) {
-            g.text(font, GunUi.tr("barrelworks.sheet.rocket", GunText.number(DamageTable.ROCKET)), x, y, GunUi.TEXT, false);
-            g.text(font, GunUi.tr("barrelworks.sheet.rocket_reach", GunText.number(DamageTable.ROCKET_REACH)), x, y + 10, GunUi.DIM, false);
+            g.text(font, GunUi.tr(gun.ammo() == Ammo.GRENADE ? "barrelworks.sheet.grenade" : "barrelworks.sheet.rocket", GunText.number(DamageTable.blast(gun.ammo()))), x, y, GunUi.TEXT, false);
+            g.text(font, GunUi.tr("barrelworks.sheet.rocket_reach", GunText.number(DamageTable.reach(gun.ammo()))), x, y + 10, GunUi.DIM, false);
             return y + 22;
         }
         int second = x + w * 36 / 100;
@@ -138,13 +139,13 @@ final class GunSheet {
         n = 0;
         for (Muzzle muzzle : Muzzle.values()) {
             cells.add(new Cell(1, muzzle.ordinal(), x + n++ * (each + 2), top + 10, each, CELL, GunUi.tr("barrelworks.attach.muzzle." + muzzle.key()),
-                    gun.takesParts() && (muzzle != Muzzle.SUPPRESSOR || gun.supportsSuppressor()), has.test(muzzle.key()), st.muzzle() == muzzle, st.withMuzzle(muzzle)));
+                    gun.supportsMuzzle(muzzle), has.test(muzzle.key()), st.muzzle() == muzzle, st.withMuzzle(muzzle)));
         }
         top += 10 + CELL + 2 + gap;
         n = 0;
         for (Mag mag : Mag.values()) {
             cells.add(new Cell(2, mag.ordinal(), x + n++ * (each + 2), top + 10, each, CELL, GunUi.tr("barrelworks.attach.mag." + mag.key()),
-                    gun.takesParts(), has.test(mag.key()), st.mag() == mag, st.withMag(gun, mag)));
+                    gun.supportsMag(mag), has.test(mag.key()), st.mag() == mag, st.withMag(gun, mag)));
         }
         top += 10 + CELL + 2 + gap;
         n = 0;

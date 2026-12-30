@@ -1,0 +1,47 @@
+{
+  "parent": "barrelworks:tier_two",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "barrelworks:ammo_9mm_ap",
+              "barrelworks:ammo_9mm_hollow",
+              "barrelworks:ammo_9mm_tracer",
+              "barrelworks:ammo_heavy_ap",
+              "barrelworks:ammo_heavy_hollow",
+              "barrelworks:ammo_heavy_tracer",
+              "barrelworks:ammo_556_ap",
+              "barrelworks:ammo_556_hollow",
+              "barrelworks:ammo_556_tracer",
+              "barrelworks:ammo_762_ap",
+              "barrelworks:ammo_762_hollow",
+              "barrelworks:ammo_762_tracer",
+              "barrelworks:ammo_338_ap",
+              "barrelworks:ammo_338_hollow",
+              "barrelworks:ammo_338_tracer"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:ammo_556_ap"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.special_rounds.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.special_rounds.description"
+    }
+  },
+  "requirements": [
+    [
+      "k0"
+    ]
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "parent": "barrelworks:first_gun",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "barrelworks:attach_red_dot",
+              "barrelworks:attach_holo",
+              "barrelworks:attach_scope_2x",
+              "barrelworks:attach_scope_4x",
+              "barrelworks:attach_scope_8x",
+              "barrelworks:attach_night_scope",
+              "barrelworks:attach_thermal_scope",
+              "barrelworks:attach_suppressor",
+              "barrelworks:attach_compensator",
+              "barrelworks:attach_extended",
+              "barrelworks:attach_quick_draw",
+              "barrelworks:attach_vertical_grip",
+              "barrelworks:attach_laser_sight"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:attach_red_dot"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.attachment.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.attachment.description"
+    }
+  },
+  "requirements": [
+    [
+      "k0"
+    ]
+  ]
+}

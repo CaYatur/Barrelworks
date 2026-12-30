@@ -1,0 +1,227 @@
+{
+  "parent": "barrelworks:tier_three",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_nt9"
+          }
+        ]
+      }
+    },
+    "k1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_baron"
+          }
+        ]
+      }
+    },
+    "k2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_hm9"
+          }
+        ]
+      }
+    },
+    "k3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_vx45"
+          }
+        ]
+      }
+    },
+    "k4": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_tk4"
+          }
+        ]
+      }
+    },
+    "k5": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_kz47"
+          }
+        ]
+      }
+    },
+    "k6": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_pg12"
+          }
+        ]
+      }
+    },
+    "k7": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_dm14"
+          }
+        ]
+      }
+    },
+    "k8": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_kx338"
+          }
+        ]
+      }
+    },
+    "k9": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_lt60"
+          }
+        ]
+      }
+    },
+    "k10": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_rk7"
+          }
+        ]
+      }
+    },
+    "k11": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_rv44"
+          }
+        ]
+      }
+    },
+    "k12": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_lk30"
+          }
+        ]
+      }
+    },
+    "k13": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_ys12"
+          }
+        ]
+      }
+    },
+    "k14": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_fs45"
+          }
+        ]
+      }
+    },
+    "k15": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:gun_bl40"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:gun_lt60"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.collector.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.collector.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "k0"
+    ],
+    [
+      "k1"
+    ],
+    [
+      "k2"
+    ],
+    [
+      "k3"
+    ],
+    [
+      "k4"
+    ],
+    [
+      "k5"
+    ],
+    [
+      "k6"
+    ],
+    [
+      "k7"
+    ],
+    [
+      "k8"
+    ],
+    [
+      "k9"
+    ],
+    [
+      "k10"
+    ],
+    [
+      "k11"
+    ],
+    [
+      "k12"
+    ],
+    [
+      "k13"
+    ],
+    [
+      "k14"
+    ],
+    [
+      "k15"
+    ]
+  ]
+}

@@ -83,6 +83,10 @@ public final class ClientItest {
             new FeatureShots(this).run();
             return;
         }
+        if (System.getProperty("barrelworks.part", "").equals("saha")) {
+            new FieldShots(this).run();
+            return;
+        }
         if (System.getProperty("barrelworks.part", "").equals("ikisi")) {
             new TogetherShots(this).run();
             return;

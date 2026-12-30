@@ -345,6 +345,124 @@ def sekme(r):
     return bitir(y, .6, .15)
 
 
+# --- 0.7.0: yeni silahlar ve eşyalar. Sıra değişirse eski sesler yeniden üretilir; yeniler hep sona eklenir.
+YENI = {
+    'rv44':    dict(ms=.78, kr=(1700, 9800, .0068, 1.05), gv=(180, 3100, .056, 1.1), tk=(178, 62, .080, 1.2), mek=None, g=3.0, sn=.60),
+    'lk30':    dict(ms=.70, kr=(1900, 10200, .0072, 1.1), gv=(190, 3300, .054, 1.1), tk=(172, 64, .074, 1.1), mek=None, g=3.0, sn=.58),
+    'ys12':    dict(ms=1.0, kr=(1200, 8600, .0092, 1.0), gv=(120, 2700, .076, 1.3), tk=(136, 48, .100, 1.35), mek=(.052, .34, 520), g=3.3, sn=.62),
+}
+
+
+def fisilti(r):
+    # Boydan boya susturucu: patlama yok, basınç hışırtısı ve mekanizma var.
+    y = np.zeros(int(.30 * SR))
+    ekle(y, gurultu(r, .2, .020, 160, 2100, 1.6), 0, 2.2)
+    ekle(y, gurultu(r, .04, .003, 1800, 5200), 0, .35)
+    ekle(y, tok(150, 62, .2, .034), 0, 1.0)
+    y = doygun(y / np.abs(y).max(), 1.5)
+    ekle(y, tak(r, 1., 620, .1), .024, .34); ekle(y, tak(r, .8, 480, .1), .052, .26)
+    return bitir(suz(y, 45, None, 1.), .6)
+
+
+def bombaatar(r):
+    # Kalın borudan tok bir 'tup'.
+    y = np.zeros(int(.70 * SR))
+    ekle(y, darbe(1.3), 0, 1.0); ekle(y, gurultu(r, .3, .028, 90, 1300, 1.4), 0, 3.2); ekle(y, tok(210, 70, .4, .075, .05), 0, 2.4)
+    ekle(y, tin(r, [310, 640, 1010], .10, .4, .6), .002, .32); ekle(y, gurultu(r, .3, .10, 400, 2600), .01, .5)
+    return bitir(suz(doygun(y / np.abs(y).max(), 2.0), 32, None, 1.), son=.1)
+
+
+def kol(r):
+    # Kollu tüfek: indir, kaldır.
+    y = np.zeros(int(.62 * SR))
+    ekle(y, surt(r, .11, 700, 5200, lambda k: .3 + .7 * k), .01, .36); ekle(y, tak(r, 1.2, 420, .16), .125, 1.05); ekle(y, tin(r, [1900, 3100], .03, .2), .126, .2)
+    ekle(y, surt(r, .12, 800, 5800, lambda k: .3 + .7 * k), .235, .38); ekle(y, tak(r, 1.5, 330, .18), .365, 1.35); ekle(y, gurultu(r, .1, .013, 100, 600), .365, .9)
+    return bitir(y, .8)
+
+
+def top_ac(r):
+    y = np.zeros(int(.52 * SR)); ekle(y, tak(r, 1.0, 880, .1), 0, .7); ekle(y, tak(r, .9, 380, .14), .07, .9)
+    for i in range(6): ekle(y, tin(r, [3850 * r.uniform(.9, 1.1), 5570, 7900], .03, .2, .8), .15 + i * .035 + r.uniform(0, .02), .32)
+    return bitir(y, .7, .06)
+
+
+def top_kapa(r):
+    y = np.zeros(int(.55 * SR))
+    for i in range(9): ekle(y, tak(r, .5, 1500, .03), .02 + i * .017 * (1 + i * .04), .34)
+    ekle(y, tak(r, 1.5, 420, .2), .255, 1.4); ekle(y, gurultu(r, .1, .012, 110, 650), .255, .8)
+    return bitir(y, .8)
+
+
+def bicak(r):
+    y = np.zeros(int(.34 * SR)); ekle(y, surt(r, .10, 1500, 9000), 0, .5); ekle(y, gurultu(r, .15, .022, 250, 2600, 1.5), .075, 2.0); ekle(y, tok(190, 90, .12, .025), .075, 1.0)
+    return bitir(y, .7)
+
+
+def fermuar(r):
+    # Sağlık çantası: fermuar ve cırt.
+    y = np.zeros(int(.95 * SR))
+    t0 = 0
+    for i in range(44): ekle(y, tak(r, .5, 2300 + i * 25, .012), t0, .28); t0 += .0085 * r.uniform(.8, 1.2)
+    ekle(y, surt(r, .36, 1800, 8000), 0, .18); ekle(y, gurultu(r, .3, .10, 1400, 7000, 1.4), .52, .8 ); ekle(y, surt(r, .22, 900, 6500), .52, .8)
+    return bitir(y, .62, .1)
+
+
+def igne(r):
+    y = np.zeros(int(.60 * SR)); ekle(y, tak(r, .8, 1900, .06), 0, .7); ekle(y, surt(r, .30, 3200, 11000, lambda k: np.sin(np.pi * np.minimum(k * 3, 1) / 2) * np.exp(-2.4 * k)), .06, .55)
+    ekle(y, tak(r, .6, 1200, .06), .40, .5)
+    return bitir(y, .55, .08)
+
+
+def gozluk(ac):
+    def yap(r):
+        t = sure(.55); f = (900 + 2600 * (1 - np.exp(-t / .16))) if ac else (3400 * np.exp(-t / .14) + 400)
+        y = np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 - np.exp(-t / .02)) * np.exp(-t / .22) * .22
+        ekle(y, tak(r, .8, 1600, .08), 0, .6); ekle(y, tin(r, [2600, 5200], .05, .2), .04, .12)
+        return bitir(y, .42, .1)
+    return yap
+
+
+def mayin_kur(r):
+    y = np.zeros(int(.60 * SR)); ekle(y, tak(r, 1.2, 300, .18), 0, 1.0); ekle(y, tak(r, .7, 1500, .06), .16, .5); ekle(y, tin(r, [2100], .06, .16), .36, .5)
+    return bitir(y, .6, .06)
+
+
+def mayin_basil(r):
+    y = np.zeros(int(.24 * SR)); ekle(y, tak(r, 1.4, 900, .1), 0, 1.2); ekle(y, tin(r, [2950, 4400], .04, .18), .012, .5)
+    return bitir(y, .8)
+
+
+def bip(r):
+    t = sure(.12); y = (np.sin(2 * np.pi * 2350 * t) + .3 * np.sin(2 * np.pi * 4700 * t)) * np.minimum(1, t / .003) * np.minimum(1, (.12 - t) / .01)
+    return bitir(y, .42, .01)
+
+
+def kumanda(r):
+    y = np.zeros(int(.34 * SR)); ekle(y, tak(r, 1.0, 1300, .07), 0, .9); ekle(y, bip(r) * 1.2, .06, .9); ekle(y, bip(r) * 1.2, .19, .9)
+    return bitir(y, .55, .02)
+
+
+def parasut(r):
+    y = np.zeros(int(1.3 * SR)); ekle(y, tak(r, .8, 900, .1), 0, .4)
+    ekle(y, surt(r, .30, 500, 4200), .03, .6); ekle(y, gurultu(r, .5, .07, 70, 1500, 1.4, .006), .33, 3.0); ekle(y, tok(120, 55, .3, .06), .33, 1.2)
+    t = sure(.9); ekle(y, suz(r.normal(size=len(t)), 180, 1500) * np.exp(-t / .35) * (1 + .5 * np.sin(2 * np.pi * 11 * t)), .38, .7)
+    return bitir(y, .75, .2)
+
+
+def sprey(r):
+    y = np.zeros(int(.85 * SR))
+    for t0 in (0, .06, .13): ekle(y, tin(r, [2400, 3900], .015, .08), t0, .4)
+    ekle(y, surt(r, .55, 2600, 11000, lambda k: np.minimum(1, k * 12) * np.minimum(1, (1 - k) * 8)), .24, .6)
+    return bitir(y, .5, .06)
+
+
+def tel(r):
+    y = np.zeros(int(.36 * SR))
+    for i in range(5): ekle(y, tin(r, [r.uniform(1500, 2900), r.uniform(3500, 5200)], .035, .2), r.uniform(0, .13), r.uniform(.3, .8))
+    ekle(y, surt(r, .14, 2000, 8000), 0, .3)
+    return bitir(y, .5, .06)
+
+
 def isler():
     out = {}
     for ad, p in ATIS.items(): out['gun.' + ad] = (4, lambda r, p=p: atis(p, r))
@@ -358,6 +476,12 @@ def isler():
                      ('attach_snap', 1, takma), ('draw', 2, cekme), ('shell_clink', 4, kovan), ('shell_hull', 3, lambda r: kovan(r, True)),
                      ('impact_stone', 4, carp_tas), ('impact_metal', 4, carp_metal), ('impact_wood', 4, carp_ahsap), ('impact_soft', 4, carp_yumusak),
                      ('impact_glass', 3, carp_cam), ('whiz', 4, viz), ('ricochet', 3, sekme)):
+        out['gun.' + ad] = (n, f)
+    for ad, p in YENI.items(): out['gun.' + ad] = (4, lambda r, p=p: atis(p, r))
+    out['gun.fs45'] = (4, fisilti); out['gun.bl40_fire'] = (2, bombaatar)
+    for ad, n, f in (('lever', 2, kol), ('cylinder_open', 2, top_ac), ('cylinder_close', 2, top_kapa), ('knife_back', 2, bicak), ('medkit', 1, fermuar),
+                     ('adrenaline', 1, igne), ('goggles_on', 1, gozluk(True)), ('goggles_off', 1, gozluk(False)), ('mine_arm', 1, mayin_kur), ('mine_step', 1, mayin_basil),
+                     ('charge_beep', 1, bip), ('detonator', 1, kumanda), ('parachute', 1, parasut), ('paint', 1, sprey), ('wire', 3, tel)):
         out['gun.' + ad] = (n, f)
     return out
 

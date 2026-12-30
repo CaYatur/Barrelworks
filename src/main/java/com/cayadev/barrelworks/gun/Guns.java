@@ -18,6 +18,7 @@ import com.cayadev.barrelworks.core.ReloadTimeline;
 import com.cayadev.barrelworks.core.Round;
 import com.cayadev.barrelworks.core.SpreadModel;
 import com.cayadev.barrelworks.core.TickClock;
+import com.cayadev.barrelworks.item.AmmoVestItem;
 import com.cayadev.barrelworks.item.ModItems;
 import com.cayadev.barrelworks.item.ModSounds;
 import com.cayadev.barrelworks.net.CombatEventPayload;
@@ -83,6 +84,8 @@ public final class Guns {
     static final ResourceKey<DamageType> GRENADE = ResourceKey.create(Registries.DAMAGE_TYPE, Barrelworks.id("grenade"));
     static final ResourceKey<DamageType> MOLOTOV = ResourceKey.create(Registries.DAMAGE_TYPE, Barrelworks.id("molotov"));
     static final ResourceKey<DamageType> ROCKET = ResourceKey.create(Registries.DAMAGE_TYPE, Barrelworks.id("rocket"));
+    static final ResourceKey<DamageType> LANDMINE = ResourceKey.create(Registries.DAMAGE_TYPE, Barrelworks.id("landmine"));
+    static final ResourceKey<DamageType> CHARGE = ResourceKey.create(Registries.DAMAGE_TYPE, Barrelworks.id("remote_charge"));
 
     private static Guns instance;
 
@@ -104,6 +107,8 @@ public final class Guns {
         double speed;
         Vec3 lastPos;
         long adsSince;
+        /** Tek tek dolan silaha sürülen çeşit; doldurma boyunca değişmez. */
+        Round shell = Round.BALL;
         /** Yere düşmeyi bekleyen boş kovan. */
         int casings;
         boolean ads;
@@ -425,11 +430,11 @@ public final class Guns {
             }
             case 1 -> {
                 Muzzle muzzle = pick(Muzzle.values(), value);
-                yield muzzle != null && gun.takesParts() && (muzzle != Muzzle.SUPPRESSOR || gun.supportsSuppressor()) ? state.withMuzzle(muzzle) : state;
+                yield muzzle != null && gun.supportsMuzzle(muzzle) ? state.withMuzzle(muzzle) : state;
             }
             case 2 -> {
                 Mag mag = pick(Mag.values(), value);
-                yield mag != null && gun.takesParts() ? state.withMag(gun, mag) : state;
+                yield mag != null && gun.supportsMag(mag) ? state.withMag(gun, mag) : state;
             }
             case 3 -> {
                 Underbarrel under = pick(Underbarrel.values(), value);
@@ -513,11 +518,12 @@ public final class Guns {
         hand.reloadStage = 0;
         hand.burstLeft = 0;
         if (gun.shellByShell()) {
-            int each = state.effectiveShellTicks(gun);
+            int each = AmmoVestItem.quick(player, state.effectiveShellTicks(gun));
+            hand.shell = round;
             hand.reloadEnd = clock + (long) ready.room(gun) * each;
             hand.nextShell = clock + each;
         } else {
-            hand.reloadEnd = clock + state.effectiveReloadTicks(gun, hand.tactical);
+            hand.reloadEnd = clock + AmmoVestItem.quick(player, state.effectiveReloadTicks(gun, hand.tactical));
         }
     }
 
@@ -554,7 +560,7 @@ public final class Guns {
         if (hand.reloadStage == 0 && done >= Math.min(line.out(), line.in())) {
             hand.reloadStage = 1;
             if (line.out() <= 1) {
-                sound(player, ModSounds.MAG_OUT.get(), 0.8F, 1.0F);
+                sound(player, gun.isRevolver() ? ModSounds.CYLINDER_OPEN.get() : ModSounds.MAG_OUT.get(), 0.8F, 1.0F);
             }
         }
         if (hand.reloadStage == 1 && done >= line.in()) {
@@ -563,7 +569,7 @@ public final class Guns {
         }
         if (hand.reloadStage == 2 && line.chambers() && done >= line.chamber()) {
             hand.reloadStage = 3;
-            sound(player, ModSounds.BOLT_RELEASE.get(), 0.9F, 1.0F);
+            sound(player, gun.isRevolver() ? ModSounds.CYLINDER_CLOSE.get() : ModSounds.BOLT_RELEASE.get(), 0.9F, 1.0F);
         }
         if (clock < hand.reloadEnd) {
             return;
@@ -582,22 +588,27 @@ public final class Guns {
         GunItem.setState(stack, ready.reloaded(gun, rounds));
     }
 
-    /** Pompalıya tek fişek. Ateş edilerek kesilebilir, takılan fişek takılı kalır. */
+    /** Tüpe tek fişek. Ateş edilerek kesilebilir, takılan fişek takılı kalır. */
     private static void shell(ServerPlayer player, Hand hand, ItemStack stack, Gun gun, GunState state, long clock) {
-        if (state.room(gun) <= 0 || !creative(player) && Supply.take(player.getInventory(), gun.ammo(), Round.BALL, 1) == 0) {
+        // Tüpte başka çeşit varsa ilk fişekten önce çantaya döner.
+        GunState ready = AmmoRules.unloaded(state, hand.shell);
+        if (ready.room(gun) <= 0 || !creative(player) && Supply.take(player.getInventory(), gun.ammo(), hand.shell, 1) == 0) {
             hand.reloading = null;
             return;
         }
-        GunState next = state.addOneShell(gun);
+        if (ready != state && !creative(player) && state.totalRounds() > 0) {
+            Workbench.give(player, new ItemStack(ModItems.ammo(gun.ammo(), state.round()), state.totalRounds()));
+        }
+        GunState next = ready.addOneShell(gun);
         GunItem.setState(stack, next);
         sound(player, ModSounds.SHOTGUN_SHELL.get(), 0.8F, 0.97F + player.getRandom().nextFloat() * 0.08F);
-        if (AmmoRules.canReload(gun, next, creative(player), reserve(player, gun, Round.BALL))) {
-            hand.nextShell = clock + state.effectiveShellTicks(gun);
+        if (AmmoRules.canReload(gun, next, creative(player), reserve(player, gun, hand.shell))) {
+            hand.nextShell = clock + AmmoVestItem.quick(player, state.effectiveShellTicks(gun));
             return;
         }
         hand.reloading = null;
         if (!hand.tactical) {
-            sound(player, ModSounds.SHOTGUN_PUMP.get(), 0.85F, 1.0F);
+            sound(player, gun.isLeverAction() ? ModSounds.LEVER.get() : ModSounds.SHOTGUN_PUMP.get(), 0.85F, 1.0F);
         }
     }
 
@@ -683,10 +694,12 @@ public final class Guns {
         Vec3 muzzle = eye.add(look.scale(gun.sidearm() ? 0.75 : 1.05)).add(right.scale(0.24 * (1 - ads))).add(0, -0.12, 0);
 
         if (gun.isLauncher()) {
-            RocketEntity.spawn(level, player);
-            Vec3 back = eye.subtract(look.scale(0.8));
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, back.x, back.y, back.z, 12, 0.25, 0.25, 0.25, 0.08);
-            level.sendParticles(ParticleTypes.FLAME, back.x, back.y, back.z, 8, 0.15, 0.15, 0.15, 0.05);
+            RocketEntity.spawn(level, player, gun);
+            if (gun == Gun.RK7) {
+                Vec3 back = eye.subtract(look.scale(0.8));
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, back.x, back.y, back.z, 12, 0.25, 0.25, 0.25, 0.08);
+                level.sendParticles(ParticleTypes.FLAME, back.x, back.y, back.z, 8, 0.15, 0.15, 0.15, 0.05);
+            }
             shotFx(level, player, gun, state, muzzle, muzzle);
             return;
         }
@@ -742,10 +755,6 @@ public final class Guns {
 
     static DamageSource source(ServerLevel level, ResourceKey<DamageType> type, Entity direct, Entity shooter) {
         return new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type), direct, shooter);
-    }
-
-    static DamageSource rocket(ServerLevel level, Entity rocket, Entity shooter) {
-        return source(level, ROCKET, rocket, shooter);
     }
 
     private static void strike(ServerPlayer shooter, Gun gun, Entity target, Strike strike) {

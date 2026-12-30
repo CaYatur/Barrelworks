@@ -31,8 +31,11 @@ public final class BarrelworksConfig {
                     value -> value instanceof String text && text.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"));
 
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_GUNS = S
-            .comment("Bu silahlar ateş etmez ve tezgâhta yapılmaz: nt9, baron, hm9, vx45, tk4, kz47, pg12, dm14, kx338, lt60, rk7, bt1, ct2")
+            .comment("Bu silahlar ateş etmez ve tezgâhta yapılmaz: nt9, baron, hm9, vx45, tk4, kz47, pg12, dm14, kx338, lt60, rk7, rv44, lk30, ys12, fs45, bl40, bt1, ct2")
             .defineListAllowEmpty("disabled_guns", List.of(), () -> "rk7", value -> value instanceof String text && Gun.parse(text) != null);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_ITEMS = S
+            .comment("Bu eşyalar tezgâhta yapılmaz ve çalışmaz, örneğin: landmine, remote_charge, barbed_wire, parachute, night_goggles, camo_jacket (bütün kamuflaj), adrenaline, medkit")
+            .defineListAllowEmpty("disabled_items", List.of(), () -> "landmine", value -> value instanceof String text && text.matches("[a-z0-9_]+"));
     public static final ModConfigSpec.DoubleValue ARMED_PILLAGERS = S.comment("Doğan yağmacıların ne kadarı silahlı olur, 0 kapatır")
             .defineInRange("armed_pillagers", 0.25, 0.0, 1.0);
     public static final ModConfigSpec.DoubleValue PILLAGER_DAMAGE = S.comment("Yağmacının mermisi, silahın hasarının bu kadarını vurur")
@@ -42,8 +45,10 @@ public final class BarrelworksConfig {
 
     public static final ModConfigSpec.BooleanValue BOMBS = S.comment("Parça, sersemletici, sis bombası ve molotof atılabilir")
             .define("grenades", true);
-    public static final ModConfigSpec.BooleanValue GRENADES_BREAK_BLOCKS = S.comment("Parça bombası blok kırar")
+    public static final ModConfigSpec.BooleanValue GRENADES_BREAK_BLOCKS = S.comment("Parça bombası ve BL-40'ın bombası blok kırar")
             .define("grenades_break_blocks", false);
+    public static final ModConfigSpec.BooleanValue EXPLOSIVES_BREAK_BLOCKS = S.comment("Mayın ve uzaktan patlayıcı blok kırar")
+            .define("mines_and_charges_break_blocks", false);
     public static final ModConfigSpec.BooleanValue TURRET_PLAYERS = S.comment("Nöbetçi taret, sahibi ve takımı dışındaki oyunculara da ateş eder")
             .define("turret_shoots_players", false);
     public static final ModConfigSpec.DoubleValue TURRET_DAMAGE = S.comment("Taretin mermisi, TK-4 hasarının bu kadarını vurur")
@@ -62,5 +67,10 @@ public final class BarrelworksConfig {
     /** Sunucu bu silahı kapatmamış. Silah olmayan eşya (null) için true. */
     public static boolean enabled(Gun gun) {
         return gun == null || !DISABLED_GUNS.get().contains(gun.key());
+    }
+
+    /** Sunucu bu eşyayı kapatmamış. */
+    public static boolean allowed(String item) {
+        return !DISABLED_ITEMS.get().contains(item);
     }
 }

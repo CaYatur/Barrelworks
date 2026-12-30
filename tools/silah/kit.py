@@ -63,14 +63,32 @@ MATS = {
 }
 
 
-def shade(mat, X, Y, Z, W, H, up):
+# Silah boyaları: leke boyu, renkler ve payları. Boyanan yalnız metal ve plastiktir; ahşap, cam, pirinç kendi renginde kalır.
+METAL = {'steel': 1.12, 'dsteel': 1.0, 'poly': .84, 'alu': 1.2, 'chrome': 1.25, 'dtan': 1.0, 'tan': 1.1, 'olive': 1.05, 'dolive': .95}
+BOYA = {
+    'desert': (.20, ((196, 164, 116), (164, 128, 84), (122, 92, 60)), (.46, .60)),
+    'forest': (.22, ((84, 102, 58), (52, 66, 40), (104, 80, 52)), (.47, .60)),
+    'snow': (.20, ((228, 233, 237), (186, 196, 206), (142, 152, 164)), (.52, .63)),
+    'city': (.55, ((126, 138, 152), (82, 92, 106), (186, 196, 204)), (.50, .62)),
+    'ember': (.17, ((44, 40, 44), (164, 38, 32), (232, 104, 40)), (.50, .605)),
+    'gold': (.30, ((232, 182, 74), (214, 158, 52), (246, 208, 112)), (.50, .64)),
+}
+
+
+def shade(mat, X, Y, Z, W, H, up, paint=None):
     base, grain, blot, edge, wear = MATS[mat]
     h, w = X.shape
+    if paint and mat in METAL and not (paint == 'gold' and mat in ('poly', 'dtan', 'tan', 'olive', 'dolive')):
+        boy, tones, cut = BOYA[paint]
+        n = smooth(X + 31.7, Y * 1.25 + 12.1, Z * .62 + 7.3, boy) * .7 + smooth(X + 3.1, Y + 41.0, Z + 17.9, boy * 2.6) * .3
+        # Dokunun her karesi 0,4 birimlik gözlere oturur: kenarlar piksel piksel kalır.
+        base = np.where(n[..., None] < cut[0], tones[0], np.where(n[..., None] < cut[1], tones[1], tones[2])).astype(float) * METAL[mat]
+        wear *= .7
     c = np.ones((h, w))
     c += (noise(X + 9.1, Y + 3.7, Z + 5.3, D) - .5) * 2 * grain
     if blot:
         c += (smooth(X, Y, Z, .45) - .5) * 2 * blot
-    col = np.array(base, float)[None, None] * c[..., None]
+    col = (base if isinstance(base, np.ndarray) else np.array(base, float)[None, None]) * c[..., None]
     if mat in ('wood', 'rwood'):
         g = smooth(X * 2.2, Y * 3.2, Z * .28, 1.6) * .6 + smooth(X * 5, Y * 7, Z * .5, 1.6) * .4
         ring = .5 + .5 * np.sin(g * 26)
@@ -169,7 +187,7 @@ class Model:
             except OverflowError:
                 S *= 2
 
-    def _bake(self, S):
+    def _faces(self, paint=None):
         faces = []
         for i, q in enumerate(self.boxes):
             (x0, y0, z0), (x1, y1, z1) = q['a'], q['b']
@@ -188,7 +206,7 @@ class Model:
                 elif f == 'down': X, Y, Z = x0 + U * W, np.full_like(U, y0), z0 + V * H
                 elif f == 'east': X, Y, Z = np.full_like(U, x1), y1 - V * H, z0 + U * W
                 else: X, Y, Z = np.full_like(U, x0), y1 - V * H, z1 - U * W
-                img = shade(q['mat'], X, Y, Z, W, H, 'side' if f in ('east', 'west', 'north', 'south') else 'flat')
+                img = shade(q['mat'], X, Y, Z, W, H, 'side' if f in ('east', 'west', 'north', 'south') else 'flat', paint)
                 for p in q['paint']:
                     where, a0, b0, a1, b1, col = p
                     if where == 'side' and f in ('east', 'west') or where == 'right' and f == 'east' or where == 'left' and f == 'west':
@@ -202,6 +220,19 @@ class Model:
                     if isinstance(col, (int, float)): img[m] = img[m] * col
                     else: img[m] = np.array(col, float)
                 faces.append((i, f, np.clip(img, 0, 255).astype(np.uint8)))
+        return faces
+
+    def bake_paint(self, paint):
+        """Aynı atlas yerleşiminde boyalı doku; önce bake() çağrılmış olmalı."""
+        S = self.size; atlas = np.zeros((S, S, 4), np.uint8); atlas[..., 3] = 255; done = set()
+        for i, f, im in self._faces(paint):
+            u0, v0, u1, v1 = [int(round(t * S)) for t in self.uv[(i, f)]]
+            if (u0, v0) in done: continue
+            done.add((u0, v0)); atlas[v0 - 1:v1 + 1, u0 - 1:u1 + 1, :3] = np.pad(im, ((1, 1), (1, 1), (0, 0)), 'edge')
+        return Image.fromarray(atlas)
+
+    def _bake(self, S):
+        faces = self._faces()
         order = sorted(range(len(faces)), key=lambda k: (-faces[k][2].shape[0], -faces[k][2].shape[1]))
         atlas = np.zeros((S, S, 4), np.uint8); atlas[..., 3] = 255
         seen = {}; uv = {}

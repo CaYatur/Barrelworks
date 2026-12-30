@@ -26,6 +26,7 @@ import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
  */
 final class ScopeVision {
     private static final Identifier NIGHT = Barrelworks.id("night_scope");
+    private static final Identifier GOGGLES = Barrelworks.id("night_goggles");
     private static final Identifier THERMAL = Barrelworks.id("thermal_scope");
     /** Gölgeleyicinin sıcak sayacağı renk. */
     private static final int HOT = 0xFFFF00FF;
@@ -53,7 +54,7 @@ final class ScopeVision {
             light = null;
             return;
         }
-        boolean on = looking() == Optic.NIGHT_SCOPE;
+        boolean on = looking() == Optic.NIGHT_SCOPE || looking() == null && GearView.goggles(player);
         MobEffectInstance now = player.getEffect(MobEffects.NIGHT_VISION);
         if (on && now == null) {
             light = new MobEffectInstance(MobEffects.NIGHT_VISION, 1200, 0, true, false, false);
@@ -70,6 +71,9 @@ final class ScopeVision {
     public static void onExtract(ExtractLevelRenderStateEvent event) {
         Optic optic = looking();
         if (optic == null) {
+            if (Minecraft.getInstance().player != null && GearView.goggles(Minecraft.getInstance().player)) {
+                Minecraft.getInstance().gameRenderer.getRequestedPostEffects().add(GOGGLES);
+            }
             return;
         }
         Minecraft.getInstance().gameRenderer.getRequestedPostEffects().add(optic == Optic.NIGHT_SCOPE ? NIGHT : THERMAL);

@@ -152,6 +152,8 @@ public final class SmokeClouds {
         float[] puffs = new float[CLOUDS.size() * SmokePuffs.COUNT * stride];
         int[] lights = new int[CLOUDS.size() * SmokePuffs.COUNT];
         long[] order = new long[lights.length];
+        // Maske takan sisin içini seyrek görür.
+        float thin = GearView.masked() ? 0.3F : 1;
         int total = 0;
         int shown = 0;
         for (Live live : CLOUDS) {
@@ -165,7 +167,7 @@ public final class SmokeClouds {
                 double dz = puffs[i + 2] - eye.z;
                 double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
                 double inside = SmokePuffs.inside(live.cloud, age, eye.x, eye.y, eye.z, puffs[i], puffs[i + 1], puffs[i + 2]);
-                puffs[i + 4] *= (float) SmokePuffs.near(distance);
+                puffs[i + 4] *= (float) SmokePuffs.near(distance) * thin;
                 if (inside > SmokePuffs.DEPTH || puffs[i + 4] < 0.004F) {
                     continue;
                 }

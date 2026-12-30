@@ -4,6 +4,7 @@ import com.cayadev.barrelworks.BarrelworksConfig;
 import com.cayadev.barrelworks.bench.Workbench;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.GunState;
+import com.cayadev.barrelworks.core.Paint;
 import com.cayadev.barrelworks.item.ModComponents;
 import com.cayadev.barrelworks.item.ModItems;
 import java.util.function.Consumer;
@@ -50,11 +51,23 @@ public final class GunItem extends Item {
             return null;
         }
         GunState state = stack.get(ModComponents.GUN_STATE.get());
-        return state == null ? GunState.defaultFor(gun) : state;
+        return state == null ? GunState.defaultFor(gun) : state.fitted(gun);
     }
 
     public static void setState(ItemStack stack, GunState state) {
         stack.set(ModComponents.GUN_STATE.get(), state);
+    }
+
+    public static Paint paint(ItemStack stack) {
+        return stack.getOrDefault(ModComponents.PAINT.get(), Paint.NONE);
+    }
+
+    public static void setPaint(ItemStack stack, Paint paint) {
+        if (paint == Paint.NONE) {
+            stack.remove(ModComponents.PAINT.get());
+        } else {
+            stack.set(ModComponents.PAINT.get(), paint);
+        }
     }
 
     /** Şarjör ve namludaki toplam mermi. */

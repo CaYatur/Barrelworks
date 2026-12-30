@@ -1,0 +1,55 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:component",
+  "component": "barrelworks:paint",
+  "cases": [
+   {
+    "when": "desert",
+    "model": {
+     "type": "minecraft:model",
+     "model": "barrelworks:item/gun_fs45_desert"
+    }
+   },
+   {
+    "when": "forest",
+    "model": {
+     "type": "minecraft:model",
+     "model": "barrelworks:item/gun_fs45_forest"
+    }
+   },
+   {
+    "when": "snow",
+    "model": {
+     "type": "minecraft:model",
+     "model": "barrelworks:item/gun_fs45_snow"
+    }
+   },
+   {
+    "when": "city",
+    "model": {
+     "type": "minecraft:model",
+     "model": "barrelworks:item/gun_fs45_city"
+    }
+   },
+   {
+    "when": "ember",
+    "model": {
+     "type": "minecraft:model",
+     "model": "barrelworks:item/gun_fs45_ember"
+    }
+   },
+   {
+    "when": "gold",
+    "model": {
+     "type": "minecraft:model",
+     "model": "barrelworks:item/gun_fs45_gold"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "barrelworks:item/gun_fs45"
+  }
+ }
+}

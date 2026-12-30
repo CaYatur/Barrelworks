@@ -10,6 +10,9 @@ public final class DamageTable {
     /** Roket tam merkezde bu kadar can götürür; uzaklaştıkça düzgün azalır ve {@link #ROCKET_REACH} blokta biter. */
     public static final double ROCKET = 30.0;
     public static final double ROCKET_REACH = 6.0;
+    /** BL-40'ın bombası: rokete göre daha küçük patlar. */
+    public static final double GRENADE = 22.0;
+    public static final double GRENADE_REACH = 5.0;
     /** Oyuncunun canı. */
     public static final double FULL_HEALTH = 20.0;
 
@@ -54,6 +57,20 @@ public final class DamageTable {
 
     /** Roketin patladığı yerden uzaklığa göre hasarı. */
     public static double rocket(double distance) {
-        return distance >= ROCKET_REACH ? 0 : ROCKET * (1 - Math.max(0, distance) / ROCKET_REACH);
+        return blast(Ammo.ROCKET, distance);
+    }
+
+    /** Patlayan merminin tam merkezdeki hasarı. */
+    public static double blast(Ammo ammo) {
+        return ammo == Ammo.GRENADE ? GRENADE : ROCKET;
+    }
+
+    public static double reach(Ammo ammo) {
+        return ammo == Ammo.GRENADE ? GRENADE_REACH : ROCKET_REACH;
+    }
+
+    public static double blast(Ammo ammo, double distance) {
+        double reach = reach(ammo);
+        return distance >= reach ? 0 : blast(ammo) * (1 - Math.max(0, distance) / reach);
     }
 }

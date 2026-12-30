@@ -1,0 +1,36 @@
+{
+  "parent": "barrelworks:steel",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "barrelworks:gun_nt9",
+              "barrelworks:gun_pg12",
+              "barrelworks:gun_rv44",
+              "barrelworks:gun_lk30"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:gun_nt9"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.first_gun.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.first_gun.description"
+    }
+  },
+  "requirements": [
+    [
+      "k0"
+    ]
+  ]
+}

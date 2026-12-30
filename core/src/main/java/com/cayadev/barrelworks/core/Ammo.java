@@ -2,7 +2,7 @@ package com.cayadev.barrelworks.core;
 
 import java.util.Locale;
 
-/** Yedi mermi türü. Mermi envanterde tek tek durur; silah kendi türünü yakar. */
+/** Sekiz mermi türü. Mermi envanterde tek tek durur; silah kendi türünü yakar. */
 public enum Ammo {
     NINE_MM("ammo_9mm", 0, 1.25),
     HEAVY("ammo_heavy", 0.10, 1.5),
@@ -10,7 +10,9 @@ public enum Ammo {
     WARSAW_762("ammo_762", 0.20, 2.5),
     SHELL("ammo_shell", 0, 1.1),
     MAGNUM_338("ammo_338", 0.35, 4),
-    ROCKET("rk7_rocket", 0, 0);
+    ROCKET("rk7_rocket", 0, 0),
+    /** BL-40'ın el bombası boyundaki mermisi. */
+    GRENADE("ammo_40mm", 0, 0);
 
     private final String item;
     private final double penetration;
@@ -39,7 +41,7 @@ public enum Ammo {
 
     /** Zırh delici, dağılan uçlu ve izli çeşitleri var mı. */
     public boolean varied() {
-        return this != SHELL && this != ROCKET;
+        return this != SHELL && this != ROCKET && this != GRENADE;
     }
 
     public String key() {

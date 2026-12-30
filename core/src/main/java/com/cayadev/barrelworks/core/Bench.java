@@ -11,7 +11,7 @@ public final class Bench {
     public static final int TIERS = 3;
 
     public enum Group {
-        GUN, AMMO, ATTACHMENT, ARMOR, GEAR, PART;
+        GUN, AMMO, ATTACHMENT, ARMOR, GEAR, FIELD, PART;
 
         public String key() {
             return name().toLowerCase(Locale.ROOT);
@@ -51,6 +51,11 @@ public final class Bench {
     private static final String GLASS = "minecraft:glass";
     private static final String AMETHYST = "minecraft:amethyst_shard";
     private static final String GUNPOWDER = "minecraft:gunpowder";
+    private static final String LEATHER = "minecraft:leather";
+    private static final String SAND = "#minecraft:sand";
+    private static final String LEAVES = "#minecraft:leaves";
+    private static final String STRING = "minecraft:string";
+    private static final String CHARCOAL = "minecraft:charcoal";
     private static final String BLAZE = "minecraft:blaze_rod";
 
     private static final Map<String, Recipe> ALL = new LinkedHashMap<>();
@@ -58,6 +63,8 @@ public final class Bench {
     static {
         gun(1, Gun.NT9, 1, 1, 2);
         gun(1, Gun.PG12, 2, 1, 3, PLANKS, 4);
+        gun(1, Gun.RV44, 1, 1, 4, PLANKS, 2);
+        gun(1, Gun.LK30, 2, 1, 4, PLANKS, 6);
         gun(2, Gun.HM9, 1, 1, 6, GOLD, 2);
         gun(2, Gun.VX45, 1, 2, 7, DIAMOND, 1);
         gun(2, Gun.BARON, 1, 1, 5, DIAMOND, 1);
@@ -66,15 +73,19 @@ public final class Bench {
         gun(3, Gun.DM14, 3, 2, 9, DIAMOND, 4, SCRAP, 1, attachment(Attachment.Optic.SCOPE_2X.key()), 1);
         gun(3, Gun.KX338, 4, 2, 10, DIAMOND, 6, SCRAP, 2, attachment(Attachment.Optic.SCOPE_4X.key()), 1);
         gun(3, Gun.LT60, 3, 3, 13, DIAMOND, 4, SCRAP, 2);
+        gun(3, Gun.YS12, 2, 3, 10, DIAMOND, 3, SCRAP, 1);
+        gun(3, Gun.FS45, 2, 2, 9, DIAMOND, 3, SCRAP, 1, attachment(Attachment.Muzzle.SUPPRESSOR.key()), 1);
+        gun(3, Gun.BL40, 2, 1, 8, SCRAP, 1, LEATHER, 2);
         gun(3, Gun.RK7, 3, 2, 11, SCRAP, 2, BLAZE, 2);
 
         ammo(1, Ammo.NINE_MM, 20, COPPER, 1, GUNPOWDER, 1);
         ammo(1, Ammo.SHELL, 6, IRON, 1, "minecraft:paper", 1, GUNPOWDER, 1);
-        ammo(2, Ammo.HEAVY, 16, COPPER, 2, GUNPOWDER, 1);
+        ammo(1, Ammo.HEAVY, 16, COPPER, 2, GUNPOWDER, 1);
         ammo(2, Ammo.NATO_556, 15, COPPER, 2, GUNPOWDER, 1);
         ammo(2, Ammo.WARSAW_762, 10, COPPER, 3, GUNPOWDER, 1);
         ammo(3, Ammo.MAGNUM_338, 5, COPPER, 2, STEEL, 1, GUNPOWDER, 2);
         ammo(3, Ammo.ROCKET, 1, STEEL, 3, "minecraft:tnt", 1);
+        ammo(3, Ammo.GRENADE, 2, STEEL, 2, GUNPOWDER, 3, COPPER, 1);
         // Çeşitler sıradan mermiden yapılır: aynı sayıda mermi ve bir ek malzeme.
         for (Ammo ammo : Ammo.values()) {
             if (ammo.varied()) {
@@ -85,7 +96,7 @@ public final class Bench {
                 varied(tier, ammo, Round.TRACER, count, "minecraft:glowstone_dust");
             }
         }
-        add(Group.AMMO, 1, own("ammo_box"), 1, STEEL, 3, "minecraft:leather", 1);
+        add(Group.AMMO, 1, own("ammo_box"), 1, STEEL, 3, LEATHER, 1);
 
         attach(2, "red_dot", STEEL, 1, GLASS, 2, REDSTONE, 1);
         attach(2, "holo", STEEL, 1, GLASS, 2, REDSTONE, 2, GOLD, 1);
@@ -98,7 +109,7 @@ public final class Bench {
         attach(1, "compensator", STEEL, 3);
         attach(2, "extended", STEEL, 3, ACTION, 1);
         attach(2, "quick_draw", STEEL, 2, "minecraft:slime_ball", 1);
-        attach(1, "vertical_grip", STEEL, 2, "minecraft:leather", 1);
+        attach(1, "vertical_grip", STEEL, 2, LEATHER, 1);
         attach(2, "laser_sight", STEEL, 1, REDSTONE, 2, AMETHYST, 1);
 
         for (BallisticSet.Piece piece : BallisticSet.Piece.values()) {
@@ -112,11 +123,36 @@ public final class Bench {
             raise(3, piece, BallisticSet.TWO, BallisticSet.THREE, SCRAP);
         }
 
-        add(Group.GEAR, 1, own(Bomb.MOLOTOV.item()), 1, "minecraft:glass_bottle", 1, "minecraft:charcoal", 1, WOOL, 1);
+        add(Group.GEAR, 1, own(Bomb.MOLOTOV.item()), 1, "minecraft:glass_bottle", 1, CHARCOAL, 1, WOOL, 1);
         add(Group.GEAR, 2, own(Bomb.FRAG.item()), 2, STEEL, 2, GUNPOWDER, 4);
         add(Group.GEAR, 2, own(Bomb.FLASH.item()), 2, STEEL, 1, GUNPOWDER, 2, "minecraft:glowstone_dust", 2);
-        add(Group.GEAR, 2, own(Bomb.SMOKE.item()), 2, STEEL, 1, GUNPOWDER, 1, "minecraft:sugar", 2, "minecraft:charcoal", 1);
-        add(Group.GEAR, 3, own("sentry_turret"), 1, STEEL, 12, BARREL, 2, ACTION, 2, REDSTONE, 8, "minecraft:observer", 1, DIAMOND, 2);
+        add(Group.GEAR, 2, own(Bomb.SMOKE.item()), 2, STEEL, 1, GUNPOWDER, 1, "minecraft:sugar", 2, CHARCOAL, 1);
+        add(Group.GEAR, 1, own("combat_knife"), 1, STEEL, 2, LEATHER, 1);
+        add(Group.GEAR, 1, own("repair_kit"), 1, STEEL, 2, ACTION, 1, LEATHER, 1);
+        add(Group.GEAR, 1, own("bandage"), 2, WOOL, 1, STRING, 1);
+        add(Group.GEAR, 2, own("medkit"), 1, own("bandage"), 2, "minecraft:glistering_melon_slice", 1, IRON, 1, LEATHER, 1);
+        add(Group.GEAR, 2, own("adrenaline"), 1, "minecraft:glass_bottle", 1, "minecraft:sugar", 2, "minecraft:blaze_powder", 1, REDSTONE, 1);
+        add(Group.GEAR, 2, own("binoculars"), 1, STEEL, 2, GLASS, 2, AMETHYST, 1, REDSTONE, 1);
+        add(Group.GEAR, 2, own("gas_mask"), 1, STEEL, 1, LEATHER, 2, GLASS, 1, CHARCOAL, 2);
+        add(Group.GEAR, 3, own("night_goggles"), 1, STEEL, 2, LEATHER, 1, GLASS, 2, AMETHYST, 2, "minecraft:glow_ink_sac", 1, REDSTONE, 4);
+        add(Group.GEAR, 1, own("camo_hood"), 1, FABRIC, 1, LEAVES, 4);
+        add(Group.GEAR, 1, own("camo_jacket"), 1, FABRIC, 2, LEAVES, 8);
+        add(Group.GEAR, 1, own("camo_trousers"), 1, FABRIC, 2, LEAVES, 6);
+        add(Group.GEAR, 2, own("ammo_vest"), 1, FABRIC, 4, LEATHER, 4, STEEL, 2);
+        add(Group.GEAR, 2, own("parachute"), 1, WOOL, 6, STRING, 6, LEATHER, 2);
+        for (Paint paint : Paint.values()) {
+            add(Group.GEAR, 1, own(paint.can()), 1, paint == Paint.NONE
+                    ? new Object[] {"minecraft:iron_nugget", 3, "minecraft:clay_ball", 2} : new Object[] {"minecraft:iron_nugget", 3, paint.dye(), 1, paint.second(), 1});
+        }
+
+        add(Group.FIELD, 1, own("sandbag"), 4, SAND, 4, WOOL, 1, STRING, 2);
+        add(Group.FIELD, 1, own("barbed_wire"), 4, STEEL, 1, IRON, 2);
+        add(Group.FIELD, 1, own("gun_rack"), 1, PLANKS, 6, STEEL, 1);
+        add(Group.FIELD, 1, own("ammo_crate"), 1, PLANKS, 6, STEEL, 2);
+        add(Group.FIELD, 2, own("landmine"), 2, STEEL, 2, GUNPOWDER, 4, REDSTONE, 1);
+        add(Group.FIELD, 3, own("remote_charge"), 2, STEEL, 1, GUNPOWDER, 5, REDSTONE, 2, "minecraft:slime_ball", 1);
+        add(Group.FIELD, 3, own("detonator"), 1, STEEL, 1, COPPER, 1, REDSTONE, 3, "minecraft:stone_button", 1);
+        add(Group.FIELD, 3, own("sentry_turret"), 1, STEEL, 12, BARREL, 2, ACTION, 2, REDSTONE, 8, "minecraft:observer", 1, DIAMOND, 2);
 
         add(Group.PART, 1, BARREL, 1, STEEL, 3);
         add(Group.PART, 1, ACTION, 1, STEEL, 2, REDSTONE, 1);

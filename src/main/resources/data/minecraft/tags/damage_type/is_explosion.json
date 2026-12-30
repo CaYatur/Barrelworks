@@ -1,6 +1,8 @@
 {
   "values": [
     "barrelworks:rocket",
-    "barrelworks:grenade"
+    "barrelworks:grenade",
+    "barrelworks:landmine",
+    "barrelworks:remote_charge"
   ]
 }

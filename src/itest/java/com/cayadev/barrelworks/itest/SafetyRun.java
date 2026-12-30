@@ -158,7 +158,7 @@ final class SafetyRun {
             clean(a);
             a.player.setItemInHand(InteractionHand.MAIN_HAND, gun(Gun.TK4, GunState.emptyFor(Gun.TK4)));
             ItemStack box = new ItemStack(ModItems.AMMO_BOX.get());
-            NonNullList<ItemStack> items = NonNullList.withSize(AmmoBoxItem.SIZE, ItemStack.EMPTY);
+            NonNullList<ItemStack> items = NonNullList.withSize(9, ItemStack.EMPTY);
             items.set(0, new ItemStack(ball(), 64));
             items.set(1, new ItemStack(ball(), 20));
             AmmoBoxItem.store(box, items);

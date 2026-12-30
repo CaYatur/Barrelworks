@@ -52,6 +52,7 @@ final class GunModels {
     private static Model attachments;
     private static Model dummy;
     private static Model turret;
+    private static Model canopy;
 
     private GunModels() {
     }
@@ -73,6 +74,14 @@ final class GunModels {
             dummy = load("kukla");
         }
         return dummy;
+    }
+
+    /** Açık paraşüt kubbesi; tabanı omuzda. */
+    static Model canopy() {
+        if (canopy == null) {
+            canopy = load("kubbe");
+        }
+        return canopy;
     }
 
     static Model turret() {

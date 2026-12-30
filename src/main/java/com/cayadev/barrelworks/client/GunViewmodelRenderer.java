@@ -7,6 +7,7 @@ import com.cayadev.barrelworks.core.Attachment.Optic;
 import com.cayadev.barrelworks.core.Attachment.Underbarrel;
 import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.core.GunState;
+import com.cayadev.barrelworks.core.Paint;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
@@ -101,7 +102,7 @@ public final class GunViewmodelRenderer {
         Batch body = new Batch();
         for (GunModels.Part part : model.parts) {
             if (at.hidden.contains(part.name()) || part.name().equals("shell") && !at.moved.containsKey("shell")
-                    || part.name().equals("muzzle") && state.muzzle() != Muzzle.NONE && gun.takesParts()) {
+                    || part.name().equals("muzzle") && state.muzzle() != Muzzle.NONE && gun.takesParts() && !gun.quiet()) {
                 continue;
             }
             Mat move = at.moved.get(part.name());
@@ -112,7 +113,7 @@ public final class GunViewmodelRenderer {
             }
             body.add(part.quads(), m, part.glow() ? LightCoordsUtil.FULL_BRIGHT : light, 0xFFFFFFFF);
         }
-        body.submit(pose, collector, Barrelworks.id("textures/block/gun/" + gun.key() + ".png"), false);
+        body.submit(pose, collector, Barrelworks.id("textures/block/gun/" + gun.key() + (view.paint == Paint.NONE ? "" : "_" + view.paint.key()) + ".png"), false);
 
         // 2. Eklentiler
         Batch fitted = new Batch();
@@ -188,7 +189,7 @@ public final class GunViewmodelRenderer {
             case SHOTGUN, SNIPER -> 1.45F;
             case LAUNCHER -> 1.8F;
             case SMG -> .82F;
-            case PISTOL -> gun == Gun.BARON ? 1.2F : .78F;
+            case PISTOL -> gun == Gun.BARON || gun == Gun.RV44 ? 1.2F : .78F;
             default -> 1F;
         };
         float fade = Math.min(1, view.flash * 1.2F);

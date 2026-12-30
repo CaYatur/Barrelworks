@@ -1,0 +1,38 @@
+{
+  "parent": "barrelworks:first_gun",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "barrelworks:paint_desert",
+              "barrelworks:paint_forest",
+              "barrelworks:paint_snow",
+              "barrelworks:paint_city",
+              "barrelworks:paint_ember",
+              "barrelworks:paint_gold"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:paint_gold"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.paint.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.paint.description"
+    }
+  },
+  "requirements": [
+    [
+      "k0"
+    ]
+  ]
+}

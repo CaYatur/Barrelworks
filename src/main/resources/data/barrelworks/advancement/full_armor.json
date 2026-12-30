@@ -1,0 +1,71 @@
+{
+  "parent": "barrelworks:armor",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:ballistic_helmet_3"
+          }
+        ]
+      }
+    },
+    "k1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:ballistic_chestplate_3"
+          }
+        ]
+      }
+    },
+    "k2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:ballistic_leggings_3"
+          }
+        ]
+      }
+    },
+    "k3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:ballistic_boots_3"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:ballistic_chestplate_3"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.full_armor.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.full_armor.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "k0"
+    ],
+    [
+      "k1"
+    ],
+    [
+      "k2"
+    ],
+    [
+      "k3"
+    ]
+  ]
+}

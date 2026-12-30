@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * On bir silah, iki toplama silah ve bütün sayıları. Hasar can puanıdır; iki puan bir kalptir.
+ * On altı silah, iki toplama silah ve bütün sayıları. Hasar can puanıdır; iki puan bir kalptir.
  *
  * <p>Hasar yakın mesafeye kadar tam işler, sonra uzak mesafeye kadar düzgün azalır ve orada kalır. Pompalıda sayı sekiz
  * saçmanın toplamıdır.
@@ -23,6 +23,11 @@ public enum Gun {
     KX338(WeaponClass.SNIPER, Ammo.MAGNUM_338, 32, 28, 80, 200, 5, 28, 54, 68, 0, 220, 380, 2.4, 3.6, 0.05, 1, 2.5, 4.2F, 0.5F, 46, true, List.of(FireMode.SEMI), Optic.SCOPE_4X),
     LT60(WeaponClass.LMG, Ammo.NATO_556, 7.5, 6, 35, 90, 75, 3, 74, 92, 0, 136, 245, 3.8, 3.1, 0.28, 1, 2.5, 1.32F, 0.56F, 720, false, List.of(FireMode.AUTO), Optic.IRON),
     RK7(WeaponClass.LAUNCHER, Ammo.ROCKET, 30, 30, 0, 1, 1, 40, 64, 64, 0, 140, 44, 4.8, 1.2, 0.45, 1, 1.0, 5.2F, 0.85F, 20, false, List.of(FireMode.SEMI), Optic.IRON),
+    RV44(WeaponClass.PISTOL, Ammo.HEAVY, 10.5, 7.5, 14, 40, 6, 6, 50, 50, 0, 88, 185, 4.0, 1.6, 0.24, 1, 2.0, 3.0F, 0.55F, 170, false, List.of(FireMode.SEMI), Optic.IRON),
+    LK30(WeaponClass.RIFLE, Ammo.HEAVY, 13, 10, 28, 75, 8, 13, 0, 0, 11, 130, 215, 3.6, 2.6, 0.18, 1, 2.0, 2.4F, 0.4F, 92, false, List.of(FireMode.SEMI), Optic.IRON),
+    YS12(WeaponClass.SHOTGUN, Ammo.SHELL, 19, 6.4, 6, 18, 7, 6, 50, 64, 0, 44, 125, 6.8, 5.8, 0.66, 8, 1.5, 3.1F, 0.8F, 190, true, List.of(FireMode.SEMI), Optic.IRON),
+    FS45(WeaponClass.RIFLE, Ammo.HEAVY, 8, 5.5, 25, 70, 20, 2, 44, 56, 0, 96, 110, 5.2, 2.0, 0.2, 1, 2.2, 1.1F, 0.34F, 620, true, List.of(FireMode.AUTO, FireMode.SEMI), Optic.IRON),
+    BL40(WeaponClass.LAUNCHER, Ammo.GRENADE, 22, 22, 0, 1, 1, 34, 52, 52, 0, 120, 32, 6, 1.6, 0.5, 1, 1.0, 3.6F, 0.6F, 24, false, List.of(FireMode.SEMI), Optic.IRON),
     // Toplama silahlar: demirden önce, sıradan çalışma masasında yapılır. Zayıf ve yavaştır, eklenti almaz.
     BT1(WeaponClass.PISTOL, Ammo.NINE_MM, 6, 3, 6, 18, 1, 20, 44, 44, 0, 32, 95, 5.0, 2.4, 0.5, 1, 2.0, 3.4F, 0.8F, 60, false, List.of(FireMode.SEMI), Optic.IRON),
     CT2(WeaponClass.SHOTGUN, Ammo.SHELL, 18, 5, 5, 14, 2, 8, 62, 62, 0, 36, 110, 6.5, 6.2, 0.7, 8, 1.5, 4.6F, 1.1F, 150, false, List.of(FireMode.SEMI), Optic.IRON);
@@ -221,8 +226,29 @@ public enum Gun {
         return chamberable;
     }
 
+    /** Mermisi tek tek, tüpüne sürülen silah. */
     public boolean shellByShell() {
-        return this == PG12;
+        return this == PG12 || this == LK30;
+    }
+
+    /** Her atıştan sonra tetik korkuluğundaki kol indirilip kaldırılır. */
+    public boolean isLeverAction() {
+        return this == LK30;
+    }
+
+    /** Topu yana açılarak dolan tabanca. */
+    public boolean isRevolver() {
+        return this == RV44;
+    }
+
+    /** Atıştan sonra yeni mermiyi oyuncunun eli sürer. */
+    public boolean handCycled() {
+        return isBoltAction() || isPumpAction() || isLeverAction();
+    }
+
+    /** Susturucusu namlunun parçasıdır, çıkmaz. */
+    public boolean quiet() {
+        return this == FS45;
     }
 
     public boolean isBoltAction() {
@@ -233,16 +259,17 @@ public enum Gun {
         return this == PG12;
     }
 
+    /** Mermi değil, patlayan bir şey atar. */
     public boolean isLauncher() {
-        return this == RK7;
+        return weaponClass == WeaponClass.LAUNCHER;
     }
 
-    /** Çalışma masasında yapılan ilkel silah. */
     /** Tutukluk yapana kadar atış: yüz şarjör. TK-4 için 3.000. */
     public int life() {
         return clip() * 100;
     }
 
+    /** Çalışma masasında yapılan ilkel silah. */
     public boolean makeshift() {
         return this == BT1 || this == CT2;
     }
@@ -254,11 +281,24 @@ public enum Gun {
 
     /** Namlusu ortadan kırılarak dolan silah. */
     public boolean breakAction() {
-        return makeshift();
+        return makeshift() || this == BL40;
     }
 
     public boolean supportsSuppressor() {
-        return takesParts() && this != PG12 && this != LT60;
+        return takesParts() && weaponClass != WeaponClass.SHOTGUN && this != LT60 && this != RV44 && this != LK30 && !quiet();
+    }
+
+    public boolean supportsMuzzle(Attachment.Muzzle muzzle) {
+        return switch (muzzle) {
+            case NONE -> !quiet();
+            case SUPPRESSOR -> supportsSuppressor() || quiet();
+            case COMPENSATOR -> takesParts() && !quiet();
+        };
+    }
+
+    /** Toplu tabancanın şarjörü yoktur. */
+    public boolean supportsMag(Attachment.Mag mag) {
+        return mag == Attachment.Mag.STANDARD || takesParts() && !isRevolver();
     }
 
     public boolean supportsUnderbarrel() {

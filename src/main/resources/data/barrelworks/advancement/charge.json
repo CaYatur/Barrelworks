@@ -1,0 +1,31 @@
+{
+  "parent": "barrelworks:defence",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:detonator"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:remote_charge"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.charge.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.charge.description"
+    }
+  },
+  "requirements": [
+    [
+      "k0"
+    ]
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "parent": "barrelworks:bench",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:camo_hood"
+          }
+        ]
+      }
+    },
+    "k1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:camo_jacket"
+          }
+        ]
+      }
+    },
+    "k2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:camo_trousers"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:camo_jacket"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.camouflage.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.camouflage.description"
+    }
+  },
+  "requirements": [
+    [
+      "k0"
+    ],
+    [
+      "k1"
+    ],
+    [
+      "k2"
+    ]
+  ]
+}

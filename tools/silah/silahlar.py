@@ -486,4 +486,6 @@ def attachments():
 
 
 GUNS = dict(nt9=nt9, baron=baron, hm9=hm9, vx45=vx45, tk4=tk4, kz47=kz47, pg12=pg12, dm14=dm14, kx338=kx338, lt60=lt60, rk7=rk7, bt1=bt1, ct2=ct2)
-OPTIC = dict(nt9=None, baron=None, hm9=None, vx45=None, tk4=None, kz47=None, pg12=None, dm14='scope_2x', kx338='scope_4x', lt60=None, rk7=None, bt1=None, ct2=None)
+from yeni import YENI
+GUNS.update(YENI)
+OPTIC = dict(nt9=None, baron=None, hm9=None, vx45=None, tk4=None, kz47=None, pg12=None, dm14='scope_2x', kx338='scope_4x', lt60=None, rk7=None, bt1=None, ct2=None, **{k: None for k in YENI})

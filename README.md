@@ -2,7 +2,7 @@
 
 *Türkçe | [English](README.en.md)*
 
-NeoForge (Minecraft 26.3 ve 26.4.1) için gerçekçi silah modu. 13 silah, survivalda üç kademeli silah tezgâhı, mermiyi gerçekten kesen üç seviyeli zırh, siper, bombalar, silahlı yağmacılar ve nöbetçi taret.
+NeoForge (Minecraft 26.3 ve 26.4.1) için gerçekçi silah modu. 18 silah, survivalda üç kademeli silah tezgâhı, mermiyi gerçekten kesen üç seviyeli zırh, siper, bombalar, mayın, sağlık ve keşif eşyaları, silahçı köylü, silahlı yağmacılar ve nöbetçi taret.
 
 ![TK-4 elde, atış alanında iki hedef kuklası](docs/resimler/elde-tk4.png)
 
@@ -12,13 +12,13 @@ NeoForge (Minecraft 26.3 ve 26.4.1) için gerçekçi silah modu. 13 silah, survi
 2. Adının sonunda oyununun sürümü yazan dosyayı (`mc26.3` veya `mc26.4.1`) `mods` klasörüne koy.
 3. Çok oyunculu oyunda dosya hem sunucuda hem her oyuncuda bulunmalıdır.
 
-Yaratıcı modda her şey **Barrelworks** sekmesindedir.
+Yaratıcı modda her şey **Barrelworks** sekmesindedir. Oyunda **Saha Rehberi** (çalışma masasında bir kitap ve bir bakır külçe) bu sayfanın kısasını anlatır. [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) kuruluysa tezgâhın bütün tarifleri orada da görünür.
 
 ![Yaratıcı moddaki Barrelworks sekmesi](docs/resimler/esyalar.png)
 
 ## Tuşlar
 
-Tuşlar yalnız bu modun silahı eldeyken çalışır, Minecraft'ın tuş ayarlarından değiştirilir.
+Silah tuşları yalnız bu modun silahı eldeyken çalışır. Hepsi Minecraft'ın tuş ayarlarından değiştirilir.
 
 | Tuş | İş |
 |---|---|
@@ -30,6 +30,9 @@ Tuşlar yalnız bu modun silahı eldeyken çalışır, Minecraft'ın tuş ayarla
 | Z | Eklenti ekranı |
 | Y | Silahı incele |
 | Koşma tuşu, dürbünle bakarken | Nefesini tut |
+| N | Takılı gece görüş gözlüğünü aç, kapat |
+| H | Giyilen mühimmat yeleğini aç |
+| Zıplama tuşu, düşerken | Sırttaki paraşütü aç |
 
 ## Survivalda nereden başlanır
 
@@ -42,9 +45,9 @@ Tuşlar yalnız bu modun silahı eldeyken çalışır, Minecraft'ın tuş ayarla
 
 | Kademe | Bedeli | Açılanlar |
 |---|---|---|
-| 1 | tezgâhın kendisi | NT-9, PG-12, mermileri, parçalar, molotof |
-| 2 | 8 çelik, 4 kızıltaş, 2 elmas | HM-9, VX-45, Baron .50, TK-4, KZ-47, balistik set I ve II, eklentilerin çoğu, mermi çeşitleri, bombalar |
-| 3 | 8 çelik, 4 blaze çubuğu, 2 netherit hurdası | DM-14, KX-338, LT-60, RK-7, balistik set III, 8x, gece ve termal dürbün, nöbetçi taret |
+| 1 | tezgâhın kendisi | NT-9, RV-44, PG-12, LK-30, mermileri, parçalar, bıçak, bandaj, onarım seti, kamuflaj, boyalar, kum torbası, dikenli tel, silah rafı, mühimmat sandığı, molotof |
+| 2 | 8 çelik, 4 kızıltaş, 2 elmas | HM-9, VX-45, Baron .50, TK-4, KZ-47, balistik set I ve II, eklentilerin çoğu, mermi çeşitleri, bombalar, sağlık çantası, adrenalin, el dürbünü, gaz maskesi, mühimmat yeleği, paraşüt, mayın |
+| 3 | 8 çelik, 4 blaze çubuğu, 2 netherit hurdası | DM-14, KX-338, LT-60, YS-12, FS-45, BL-40, RK-7, balistik set III, 8x, gece ve termal dürbün, gece görüş gözlüğü, uzaktan patlayıcı, nöbetçi taret |
 
 Ekran neyin eksik olduğunu gösterir. Tezgâhı kırınca kademesi eşyasında kalır.
 
@@ -59,18 +62,35 @@ Yakından, canı tam (10 kalp) oyuncuyu öldüren gövde isabeti. I, II ve III b
 | BT-1 | 9 mm | 4 | 5 | 5 | 6 | 7 | 9 | 12 | 2 |
 | CT-2 | Av fişeği | 2 | 2 | 2 | 2 | 3 | 3 | 4 | 1 |
 | NT-9 | 9 mm | 4 | 5 | 6 | 6 | 8 | 10 | 13 | 2 |
+| RV-44 | Ağır tabanca | 2 | 3 | 3 | 3 | 4 | 5 | 6 | 1 |
+| LK-30 | Ağır tabanca | 2 | 2 | 3 | 3 | 3 | 4 | 5 | 1 |
 | Baron .50 | Ağır tabanca | 2 | 3 | 3 | 3 | 4 | 4 | 5 | 1 |
 | HM-9 | 9 mm | 4 | 5 | 6 | 6 | 8 | 10 | 13 | 2 |
 | VX-45 | Ağır tabanca | 5 | 6 | 7 | 7 | 9 | 10 | 13 | 3 |
+| FS-45 | Ağır tabanca | 3 | 3 | 4 | 4 | 5 | 6 | 7 | 2 |
 | TK-4 | 5.56 mm | 3 | 3 | 4 | 4 | 5 | 6 | 7 | 1 |
 | KZ-47 | 7.62 mm | 2 | 3 | 3 | 3 | 4 | 4 | 5 | 1 |
 | LT-60 | 5.56 mm | 3 | 4 | 4 | 4 | 5 | 6 | 8 | 2 |
 | DM-14 | 7.62 mm | 2 | 2 | 3 | 3 | 3 | 3 | 4 | 1 |
 | PG-12 | Av fişeği | 1 | 1 | 2 | 2 | 2 | 2 | 3 | 1 |
+| YS-12 | Av fişeği | 2 | 2 | 2 | 2 | 3 | 3 | 4 | 1 |
 | KX-338 | .338 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 1 |
+| BL-40 | 40 mm bomba | merkezde 22 can, 5 blokta biter | | | | | | | |
 | RK-7 | Roket | merkezde 30 can, 6 blokta biter | | | | | | | |
 
 Hasar uzaklaştıkça azalır. Mermi düşer ve yolda zaman geçirir.
+
+- **RV-44** toplu tabancadır: altı mermi birden dolar, şarjör ve susturucu almaz.
+- **LK-30** kollu tüfektir: mermileri tek tek dolar, doldururken de ateş edebilirsin.
+- **YS-12** yarı otomatik av tüfeğidir: PG-12'den hafif vurur, iki buçuk kat hızlı atar.
+- **FS-45**'in susturucusu gövdesindedir. Atışı 48 bloktan öteye duyulmaz.
+- **BL-40** kavisli giden 40 mm bomba atar. Baştan blok kırmaz.
+
+![RV-44 elde](docs/resimler/elde-rv44.png)
+
+![LK-30 ile nişan](docs/resimler/nisan-lk30.png)
+
+![BL-40 elde](docs/resimler/elde-bl40.png)
 
 ![KX-338 dürbününden hedef kuklası](docs/resimler/nisan-kx338.png)
 
@@ -82,9 +102,9 @@ Hasar uzaklaştıkça azalır. Mermi düşer ve yolda zaman geçirir.
 
 ### Mermiler
 
-Mermi envanterde tek tek durur. R yalnız eksik mermiyi alır, silahta kalan boşa gitmez. **Mühimmat kutusu** 9 göz mermi taşır, silah kutudan da dolar. Ateş edince yere **boş kovan** düşer; 32 kovan tezgâhta 1 bakır olur.
+Mermi envanterde tek tek durur. R yalnız eksik mermiyi alır, silahta kalan boşa gitmez. **Mühimmat kutusu** 9, giyilen **mühimmat yeleği** 18 göz mermi taşır; silah onların içinden de dolar. Ateş edince yere **boş kovan** düşer; 32 kovan tezgâhta 1 bakır olur.
 
-Av fişeği ve roket dışındaki mermilerin çeşitleri vardır, X ile değişir:
+Av fişeği, bomba ve roket dışındaki mermilerin çeşitleri vardır, X ile değişir:
 
 | Çeşit | Farkı |
 |---|---|
@@ -111,6 +131,8 @@ Eklentiler tezgâhta yapılan eşyalardır. Z ekranında takılır, çıkınca �
 - Nişan alırken önündeki bloğa veya köşeye dayanınca geri tepme yüzde 40, sapma yarı yarıya azalır.
 - 4x ve daha güçlü dürbün hafifçe sallanır. Koşma tuşuyla nefes tutunca 4 saniye durur.
 - Silahın ömrü yüz şarjördür. Bitince tutukluk yapar, tezgâhta en çok 4 çelikle yepyeni olur. Zırh da aynı ekranda onarılır.
+- **Onarım seti** tezgâhtan uzaktayken silahın ömrünün üçte birini geri verir.
+- **Boyalar:** çöl, orman, kar, şehir, kor ve altın. Silahı öteki eline alıp boyayla sağ tıkla. Boya sökücü eski rengini geri getirir.
 
 ![Tezgâhın onarım ekranı](docs/resimler/tezgah-onarim.png)
 
@@ -133,7 +155,35 @@ Eklentiler tezgâhta yapılan eşyalardır. Z ekranında takılır, çıkınca �
 
 ![Balistik set III giymiş oyuncu](docs/resimler/zirh-3.png)
 
+## Sağlık, bıçak ve giyilenler
+
+| Eşya | İş |
+|---|---|
+| Bandaj | Kanamayı durdurur |
+| Sağlık çantası | Dört saniyede 5 kalp verir, kanamayı durdurur |
+| Adrenalin iğnesi | 10 saniye hız ve can yenilenmesi, yarım dakikada bir |
+| Savaş bıçağı | Kılıçtan hızlı; arkadan vurunca fazladan 3 kalp |
+| El dürbünü | 7 kat yaklaştırır, uzaklığı ve yönü yazar |
+| Gece görüş gözlüğü | Karanlığı açar, bir kızıltaşla 2 dakika |
+| Gaz maskesi | Sisin içini seyreltir, molotof hasarını yarıya indirir |
+| Mühimmat yeleği | 18 göz mermi, daha çabuk doldurma |
+| Kamuflaj takımı | Üç parça birlikte canavarların seni görme uzaklığını üçte bire indirir. Oyunculardan saklamaz |
+| Paraşüt | Düşerken açılır, baktığın yöne süzülür |
+
+![Kamuflaj takımı](docs/resimler/kamuflaj.png)
+
+![Gaz maskesi ve mühimmat yeleği](docs/resimler/maske-yelek.png)
+
+![Gece görüş gözlüğüyle gece yarısı](docs/resimler/gozluk.png)
+
+![El dürbünü uzaklığı yazıyor](docs/resimler/el-durbunu.png)
+
+![Açık paraşüt](docs/resimler/parasut.png)
+
 ## Siper
+
+**Kum torbası** her mermiyi durdurur, üst üste konur.
+
 
 Mermi ince ve yumuşak bloktan zayıflayarak geçer. Taş, toprak ve metal durdurur, cam kırılır. Bir blok kalınlığın arkasına hasarın geçen payı:
 
@@ -160,6 +210,34 @@ Sağ tıkla atılır, eğilerek atınca yakına düşer.
 ![Sis bulutu dışarıdan](docs/resimler/sis.png)
 
 ![Yerde yanan molotof](docs/resimler/molotof.png)
+
+## Mayın, patlayıcı ve mevzi
+
+| Blok | İş |
+|---|---|
+| Mayın | 3 saniyede kurulur, üstüne basanda patlar: merkezde 20 can, 4 blokta biter. Sahibine ve takımına patlamaz. Sahibi eğilip sağ tıklayınca geri alır, yabancı kırmaya kalkarsa patlar |
+| Uzaktan patlayıcı | Her yüzeye yapışır, kumandaya basınca 64 bloktan patlar: merkezde 28 can, 6 blokta biter |
+| Dikenli tel | İçinden geçeni yavaşlatır ve yaralar |
+| Silah rafı | Üç silahı duvarda gösterir. Boş elle alınır |
+| Mühimmat sandığı | 27 göz, yalnız mermi alır. Huniyle dolar ve boşalır |
+
+Mayın ve patlayıcı baştan blok kırmaz.
+
+![Kum torbasından siper ve arkasında dikenli tel](docs/resimler/siper.png)
+
+![Mayın ve uzaktan patlayıcı](docs/resimler/mayin.png)
+
+![Silah rafında LK-30, çöl boyalı YS-12 ve KX-338](docs/resimler/silah-rafi.png)
+
+## Silahçı köylü ve gelişimler
+
+Köye konan silah tezgâhı işsiz bir köylüyü **silahçı** yapar. Zümrüte mermi, parça, onarım seti ve sağlık çantası satar; barut, bakır ve demir alır. Hazır silah satmaz.
+
+21 gelişim, boru tabancadan üçüncü kademeye kadar yolu gösterir.
+
+![Silahçı köylü](docs/resimler/silahci.png)
+
+![Saha rehberi](docs/resimler/rehber.png)
 
 ## Yağmacılar, ganimet ve bosslar
 
@@ -201,12 +279,14 @@ Ayarlar `config/barrelworks-synced.toml` dosyasındadır. Çok oyunculu oyunda s
 | `gun_wear` | Silahlar yıpranır | açık |
 | `bleeding` | Ağır isabet kanatır | açık |
 | `disabled_guns` | Kapatılan silahlar: ateş etmez, yapılmaz | boş |
+| `disabled_items` | Kapatılan öteki eşyalar, örneğin `landmine`, `parachute`: yapılmaz, çalışmaz | boş |
 | `disabled_dimensions` | Silahların çalışmadığı dünyalar | Kule Savaşı arenası |
 | `armed_pillagers` | Silahlı yağmacı oranı | 0.25 |
 | `pillager_damage` | Yağmacı mermisinin payı | 0.5 |
 | `loot` | Sandık ve yağmacı ganimeti | açık |
 | `grenades` | Bombalar | açık |
-| `grenades_break_blocks` | Parça bombası blok kırar | kapalı |
+| `grenades_break_blocks` | Parça bombası ve BL-40 blok kırar | kapalı |
+| `mines_and_charges_break_blocks` | Mayın ve uzaktan patlayıcı blok kırar | kapalı |
 | `turret_shoots_players` | Taret yabancı oyunculara da ateş eder | kapalı |
 | `turret_damage` | Taret mermisinin payı | 0.5 |
 

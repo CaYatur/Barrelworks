@@ -7,6 +7,7 @@ import com.cayadev.barrelworks.core.Gun;
 import com.cayadev.barrelworks.block.ModBlocks;
 import com.cayadev.barrelworks.entity.ModEntities;
 import com.cayadev.barrelworks.gun.GunItem;
+import com.cayadev.barrelworks.item.GuideItem;
 import com.cayadev.barrelworks.item.ModItems;
 import com.cayadev.barrelworks.item.ModParticles;
 import com.cayadev.barrelworks.net.ActionPayload;
@@ -26,6 +27,7 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import net.minecraft.world.entity.monster.illager.Pillager;
@@ -71,6 +73,9 @@ public final class BarrelworksClient {
     static final KeyMapping ROUND = key("round", InputConstants.KEY_X);
     static final KeyMapping INSPECT = key("inspect", InputConstants.KEY_Y);
 
+    static final KeyMapping GOGGLES = new KeyMapping("key.barrelworks.goggles", KeyConflictContext.IN_GAME, InputConstants.Type.KEYBOARD, InputConstants.KEY_N, CATEGORY);
+    static final KeyMapping VEST = new KeyMapping("key.barrelworks.vest", KeyConflictContext.IN_GAME, InputConstants.Type.KEYBOARD, InputConstants.KEY_H, CATEGORY);
+
     public BarrelworksClient(IEventBus modBus) {
         modBus.addListener(BarrelworksClient::registerKeys);
         modBus.addListener(BarrelworksClient::registerPayloads);
@@ -78,21 +83,26 @@ public final class BarrelworksClient {
         modBus.addListener(BarrelworksClient::registerPoses);
         ClientSetup setup = new ClientSetup(modBus);
         setup.entity(ModEntities.RK7_ROCKET, ThrownItemRenderer::new);
+        setup.entity(ModEntities.BL40_GRENADE, ThrownItemRenderer::new);
         setup.entity(ModEntities.TARGET_DUMMY, TargetDummyRenderer::new);
         setup.entity(ModEntities.RANGE_TARGET, TargetDummyRenderer::new);
         setup.entity(ModEntities.BOMB, BombRenderer::new);
         setup.block(ModBlocks.TURRET_ENTITY, TurretRenderer::new);
+        setup.block(ModBlocks.GUN_RACK_ENTITY, GunRackRenderer::new);
         setup.block(ModBlocks.RANGE_BOARD_ENTITY, RangeBoardRenderer::new);
         setup.particle(ModParticles.SHELL_CASING, ShellCasingParticle::brass);
         setup.particle(ModParticles.SHELL_HULL, ShellCasingParticle::hull);
         setup.particle(ModParticles.GUN_SMOKE, GunParticle::smoke);
         setup.particle(ModParticles.IMPACT_DUST, GunParticle::dust);
         setup.particle(ModParticles.IMPACT_SPARK, GunParticle::spark);
+        setup.hud(Barrelworks.id("gear"), GearView::render);
         setup.hud(Barrelworks.id("gun"), GunHud::render);
-        setup.hideCrosshair(GunHud::hidesCrosshair);
+        setup.hideCrosshair(() -> GunHud.hidesCrosshair() || GearView.hidesCrosshair());
         NeoForge.EVENT_BUS.register(SmokeClouds.class);
         GunBenchBlock.opener = pos -> Minecraft.getInstance().gui.setScreen(new BenchScreen(pos.immutable()));
+        GuideItem.opener = () -> Minecraft.getInstance().gui.setScreen(new GuideScreen());
         NeoForge.EVENT_BUS.register(BarrelworksClient.class);
+        NeoForge.EVENT_BUS.register(GearView.class);
         NeoForge.EVENT_BUS.register(GunHud.class);
         NeoForge.EVENT_BUS.register(GunAnimator.class);
         NeoForge.EVENT_BUS.register(BulletHoleDecals.class);
@@ -110,7 +120,7 @@ public final class BarrelworksClient {
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {
         event.registerCategory(CATEGORY);
-        for (KeyMapping key : new KeyMapping[] {RELOAD, ADS, REFIT, FIRE_MODE, ROUND, INSPECT}) {
+        for (KeyMapping key : new KeyMapping[] {RELOAD, ADS, REFIT, FIRE_MODE, ROUND, INSPECT, GOGGLES, VEST}) {
             event.register(key);
         }
     }
@@ -162,6 +172,16 @@ public final class BarrelworksClient {
         while (REFIT.consumeClick()) {
             if (holding() && mc.gui.screen() == null) {
                 mc.gui.setScreen(new GunRefitScreen());
+            }
+        }
+        while (GOGGLES.consumeClick()) {
+            if (mc.player != null && mc.player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.NIGHT_GOGGLES.get())) {
+                GearView.act(ActionPayload.GOGGLES);
+            }
+        }
+        while (VEST.consumeClick()) {
+            if (mc.player != null && mc.player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.AMMO_VEST.get())) {
+                GearView.act(ActionPayload.VEST);
             }
         }
         while (INSPECT.consumeClick()) {

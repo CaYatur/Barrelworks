@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "axis=x,odd=false": {
+   "model": "barrelworks:block/sandbag_a"
+  },
+  "axis=x,odd=true": {
+   "model": "barrelworks:block/sandbag_b"
+  },
+  "axis=z,odd=false": {
+   "model": "barrelworks:block/sandbag_a",
+   "y": 90
+  },
+  "axis=z,odd=true": {
+   "model": "barrelworks:block/sandbag_b",
+   "y": 90
+  }
+ }
+}

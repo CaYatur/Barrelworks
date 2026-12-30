@@ -92,9 +92,9 @@ public final class Workbench {
         return state.getBlock() instanceof GunBenchBlock ? state.getValue(GunBenchBlock.TIER) : 0;
     }
 
-    /** Sunucunun kapattığı silah üretilemez. */
+    /** Sunucunun kapattığı silah ve eşya üretilemez. */
     public static boolean allowed(Recipe recipe) {
-        return recipe.group() != Bench.Group.GUN || BarrelworksConfig.enabled(GunItem.of(result(recipe)));
+        return BarrelworksConfig.enabled(GunItem.of(result(recipe))) && BarrelworksConfig.allowed(recipe.item().substring(recipe.item().indexOf(':') + 1));
     }
 
     /** @return kaç kez üretildi */
@@ -187,6 +187,17 @@ public final class Workbench {
         }
         player.level().playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.8F, 1);
         return true;
+    }
+
+    /** Onarım setinin bir kullanımı. */
+    public static void patch(ItemStack stack) {
+        Gun gun = GunItem.of(stack);
+        if (gun != null) {
+            GunState state = GunItem.state(stack);
+            GunItem.setState(stack, state.withFired(Repairs.kit(state.fired(), gun.life())));
+        } else {
+            stack.setDamageValue(Repairs.kit(stack.getDamageValue(), stack.getMaxDamage()));
+        }
     }
 
     public static boolean upgrade(ServerPlayer player, BlockPos pos) {

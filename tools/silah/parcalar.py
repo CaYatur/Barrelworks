@@ -194,6 +194,8 @@ def yaz(kok, cephane_konum):
         kit.D = yogun; m = fn(); esya(ad, m, konum(m, egim, gui))
     import bombalar
     bombalar.yaz(kok, esya)
+    import yeni_esya
+    yeni_esya.yaz(kok, esya)
     kit.D = 9.0
     for ad in KALIP:
         for ek, uc in CESIT.items():
@@ -212,5 +214,3 @@ def yaz(kok, cephane_konum):
     json.dump({'model': {'type': 'minecraft:select', 'property': 'minecraft:block_state', 'block_state_property': 'tier',
                          'cases': [{'when': str(k), 'model': {'type': 'minecraft:model', 'model': f'barrelworks:block/gun_bench_{k}'}} for k in (2, 3)],
                          'fallback': {'type': 'minecraft:model', 'model': 'barrelworks:block/gun_bench_1'}}}, open(f'{kok}/items/gun_bench.json', 'w'), indent=1)
-    for ad in ('gun_bt1', 'gun_ct2'):
-        json.dump({'model': {'type': 'minecraft:model', 'model': f'barrelworks:item/{ad}'}}, open(f'{kok}/items/{ad}.json', 'w'), indent=2)

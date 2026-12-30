@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        deney: [silah, tezgah, zirh, eklenti, dunya, bomba, hayatta, duello, uzun, saglam]
+        deney: [silah, tezgah, zirh, eklenti, dunya, bomba, hayatta, duello, uzun, saglam, saha]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -164,7 +164,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bolum: ${{ fromJSON(inputs.mc == '26.3' && '["silah","ozellik","ikisi"]' || '["silah","ozellik"]') }}
+        bolum: ${{ fromJSON(inputs.mc == '26.3' && '["silah","ozellik","saha","ikisi"]' || '["silah","ozellik","saha"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -186,6 +186,15 @@ jobs:
           echo "$adres"
           curl -fsSL -o run/itest/mods/KuleSavasi.jar "$adres"
           cp run/itest/mods/KuleSavasi.jar run/itest-client/mods/
+      - name: JEI, tarif görüntüleyici desteği denensin diye
+        if: matrix.bolum == 'saha'
+        env:
+          MC: ${{ inputs.mc }}
+        run: |
+          surum() { grep "^$1=" "surumler/$MC.properties" | cut -d= -f2; }
+          jei="jei-$(surum minecraft_version)-neoforge"
+          mkdir -p run/itest-client/mods
+          curl -fsSL -o run/itest-client/mods/jei.jar "https://maven.blamejared.com/mezz/jei/$jei/$(surum jei_version)/$jei-$(surum jei_version).jar"
       - name: Gerçek istemciyle deneme
         env:
           BOLUM: ${{ matrix.bolum }}

@@ -1,0 +1,32 @@
+{
+  "parent": "barrelworks:defence",
+  "criteria": {
+    "k0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "barrelworks:sentry_turret"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "barrelworks:sentry_turret"
+    },
+    "title": {
+      "translate": "advancements.barrelworks.turret.title"
+    },
+    "description": {
+      "translate": "advancements.barrelworks.turret.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "k0"
+    ]
+  ]
+}

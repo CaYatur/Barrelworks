@@ -424,5 +424,144 @@
     "sounds": [
       "barrelworks:gun/smoke_hiss"
     ]
+  },
+  "gun.rv44": {
+    "subtitle": "subtitles.barrelworks.gun.rv44",
+    "sounds": [
+      "barrelworks:gun/rv44_1",
+      "barrelworks:gun/rv44_2",
+      "barrelworks:gun/rv44_3",
+      "barrelworks:gun/rv44_4"
+    ]
+  },
+  "gun.lk30": {
+    "subtitle": "subtitles.barrelworks.gun.lk30",
+    "sounds": [
+      "barrelworks:gun/lk30_1",
+      "barrelworks:gun/lk30_2",
+      "barrelworks:gun/lk30_3",
+      "barrelworks:gun/lk30_4"
+    ]
+  },
+  "gun.ys12": {
+    "subtitle": "subtitles.barrelworks.gun.ys12",
+    "sounds": [
+      "barrelworks:gun/ys12_1",
+      "barrelworks:gun/ys12_2",
+      "barrelworks:gun/ys12_3",
+      "barrelworks:gun/ys12_4"
+    ]
+  },
+  "gun.fs45": {
+    "subtitle": "subtitles.barrelworks.gun.fs45",
+    "sounds": [
+      "barrelworks:gun/fs45_1",
+      "barrelworks:gun/fs45_2",
+      "barrelworks:gun/fs45_3",
+      "barrelworks:gun/fs45_4"
+    ]
+  },
+  "gun.bl40_fire": {
+    "subtitle": "subtitles.barrelworks.gun.bl40_fire",
+    "sounds": [
+      "barrelworks:gun/bl40_fire_1",
+      "barrelworks:gun/bl40_fire_2"
+    ]
+  },
+  "gun.lever": {
+    "subtitle": "subtitles.barrelworks.gun.lever",
+    "sounds": [
+      "barrelworks:gun/lever_1",
+      "barrelworks:gun/lever_2"
+    ]
+  },
+  "gun.cylinder_open": {
+    "subtitle": "subtitles.barrelworks.gun.cylinder_open",
+    "sounds": [
+      "barrelworks:gun/cylinder_open_1",
+      "barrelworks:gun/cylinder_open_2"
+    ]
+  },
+  "gun.cylinder_close": {
+    "subtitle": "subtitles.barrelworks.gun.cylinder_close",
+    "sounds": [
+      "barrelworks:gun/cylinder_close_1",
+      "barrelworks:gun/cylinder_close_2"
+    ]
+  },
+  "gun.knife_back": {
+    "subtitle": "subtitles.barrelworks.gun.knife_back",
+    "sounds": [
+      "barrelworks:gun/knife_back_1",
+      "barrelworks:gun/knife_back_2"
+    ]
+  },
+  "gun.medkit": {
+    "subtitle": "subtitles.barrelworks.gun.medkit",
+    "sounds": [
+      "barrelworks:gun/medkit"
+    ]
+  },
+  "gun.adrenaline": {
+    "subtitle": "subtitles.barrelworks.gun.adrenaline",
+    "sounds": [
+      "barrelworks:gun/adrenaline"
+    ]
+  },
+  "gun.goggles_on": {
+    "subtitle": "subtitles.barrelworks.gun.goggles_on",
+    "sounds": [
+      "barrelworks:gun/goggles_on"
+    ]
+  },
+  "gun.goggles_off": {
+    "subtitle": "subtitles.barrelworks.gun.goggles_off",
+    "sounds": [
+      "barrelworks:gun/goggles_off"
+    ]
+  },
+  "gun.mine_arm": {
+    "subtitle": "subtitles.barrelworks.gun.mine_arm",
+    "sounds": [
+      "barrelworks:gun/mine_arm"
+    ]
+  },
+  "gun.mine_step": {
+    "subtitle": "subtitles.barrelworks.gun.mine_step",
+    "sounds": [
+      "barrelworks:gun/mine_step"
+    ]
+  },
+  "gun.charge_beep": {
+    "subtitle": "subtitles.barrelworks.gun.charge_beep",
+    "sounds": [
+      "barrelworks:gun/charge_beep"
+    ]
+  },
+  "gun.detonator": {
+    "subtitle": "subtitles.barrelworks.gun.detonator",
+    "sounds": [
+      "barrelworks:gun/detonator"
+    ]
+  },
+  "gun.parachute": {
+    "subtitle": "subtitles.barrelworks.gun.parachute",
+    "sounds": [
+      "barrelworks:gun/parachute"
+    ]
+  },
+  "gun.paint": {
+    "subtitle": "subtitles.barrelworks.gun.paint",
+    "sounds": [
+      "barrelworks:gun/paint"
+    ]
+  },
+  "gun.wire": {
+    "subtitle": "subtitles.barrelworks.gun.wire",
+    "sounds": [
+      "barrelworks:gun/wire_1",
+      "barrelworks:gun/wire_2",
+      "barrelworks:gun/wire_3"
+    ]
   }
 }

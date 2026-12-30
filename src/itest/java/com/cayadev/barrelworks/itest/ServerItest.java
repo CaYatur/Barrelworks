@@ -34,6 +34,7 @@ public final class ServerItest {
         parts.put("yeniden1", driver -> new RestartRun(driver, new Bot(driver.server, "donen")).before());
         parts.put("yeniden2", driver -> new RestartRun(driver, new Bot(driver.server, "donen")).after());
         parts.put("saglam", driver -> new SafetyRun(driver, new Bot(driver.server, "supheci"), new Bot(driver.server, "ikinci")).run());
+        parts.put("saha", driver -> new FieldRun(driver, new Bot(driver.server, "istihkam"), new Bot(driver.server, "yabanci")).run());
         parts.put("ikisi", driver -> new TogetherRun(driver, new Bot(driver.server, "ikili")).run());
         Driver.Script script = parts.get(System.getProperty("barrelworks.itest", ""));
         if (script != null) {

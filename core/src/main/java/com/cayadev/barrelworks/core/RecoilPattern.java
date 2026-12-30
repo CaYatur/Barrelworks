@@ -13,6 +13,7 @@ public final class RecoilPattern {
     private static final double[] HM9 = {.05, .20, .30, .20, 0, -.25, -.40, -.35, -.10, .20, .45, .50, .30, 0, -.30, -.50};
     private static final double[] VX45 = {0, .05, .10, .05, -.05, -.12, -.10, .02, .15, .22, .15, 0, -.18, -.25, -.15, .05};
     private static final double[] LT60 = {.30, -.35, .45, -.20, .60, -.50, .25, -.70, .55, -.30, .80, -.60, .35, -.80, .65, -.45};
+    private static final double[] FS45 = {.05, -.10, .15, .25, .10, -.15, -.35, -.40, -.20, .10, .30, .40, .25, 0};
     private static final double[] SINGLE = {.35, -.25, .50, -.40, .20, -.55};
 
     private RecoilPattern() {
@@ -25,6 +26,7 @@ public final class RecoilPattern {
             case HM9 -> HM9;
             case VX45 -> VX45;
             case LT60 -> LT60;
+            case FS45 -> FS45;
             default -> SINGLE;
         };
     }

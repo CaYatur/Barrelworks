@@ -4,6 +4,7 @@ import com.cayadev.barrelworks.bench.Workbench;
 import com.cayadev.barrelworks.block.GunBenchBlock;
 import com.cayadev.barrelworks.compat.client.ModScreen;
 import com.cayadev.barrelworks.core.BallisticsMath.HitZone;
+import com.cayadev.barrelworks.core.Ammo;
 import com.cayadev.barrelworks.core.Bench;
 import com.cayadev.barrelworks.core.Bench.Cost;
 import com.cayadev.barrelworks.core.Bench.Group;
@@ -402,7 +403,7 @@ public final class BenchScreen extends ModScreen {
         if (gun != null) {
             List<String> lines = new ArrayList<>();
             lines.add(GunUi.tr("barrelworks.bench.clip", gun.clip()));
-            lines.add(gun.isLauncher() ? GunUi.tr("barrelworks.sheet.rocket", GunText.number(DamageTable.ROCKET))
+            lines.add(gun.isLauncher() ? GunUi.tr(gun.ammo() == Ammo.GRENADE ? "barrelworks.sheet.grenade" : "barrelworks.sheet.rocket", GunText.number(DamageTable.blast(gun.ammo())))
                     : GunUi.tr("barrelworks.bench.kills", GunText.kills(gun, HitZone.BODY, DamageTable.Set.NONE), GunText.kills(gun, HitZone.HEAD, DamageTable.Set.NONE)));
             return lines;
         }
