@@ -247,6 +247,9 @@ final class SafetyRun {
             });
         }
         d.check("mermisiz silah istek yağmuruyla dolmaz", () -> all(ball()) == 0);
+        d.run(() -> a.player.setItemInHand(InteractionHand.MAIN_HAND, gun(Gun.TK4, GunState.defaultFor(Gun.TK4))));
+        d.ticks(20);
+        d.check("boş silahın tetiği, sonra ele alınan dolu silahı ateşlemez", () -> GunItem.state(a.player.getMainHandItem()).totalRounds() == 31);
     }
 
     // --- Yer yokken

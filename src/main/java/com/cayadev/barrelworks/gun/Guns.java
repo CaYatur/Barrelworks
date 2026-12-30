@@ -626,7 +626,10 @@ public final class Guns {
         FireClock timer = hand.clock(gun);
         double rate = gun.ticksPerShot();
         if (!timer.ready(now)) {
-            timer.hold(now, rate);
+            // Boş silahın tetiği sıraya girmez; girseydi hemen ardından ele alınan dolu silah kendiliğinden ateş ederdi.
+            if (state.totalRounds() > 0) {
+                timer.hold(now, rate);
+            }
             return;
         }
         if (jammed(player, gun, state, hand)) {

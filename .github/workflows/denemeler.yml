@@ -147,7 +147,7 @@ jobs:
           mkdir -p run/itest/mods
           echo 'eula=true' > run/itest/eula.txt
           cp src/itest/server.properties run/itest/
-          adres=$(curl -fsSL https://api.github.com/repos/CaYatur/KuleSavasi/releases/latest | jq -r '.assets[].browser_download_url | select(endswith(".jar"))' | head -1)
+          adres=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/CaYatur/KuleSavasi/releases/latest | jq -r '.assets[].browser_download_url | select(endswith(".jar"))' | head -1)
           echo "$adres"; curl -fsSL -o run/itest/mods/KuleSavasi.jar "$adres"
           for DENEY in ikisi; do
             rm -f run/itest/sonuc.txt
@@ -182,7 +182,7 @@ jobs:
         if: matrix.bolum == 'ikisi'
         run: |
           mkdir -p run/itest/mods run/itest-client/mods
-          adres=$(curl -fsSL https://api.github.com/repos/CaYatur/KuleSavasi/releases/latest | jq -r '.assets[].browser_download_url | select(endswith(".jar"))' | head -1)
+          adres=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/CaYatur/KuleSavasi/releases/latest | jq -r '.assets[].browser_download_url | select(endswith(".jar"))' | head -1)
           echo "$adres"
           curl -fsSL -o run/itest/mods/KuleSavasi.jar "$adres"
           cp run/itest/mods/KuleSavasi.jar run/itest-client/mods/
