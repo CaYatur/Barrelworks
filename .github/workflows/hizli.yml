@@ -1,0 +1,89 @@
+name: Hızlı deneme
+on:
+  push:
+    branches: [ek]
+permissions:
+  contents: write
+concurrency:
+  group: hizli-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sec:
+    runs-on: ubuntu-latest
+    outputs:
+      liste: ${{ steps.a.outputs.liste }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: a
+        run: echo "liste=$(cat .hizli)" >> $GITHUB_OUTPUT
+  is:
+    needs: sec
+    name: ${{ matrix.is.mc }} ${{ matrix.is.ad }}
+    strategy:
+      fail-fast: false
+      matrix:
+        is: ${{ fromJSON(needs.sec.outputs.liste) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ORG_GRADLE_PROJECT_mc: ${{ matrix.is.mc }}
+      AD: ${{ matrix.is.ad }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Derle
+        run: ./gradlew :core:test build itestClasses --console=plain --continue
+      - name: Dene
+        if: matrix.is.ad != 'derle'
+        run: |
+          mkdir -p run/itest
+          echo 'eula=true' > run/itest/eula.txt
+          cp src/itest/server.properties run/itest/
+          if [[ $AD == ist-* ]]; then
+            sudo apt-get update -q > /dev/null && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 libgles2 mesa-vulkan-drivers > /dev/null
+            mkdir -p run/itest-client/resimler && cp src/itest/options.txt run/itest-client/
+            [ "$ORG_GRADLE_PROJECT_mc" = 26.3 ] || export SDL_VIDEO_FORCE_EGL=1 SDL_VIDEO_X11_FORCE_EGL=1
+            MC=$ORG_GRADLE_PROJECT_mc
+            surum() { grep "^$1=" "surumler/$MC.properties" | cut -d= -f2; }
+            jei="jei-$(surum minecraft_version)-neoforge"
+            mkdir -p run/itest-client/mods
+            depo=https://maven.blamejared.com
+            curl -fsSL -o jei.pom "$depo/mezz/jei/$jei/$(surum jei_version)/$jei-$(surum jei_version).pom"
+            curl -fsSL -o run/itest-client/mods/jei.jar "$depo/mezz/jei/$jei/$(surum jei_version)/$jei-$(surum jei_version).jar"
+            # JEI'nin kendi ayar kitaplığı; sürümü JEI'nin listesinden okunur.
+            ayar="mezz_config-$(surum minecraft_version)-neoforge"
+            ayar_surum=$(grep -A1 "<artifactId>$ayar</artifactId>" jei.pom | sed -n 's/.*<version>\(.*\)<.*/\1/p')
+            [ -z "$ayar_surum" ] || curl -fsSL -o run/itest-client/mods/mezz_config.jar "$depo/net/mezzdev/config/$ayar/$ayar_surum/$ayar-$ayar_surum.jar"
+            export LIBGL_ALWAYS_SOFTWARE=1
+            timeout 1100 ./gradlew runItestServer -Pitest=istemci --console=plain > run/sunucu.log 2>&1 &
+            for i in $(seq 90); do grep -q 'Done (' run/sunucu.log && break; sleep 2; done
+            ALSOFT_DRIVERS=null timeout 900 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runItestClient -Pbolum=${AD#ist-} --console=plain > run/deneme.log 2>&1 || true
+            wait
+          else
+            timeout 1200 ./gradlew runItestServer -Pitest=$AD --console=plain > run/deneme.log 2>&1 || true
+          fi
+          grep -E 'KALDI|ölçüm|sonucu' run/deneme.log || true
+          grep -v 'DENEME geçti' run/deneme.log | grep -E 'error:|ERROR|FATAL|Exception|Caused|Mixin|^\s+at (com.cayadev|TRANSFORMER/barrel)' | head -80 || true
+          find run -name sonuc.txt | xargs tail -n 40
+          find run -name sonuc.txt | xargs grep -q '^TAMAM'
+      - name: Çıktılar
+        if: always() && matrix.is.ad != 'derle'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAL: ek-cikti-${{ matrix.is.mc }}-${{ matrix.is.ad }}
+        run: |
+          cikti=$(mktemp -d)
+          cp -r run/itest-client/resimler "$cikti" || true
+          cp run/*.log build/libs/*.jar $(find run -name sonuc.txt) "$cikti" || true
+          cd "$cikti"
+          git init -q -b $DAL
+          git config user.name "$(git -C "$GITHUB_WORKSPACE" log -1 --format=%an)"
+          git config user.email "$(git -C "$GITHUB_WORKSPACE" log -1 --format=%ae)"
+          git add -A && git commit -qm "Hızlı deneme çıktıları [skip ci]"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" $DAL
