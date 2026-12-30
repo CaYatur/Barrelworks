@@ -1,0 +1,2 @@
+HATA 0 denetim, 1 sorun
+yarıda kaldı: java.lang.IllegalStateException: beklenen olmadı: istemci

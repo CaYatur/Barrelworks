@@ -1,0 +1,119 @@
+Calculating task graph as no cached configuration is available for tasks: runItestServer
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :generateModMetadata UP-TO-DATE
+> Task :processItestResources UP-TO-DATE
+> Task :core:processResources NO-SOURCE
+> Task :core:compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :core:classes UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileItestJava UP-TO-DATE
+> Task :itestClasses UP-TO-DATE
+
+> Task :downloadAssets
+Loaded 135 artifacts from /home/runner/work/Barrelworks/Barrelworks/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 34
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c6e3361423de4b9b3b35cef61806a8f7f59dd4a7/34.json
+
+> Task :prepareItestServerRun
+
+> Task :runItestServer
+2026-12-30T02:14:47.912248376Z main WARN Advanced terminal features are not available in this environment
+[02:14:48] [main/INFO] [ne.ne.fm.st.Entrypoint/]: JVM Uptime at startup: 96ms
+[02:14:48] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Starting FancyModLoader version 12.0.17 (DEDICATED_SERVER in DEV)
+[02:14:48] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Game directory: /home/runner/work/Barrelworks/Barrelworks/run/itest
+[02:14:48] [main/INFO] [ne.ne.fm.lo.EarlyServiceDiscovery/]: Found 2 early service jars (out of 98) in 12ms
+[02:14:48] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Loading FML Early Services:
+[02:14:48] [main/INFO] [ne.ne.fm.lo.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/12.0.17/839a0248253c0799f3816070abf5e2949383b45a/loader-12.0.17.jar
+[02:14:48] [main/INFO] [ne.ne.fm.lo.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/12.0.17/acee53efe1ca73e298f81588531767142d210370/earlydisplay-12.0.17.jar
+[02:14:48] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: Not loading early display in headless mode.
+[02:14:48] [main/INFO] [ne.ne.fm.lo.mo.lo.GameLocator/]: Detected a joined NeoForge and Minecraft configuration. Applying filtering...
+[02:14:48] [main/INFO] [ne.ne.fm.lo.mo.lo.InDevFolderLocator/CORE]: Got mod coordinates barrelworks_itest%%/home/runner/work/Barrelworks/Barrelworks/build/classes/java/itest:barrelworks_itest%%/home/runner/work/Barrelworks/Barrelworks/build/resources/itest:barrelworks%%/home/runner/work/Barrelworks/Barrelworks/build/classes/java/main:barrelworks%%/home/runner/work/Barrelworks/Barrelworks/build/resources/main:barrelworks%%/home/runner/work/Barrelworks/Barrelworks/core/build/classes/java/main:barrelworks%%/home/runner/work/Barrelworks/Barrelworks/core/build/resources/main from env
+[02:14:48] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[02:14:48] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Barrelworks 0.7.0 (barrelworks)
+		Barrelworks denemeleri 1 (barrelworks_itest)
+		Minecraft 26.3 (minecraft)
+		NeoForge 26.3.0.119 (neoforge)
+[02:14:48] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=FML Env=SERVER
+[02:14:48] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Loading FML Plugins:
+[02:14:48] [main/INFO] [ne.ne.fm.lo.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.3.0.119/cf486f9b1110cd26e841a9c94743212017c74fb4/neoforge-26.3.0.119-universal.jar > net.neoforged.neoforge-coremods-26.3.0.119.jar
+[02:14:48] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Building game content classloader:
+ - barrelworks (composite(folder(/home/runner/work/Barrelworks/Barrelworks/build/classes/java/main), folder(/home/runner/work/Barrelworks/Barrelworks/build/resources/main), folder(/home/runner/work/Barrelworks/Barrelworks/core/build/classes/java/main)))
+ - barrelworks_itest (composite(folder(/home/runner/work/Barrelworks/Barrelworks/build/classes/java/itest), folder(/home/runner/work/Barrelworks/Barrelworks/build/resources/itest)))
+ - minecraft (composite(filtered(jar(/home/runner/work/Barrelworks/Barrelworks/build/moddev/artifacts/minecraft-patched-26.3.0.119.jar)), filtered(jar(/home/runner/work/Barrelworks/Barrelworks/build/moddev/artifacts/minecraft-patched-26.3.0.119.jar))))
+ - mixinextras.neoforge (jar(/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.3.0.119/cf486f9b1110cd26e841a9c94743212017c74fb4/neoforge-26.3.0.119-universal.jar > mixinextras-neoforge-0.5.5.jar))
+ - neoforge (composite(filtered(jar(/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.3.0.119/cf486f9b1110cd26e841a9c94743212017c74fb4/neoforge-26.3.0.119-universal.jar))))
+ - net.neoforged.fml.generated (empty(VirtualJar/net.neoforged.fml.generated))
+[02:14:48] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Built game content classloader in 23ms
+[02:14:49] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[02:14:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[02:14:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[02:14:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[02:14:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[02:14:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[02:14:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [time, set, time] and [time, set, timemarker] with inputs: [0, 0s, 0d, 0t]
+[02:14:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [time, set, timemarker] and [time, set, time] with inputs: [012]
+[02:14:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [time, of, clock, set, time] and [time, of, clock, set, timemarker] with inputs: [0, 0s, 0d, 0t]
+[02:14:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [time, of, clock, set, timemarker] and [time, of, clock, set, time] with inputs: [012]
+[02:14:52] [modloading-worker-2/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 26.3.0.119, for MC 26.3
+[02:14:53] [modloading-worker-2/INFO] [ne.ne.ne.co.VersionChecker/]: No mods enabled for version check
+[02:14:53] [main/INFO] [mojang/MinecraftServicesDiscoveryService]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[02:14:53] [Worker-Main-3/INFO] [minecraft/Main]: No existing world data, creating new world
+[02:14:53] [Worker-Main-3/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[02:14:54] [Worker-Main-3/INFO] [minecraft/AdvancementTree]: Loaded 1897 advancements
+[02:14:54] [main/INFO] [ne.ne.ne.co.cr.RecipePriorityManager/]: Loaded 0 recipe priority overrides
+[02:14:54] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 26.3
+[02:14:54] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[02:14:54] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[02:14:54] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[02:14:54] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[02:14:54] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[02:14:54] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[02:14:54] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[02:14:54] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[02:14:54] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "dunya"
+[02:14:54] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Selecting global world spawn...
+[02:14:54] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Loading 0 persistent chunks...
+[02:14:54] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Preparing spawn area: 100%
+[02:14:54] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Time elapsed: 283 ms
+[02:14:54] [Server thread/INFO] [minecraft/DedicatedServer]: Done (0.397s)! For help, type "help"
+[02:14:54] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[dunya]'/minecraft:overworld
+[02:14:54] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[dunya]'/minecraft:the_nether
+[02:14:54] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[dunya]'/minecraft:the_end
+[02:14:54] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[02:14:54] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Game rule spawn_mobs is now set to false
+[02:14:54] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Game rule advance_time is now set to false
+[02:14:54] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Set minecraft:overworld to 6000 tick(s)
+[02:14:54] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Game rule send_command_feedback is now set to false
+[02:14:54] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Game rule show_advancement_messages is now set to false
+[02:19:54] [deneme/ERROR] [co.ca.ba.Barrelworks/]: DENEME yarıda kaldı
+java.lang.IllegalStateException: beklenen olmadı: istemci
+	at TRANSFORMER/barrelworks_itest@1/com.cayadev.barrelworks.itest.Driver.waitFor(Driver.java:104) ~[itest/:?] {}
+	at TRANSFORMER/barrelworks_itest@1/com.cayadev.barrelworks.itest.ServerItest.client(ServerItest.java:67) ~[itest/:?] {}
+	at TRANSFORMER/barrelworks_itest@1/com.cayadev.barrelworks.itest.Driver.lambda$start$0(Driver.java:44) [itest/:?] {}
+	at java.base/java.lang.Thread.run(Thread.java:1474) [?:?] {}
+[02:19:54] [deneme/INFO] [co.ca.ba.Barrelworks/]: DENEME sonucu: HATA 0 denetim, 1 sorun
+yarıda kaldı: java.lang.IllegalStateException: beklenen olmadı: istemci
+[02:19:54] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[02:19:54] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[02:19:54] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[02:19:54] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[dunya]'/minecraft:overworld
+[02:19:54] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[dunya]'/minecraft:the_nether
+[02:19:54] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[dunya]'/minecraft:the_end
+[02:19:54] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Closing FML Loader 444edc4f
+[02:19:54] [main/INFO] [ne.ne.fm.ModLoader/]: Clearing ModLoader
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798596884968.json
+
+BUILD SUCCESSFUL in 5m 10s
+10 actionable tasks: 3 executed, 7 up-to-date
+Configuration cache entry stored.
