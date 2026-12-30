@@ -1,0 +1,216 @@
+Calculating task graph as no cached configuration is available for tasks: runItestServer
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :generateModMetadata UP-TO-DATE
+> Task :processItestResources UP-TO-DATE
+> Task :core:processResources NO-SOURCE
+> Task :core:compileJava UP-TO-DATE
+> Task :core:classes UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileItestJava UP-TO-DATE
+> Task :itestClasses UP-TO-DATE
+
+> Task :downloadAssets
+Loaded 136 artifacts from /home/runner/work/Barrelworks/Barrelworks/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 36
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/da4a23ffdc2e9251e3c2f374ea9ed7b8029a4f6c/36.json
+100/279 downloads
+200/279 downloads
+Downloaded 279 files with a total size of 11 MiB
+
+> Task :prepareItestServerRun
+
+> Task :runItestServer
+2026-12-30T05:11:34.633087700Z main WARN Advanced terminal features are not available in this environment
+[05:11:34] [main/INFO] [ne.ne.fm.st.Entrypoint/]: JVM Uptime at startup: 80ms
+[05:11:34] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Starting FancyModLoader version 13.0.5 (DEDICATED_SERVER in DEV)
+[05:11:34] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Game directory: /home/runner/work/Barrelworks/Barrelworks/run/itest
+[05:11:34] [main/INFO] [ne.ne.fm.lo.EarlyServiceDiscovery/]: Found 2 early service jars (out of 99) in 13ms
+[05:11:34] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Loading FML Early Services:
+[05:11:34] [main/INFO] [ne.ne.fm.lo.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/13.0.5/2653a729f2e6ffb52978a9ba0269f049ec73a2ff/earlydisplay-13.0.5.jar
+[05:11:34] [main/INFO] [ne.ne.fm.lo.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/13.0.5/ea0313ce73218e7f6e5027b3b93e04152aeb0daf/loader-13.0.5.jar
+[05:11:34] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: Not loading early display in headless mode.
+[05:11:34] [main/INFO] [ne.ne.fm.lo.mo.lo.GameLocator/]: Detected a joined NeoForge and Minecraft configuration. Applying filtering...
+[05:11:34] [main/INFO] [ne.ne.fm.lo.mo.lo.InDevFolderLocator/CORE]: Got mod coordinates barrelworks_itest%%/home/runner/work/Barrelworks/Barrelworks/build/classes/java/itest:barrelworks_itest%%/home/runner/work/Barrelworks/Barrelworks/build/resources/itest:barrelworks%%/home/runner/work/Barrelworks/Barrelworks/build/classes/java/main:barrelworks%%/home/runner/work/Barrelworks/Barrelworks/build/resources/main:barrelworks%%/home/runner/work/Barrelworks/Barrelworks/core/build/classes/java/main:barrelworks%%/home/runner/work/Barrelworks/Barrelworks/core/build/resources/main from env
+[05:11:35] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[05:11:35] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Barrelworks 0.7.0 (barrelworks)
+		Barrelworks denemeleri 1 (barrelworks_itest)
+		Minecraft 26.4.1 (minecraft)
+		NeoForge 26.4.1.7-beta (neoforge)
+[05:11:35] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=FML Env=SERVER
+[05:11:35] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Loading FML Plugins:
+[05:11:35] [main/INFO] [ne.ne.fm.lo.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.1.7-beta/25721b6640484b7b99a0c57d049e8e39741d30d6/neoforge-26.4.1.7-beta-universal.jar > net.neoforged.neoforge-coremods-26.4.1.7-beta.jar
+[05:11:35] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Building game content classloader:
+ - barrelworks (composite(folder(/home/runner/work/Barrelworks/Barrelworks/build/classes/java/main), folder(/home/runner/work/Barrelworks/Barrelworks/build/resources/main), folder(/home/runner/work/Barrelworks/Barrelworks/core/build/classes/java/main)))
+ - barrelworks_itest (composite(folder(/home/runner/work/Barrelworks/Barrelworks/build/classes/java/itest), folder(/home/runner/work/Barrelworks/Barrelworks/build/resources/itest)))
+ - minecraft (composite(filtered(jar(/home/runner/work/Barrelworks/Barrelworks/build/moddev/artifacts/minecraft-patched-26.4.1.7-beta.jar)), filtered(jar(/home/runner/work/Barrelworks/Barrelworks/build/moddev/artifacts/minecraft-patched-26.4.1.7-beta.jar))))
+ - mixinextras.neoforge (jar(/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.1.7-beta/25721b6640484b7b99a0c57d049e8e39741d30d6/neoforge-26.4.1.7-beta-universal.jar > mixinextras-neoforge-0.5.5.jar))
+ - neoforge (composite(filtered(jar(/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.1.7-beta/25721b6640484b7b99a0c57d049e8e39741d30d6/neoforge-26.4.1.7-beta-universal.jar))))
+ - net.neoforged.fml.generated (empty(VirtualJar/net.neoforged.fml.generated))
+[05:11:35] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Built game content classloader in 28ms
+[05:11:36] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[05:11:40] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[05:11:40] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[05:11:40] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498, @e[type=creeper]]
+[05:11:40] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[05:11:40] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[05:11:40] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [time, set, time] and [time, set, timemarker] with inputs: [0, 0s, 0d, 0t]
+[05:11:40] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [time, set, timemarker] and [time, set, time] with inputs: [012]
+[05:11:40] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [time, of, clock, set, time] and [time, of, clock, set, timemarker] with inputs: [0, 0s, 0d, 0t]
+[05:11:40] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [time, of, clock, set, timemarker] and [time, of, clock, set, time] with inputs: [012]
+[05:11:40] [modloading-worker-2/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 26.4.1.7-beta, for MC 26.4.1
+[05:11:40] [modloading-worker-2/INFO] [ne.ne.ne.co.VersionChecker/]: No mods enabled for version check
+[05:11:40] [main/INFO] [mojang/MinecraftServicesDiscoveryService]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[05:11:41] [Worker-Main-3/INFO] [minecraft/Main]: No existing world data, creating new world
+[05:11:41] [Worker-Main-3/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[05:11:42] [Worker-Main-2/INFO] [minecraft/AdvancementTree]: Loaded 1950 advancements
+[05:11:42] [main/INFO] [ne.ne.ne.co.cr.RecipePriorityManager/]: Loaded 0 recipe priority overrides
+[05:11:42] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 26.4.1
+[05:11:42] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[05:11:42] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[05:11:42] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[05:11:42] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[05:11:42] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[05:11:42] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[05:11:42] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[05:11:42] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "dunya"
+[05:11:42] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Selecting global world spawn...
+[05:11:43] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Loading 0 persistent chunks...
+[05:11:43] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Preparing spawn area: 100%
+[05:11:43] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Time elapsed: 316 ms
+[05:11:43] [Server thread/INFO] [minecraft/DedicatedServer]: Done (0.441s)! For help, type "help"
+[05:11:43] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[dunya]'/minecraft:overworld
+[05:11:43] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[dunya]'/minecraft:the_end
+[05:11:43] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[dunya]'/minecraft:the_nether
+[05:11:43] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[05:11:43] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Game rule spawn_mobs is now set to false
+[05:11:43] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Game rule advance_time is now set to false
+[05:11:43] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Set minecraft:overworld to 6000 tick(s)
+[05:11:43] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Game rule send_command_feedback is now set to false
+[05:11:43] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Game rule show_advancement_messages is now set to false
+[05:12:08] [Server thread/INFO] [minecraft/PlayerList]: Deneme[/[::1]:42642] logged in with entity id 1 at (-6.5, -60.0, 0.5)
+[05:12:08] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Deneme joined the game
+[05:12:08] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Marked 49 chunks in Overworld from [-2, -3] to [4, 3] to be force loaded
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Successfully filled 4225 block(s)
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Successfully filled 1040 block(s)
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Successfully filled 424 block(s)
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Successfully filled 48 block(s)
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Successfully filled 57 block(s)
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Successfully filled 57 block(s)
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Successfully filled 95 block(s)
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Successfully filled 76 block(s)
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Successfully filled 57 block(s)
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Successfully filled 4 block(s)
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Successfully filled 1 block(s)
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Successfully filled 8 block(s)
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Successfully filled 8 block(s)
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Successfully filled 3 block(s)
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Placed "minecraft:fancy_oak" at 14, 150, -16
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Placed "minecraft:oak" at 26, 150, -14
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Placed "minecraft:birch" at 38, 150, -18
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Placed "minecraft:fancy_oak" at 20, 150, 18
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Placed "minecraft:oak" at 34, 150, 16
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Placed "minecraft:birch" at 8, 150, 17
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Placed "minecraft:oak" at -8, 150, -15
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Placed "minecraft:fancy_oak" at -14, 150, 16
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Placed "minecraft:oak" at -16, 150, -20
+[05:12:13] [Server thread/INFO] [minecraft/PlayerList]: nobetci[embedded] logged in with entity id 2 at (0.5, -59.0, 0.5)
+[05:12:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: nobetci joined the game
+[05:15:54] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Set minecraft:overworld to 18000 tick(s)]
+[05:15:54] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Summoned new Zombie]
+[05:15:54] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Summoned new Zombie]
+[05:15:54] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Summoned new Zombie]
+[05:15:54] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Summoned new Cow]
+[05:16:08] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Set minecraft:overworld to 6000 tick(s)]
+[05:16:11] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Killed 4 entities]
+[05:16:11] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Changed the block at 1, 150, 0]
+[05:16:15] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Changed the block at 1, 150, 0]
+[05:16:15] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Teleported Deneme to 0.500000, 150.000000, 3.500000]
+[05:16:17] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Set own game mode to Survival Mode]
+[05:16:17] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Gave 26 [Steel] to Deneme]
+[05:16:17] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Gave 2 [Gun Barrel] to Deneme]
+[05:16:17] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Gave 1 [Gun Action] to Deneme]
+[05:16:17] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Gave 45 [5.56 mm Round] to Deneme]
+[05:16:17] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Gave 1 [Ballistic Vest I] to Deneme]
+[05:16:17] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Gave 5 [Diamond] to Deneme]
+[05:16:17] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Gave 12 [Redstone Dust] to Deneme]
+[05:16:17] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Gave 20 [Copper Ingot] to Deneme]
+[05:16:17] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Gave 9 [Gunpowder] to Deneme]
+[05:16:17] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Gave 32 [Oak Planks] to Deneme]
+[05:16:17] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Gave 6 [White Wool] to Deneme]
+[05:16:40] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Removed 141 item(s) from player Deneme]
+[05:16:40] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Set own game mode to Creative Mode]
+[05:16:40] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Teleported Deneme to 0.500000, 150.000000, 0.500000]
+[05:16:41] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Teleported Deneme to 0.400000, 150.000000, -3.100000]
+[05:16:41] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Ballistic Helmet I]]
+[05:16:41] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Ballistic Helmet I]]
+[05:16:41] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Ballistic Vest I]]
+[05:16:41] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Ballistic Vest I]]
+[05:16:41] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Ballistic Leggings I]]
+[05:16:41] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Ballistic Leggings I]]
+[05:16:41] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Ballistic Boots I]]
+[05:16:41] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Ballistic Boots I]]
+[05:16:43] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Ballistic Helmet II]]
+[05:16:43] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Ballistic Helmet II]]
+[05:16:43] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Ballistic Vest II]]
+[05:16:43] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Ballistic Vest II]]
+[05:16:43] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Ballistic Leggings II]]
+[05:16:43] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Ballistic Leggings II]]
+[05:16:43] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Ballistic Boots II]]
+[05:16:43] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Ballistic Boots II]]
+[05:16:44] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Ballistic Helmet III]]
+[05:16:44] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Ballistic Helmet III]]
+[05:16:44] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Ballistic Vest III]]
+[05:16:44] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Ballistic Vest III]]
+[05:16:44] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Ballistic Leggings III]]
+[05:16:44] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Ballistic Leggings III]]
+[05:16:44] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Ballistic Boots III]]
+[05:16:44] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Ballistic Boots III]]
+[05:16:45] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Teleported Deneme to 3.900000, 150.000000, 0.500000]
+[05:16:47] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Air]]
+[05:16:47] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Air]]
+[05:16:47] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Air]]
+[05:16:47] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Air]]
+[05:16:47] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Air]]
+[05:16:47] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Air]]
+[05:16:47] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on nobetci with [Air]]
+[05:16:47] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Target Dummy with [Air]]
+[05:16:47] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Teleported Deneme to 0.500000, 150.000000, 0.500000]
+[05:16:47] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Set own game mode to Survival Mode]
+[05:16:47] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Replaced 1 slot(s) on Deneme with [Bandage]]
+[05:16:47] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Applied effect 1 to Deneme]
+[05:16:47] [Server thread/INFO] [co.ca.ba.Barrelworks/]: DENEME ölçüm: yaralandı: barrelworks.bleeding 1.0 yer (0.5, 150.0, 0.5) düşüş 0.0 yerde true kubbe false
+[05:16:49] [Server thread/INFO] [co.ca.ba.Barrelworks/]: DENEME ölçüm: yaralandı: barrelworks.bleeding 1.0 yer (0.5, 150.0, 0.5) düşüş 0.0 yerde true kubbe false
+[05:16:50] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Set own game mode to Creative Mode]
+[05:16:59] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: [Deneme: Set own game mode to Survival Mode]
+[05:17:13] [Netty Epoll IO #1/ERROR] [minecraft/Connection]: Exception caught in connection
+io.netty.channel.unix.Errors$NativeIoException: recvAddress(..) failed with error(-104): Connection reset by peer
+[05:17:13] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Deneme lost connection: Disconnected
+[05:17:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Deneme left the game
+[05:17:13] [deneme/INFO] [co.ca.ba.Barrelworks/]: DENEME sonucu: TAMAM 0 denetim, 0 sorun
+
+[05:17:13] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[05:17:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[05:17:13] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: nobetci lost connection: Server closed
+[05:17:13] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: nobetci left the game
+[05:17:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[05:17:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[dunya]'/minecraft:overworld
+[05:17:14] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[dunya]'/minecraft:the_end
+[05:17:14] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[dunya]'/minecraft:the_nether
+[05:17:14] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Closing FML Loader 688b308a
+[05:17:14] [main/INFO] [ne.ne.fm.ModLoader/]: Clearing ModLoader
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798607490712.json
+
+BUILD SUCCESSFUL in 5m 44s
+10 actionable tasks: 3 executed, 7 up-to-date
+Configuration cache entry stored.
